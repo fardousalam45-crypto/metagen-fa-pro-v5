@@ -924,14 +924,17 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 :root[data-theme=light] .fvcloud-row{border-top-color:rgba(13,27,56,.12)}
 .fvcloud-st{font-size:9.5px;color:var(--mut);flex:1;min-width:130px;line-height:1.3}
 .fvcloud-st b{color:var(--cy)}
-#fvAdmModal .mc{max-width:560px;max-height:90vh;display:flex;flex-direction:column}
-.fvadm-tabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+#fvAdmModal .mc{max-width:560px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;padding:14px 14px 16px}
+#fvAdmModal .mh{flex-shrink:0;margin-bottom:8px}
+#fvAdmGate:not([hidden]){flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#fvAdmWrap:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.fvadm-tabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;flex-shrink:0}
 .fvadm-tabs button{flex:1;min-width:74px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 .fvadm-tabs button.on{border-color:var(--cy);background:rgba(34,211,238,.14);color:var(--cy)}
-.fvadm-body{overflow-y:auto;max-height:60vh;padding-right:2px}
+.fvadm-body{overflow:visible;max-height:none;padding-right:0}
 .fvadm-card{padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:8px;font-size:12px}
 .fvadm-card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.fvadm-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase}
+.fvadm-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;white-space:nowrap}
 .fvadm-tag.pend{background:rgba(255,180,60,.16);color:#ffb454;border:1px solid rgba(255,180,60,.45)}
 .fvadm-tag.ok{background:rgba(67,226,145,.16);color:#43e291;border:1px solid rgba(67,226,145,.45)}
 .fvadm-tag.rej{background:rgba(255,80,110,.16);color:#ff6b81;border:1px solid rgba(255,80,110,.45)}
@@ -941,8 +944,8 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .fvadm-form input,.fvadm-form select{width:100%;padding:7px 9px;border-radius:10px;font-size:12px}
 .fvadm-chk{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .fvadm-chk label{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);font-size:11.5px;cursor:pointer}
-.fvadm-hact{display:flex;align-items:center;gap:6px}
-.fvadm-lockbtn{height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.fvadm-hact{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.fvadm-lockbtn{height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .fvadm-pw{display:flex;gap:6px;align-items:center;margin:8px 0}
 .fvadm-pw input{flex:1;background:var(--in);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
 .fvadm-eye{height:40px;min-width:40px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);cursor:pointer;font-size:14px}
@@ -950,41 +953,48 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .fvadm-bar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
 .fvadm-bar input{flex:1;min-width:135px;padding:7px 10px;border-radius:10px;font-size:12px}
 .fvadm-flt{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
-.fvadm-flt button{padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.fvadm-flt button{padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .fvadm-flt button.on{border-color:var(--cy);background:rgba(34,211,238,.14);color:var(--cy)}
 .fvadm-trxbox{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.07);margin:6px 0}
 .fvadm-trxbox .trxid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:800;color:var(--cy);letter-spacing:.03em;word-break:break-all;user-select:all}
-.fvadm-acctbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px dashed rgba(34,211,238,.45);background:rgba(255,255,255,.04);color:var(--txt);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;text-align:left;margin:5px 0}
+.fvadm-acctbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:10px;border:1px dashed rgba(34,211,238,.45);background:rgba(255,255,255,.04);color:var(--txt);font:inherit;font-size:11px;font-weight:700;cursor:pointer;text-align:left;margin:5px 0;min-width:0;overflow:hidden}
 .fvadm-acctbtn:hover,.fvadm-acctbtn.open{border-color:var(--cy);background:rgba(34,211,238,.12)}
-.fvadm-acctpanel{margin:6px 0 8px;padding:9px 10px;border-radius:11px;border:1px solid rgba(67,226,145,.36);background:rgba(12,20,38,.55)}
-.fvadm-ptsrow{display:flex;gap:6px;align-items:center;margin:7px 0}
-.fvadm-ptsrow input{width:92px;padding:6px 8px;border-radius:9px;font-size:12px}
+.fvadm-ulbl{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+.fvadm-utags{display:flex;gap:3px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:42%}
+.fvadm-caret{font-size:10px;color:var(--mut);margin-left:2px}
+.fvadm-acctpanel{margin:8px 0 2px;padding:9px 10px;border-radius:11px;border:1px solid rgba(67,226,145,.36);background:rgba(12,20,38,.55)}
+.fvadm-ptsrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:7px 0}
+.fvadm-ptsrow input{width:86px;flex:0 0 86px;min-width:0;padding:6px 8px;border-radius:9px;font-size:12px}
+.fvadm-ptsrow .btn{padding:7px 10px;font-size:11.5px;white-space:nowrap}
 .fvadm-warn{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;background:rgba(255,90,110,.16);border:1px solid rgba(255,90,110,.45);color:#ff7b8f;font-size:10px;font-weight:800;margin-left:4px}
 :root[data-theme=light] .fvadm-acctpanel{background:#f3f7ff;border-color:rgba(20,140,95,.35)}
 :root[data-theme=light] .fvadm-trxbox{background:#eef9fd;border-color:rgba(0,140,180,.35)}
 :root[data-theme=light] .fvadm-acctbtn{background:#f7faff}
-.fvadm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px}
+.fvadm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px;flex-shrink:0}
 @media(max-width:440px){.fvadm-stats{grid-template-columns:repeat(2,1fr)}}
 .fvadm-stat{padding:7px 9px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
 .fvadm-stat:hover{border-color:var(--cy);background:rgba(34,211,238,.09)}
 .fvadm-stat.on{border-color:var(--cy);background:rgba(34,211,238,.18)}
 .fvadm-stat.blk b{color:#ff6b81}
-.fvadm-urow{display:flex;gap:6px;align-items:stretch;margin:0 0 6px}
-.fvadm-blkq{flex:none;padding:6px 10px;font-size:11px;white-space:nowrap}
-.fvadm-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 5px}
+.fvadm-urow{display:flex;gap:5px;align-items:center;margin:0;width:100%}
+.fvadm-urow .fvadm-acctbtn{width:auto;flex:1 1 0%;min-width:0;margin:0}
+.fvadm-uacts{display:flex;gap:4px;align-items:center;flex:none;flex-shrink:0}
+.fvadm-blkq,.fvadm-rmq{flex:none;flex-shrink:0;padding:6px 8px;font-size:10.5px;white-space:nowrap;line-height:1.15}
+@media(max-width:420px){.fvadm-urow{gap:4px}.fvadm-acctbtn{padding:6px 7px;gap:4px;font-size:10.5px}.fvadm-blkq,.fvadm-rmq{padding:5px 6px;font-size:10px}}
+.fvadm-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 6px}
 .fvadm-mt{padding:5px 7px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);min-width:0}
 .fvadm-mt span{display:block;font-size:10px;color:var(--mut)}
 .fvadm-mt b{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fvadm-pbar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 0 7px}
 .fvadm-pbar i{display:block;height:100%;border-radius:3px}
-.fvadm-plan{padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin:0 0 5px}
-.fvadm-planhd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:10.5px;color:var(--mut);margin:0 0 5px}
+.fvadm-plan{padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin:0 0 6px}
+.fvadm-planhd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:10.5px;color:var(--mut);margin:0 0 5px;flex-wrap:wrap}
 .fvadm-planhd b{font-weight:800}
 .fvadm-chp{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px}
 .fvadm-chp span{padding:2px 7px;border-radius:7px;font-size:10px;background:rgba(255,255,255,.06);color:var(--mut)}
 .fvadm-stat b{display:block;font-size:15px;font-weight:900;color:var(--cy);line-height:1.15}
 .fvadm-stat span{display:block;font-size:10px;color:var(--mut);font-weight:700;margin-top:2px}
-.fvadm-cloudbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:11px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);margin-bottom:8px;font-size:11px}
+.fvadm-cloudbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:11px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);margin-bottom:8px;font-size:11px;flex-shrink:0}
 .fvadm-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 .fvadm-chip{padding:5px 9px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
 .fvadm-chip.on{border-color:#43e291;background:rgba(67,226,145,.18);color:#43e291;box-shadow:0 0 0 1px rgba(67,226,145,.25)}
@@ -5020,6 +5030,35 @@ window.FA_ADMIN_LOCAL_WALLET=(act,val,targetKey)=>{
  if(act==='setFree'){targetW.pro=0;targetW.left=0;targetW.proStart=0;targetW.proDays=0;saveTarget();return 'Reset to Free plan.'}
  if(act==='resetDaily'){targetW.used=0;targetW.day=today();saveTarget();return 'Reset today usage counter to 0.'}
  if(act==='toggleBlock'){targetW.blocked=!targetW.blocked;saveTarget();return targetW.blocked?'User blocked.':'User unblocked.'}
+ if(act==='setNote'){targetW.adminNote=String(val||'').trim().slice(0,200);saveTarget();return 'Note saved.'}
+ if(act==='remove'){
+  const em=String(val||'').trim().toLowerCase()||(typeof targetKey==='string'&&targetKey.startsWith('fam1:')?targetKey.slice(5).trim().toLowerCase():'');
+  const keys=new Set();
+  if(typeof targetKey==='string'&&targetKey)keys.add(targetKey);
+  if(em)keys.add('fam1:'+em);
+  const wasActive=(typeof WK==='string'&&keys.has(WK))||(em&&U&&ukey(U)===em);
+  keys.forEach(k=>{try{localStorage.removeItem(k);VAULT.set(k,'')}catch(e){}});
+  if(em){
+   try{
+    const list=JSON.parse(localStorage.getItem('fam_accts')||'[]');
+    if(Array.isArray(list)){
+     const next=list.filter(z=>ukey(z)!==em&&String(z.email||'').trim().toLowerCase()!==em);
+     const s=JSON.stringify(next);localStorage.setItem('fam_accts',s);VAULT.set('fam_accts',s);
+    }
+   }catch(e){}
+   try{
+    const ea=JSON.parse(localStorage.getItem('fam_ea')||'{}')||{};
+    if(Object.prototype.hasOwnProperty.call(ea,em)){delete ea[em];const s=JSON.stringify(ea);localStorage.setItem('fam_ea',s);VAULT.set('fam_ea',s)}
+   }catch(e){}
+   try{
+    const pw=JSON.parse(localStorage.getItem('fam_pw')||'{}')||{};
+    if(Object.prototype.hasOwnProperty.call(pw,em)){delete pw[em];localStorage.setItem('fam_pw',JSON.stringify(pw))}
+   }catch(e){}
+  }
+  if(wasActive){U=null;saveU();W=defW();useAcct(null)}
+  else if(keys.has('fam1')&&WK==='fam1'){W=defW();$('wFree').textContent=CFG.FREE_DAILY;$('wPts').textContent=0;$('wPro').textContent='–';$('wProL').textContent='Pro quota';$('planB').textContent='FREE'}
+  return 'User removed.'
+ }
  return '';
 };
 window.addEventListener('fa-cloud-user-synced',e=>{
@@ -5419,13 +5458,14 @@ useAcct();
  const why=er=>({'auth/invalid-credential':'Wrong email or password. New here? Tap Sign up.','auth/user-not-found':'No account found with this email. Tap Sign up.','auth/wrong-password':'Wrong password. Try again or tap Forgot password.','auth/invalid-email':'Enter a valid Gmail / email address.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'This email already has an account. Please log in.','auth/network-request-failed':'No internet connection. Check your network and retry.','auth/too-many-requests':'Too many attempts. Try again later.'}[er&&er.code]||('Could not continue: '+((er&&(er.code||er.message))||'Unknown error')));
  async function cloudEnter(em,pw,create){
   const f=await FB();let isNew=false;
-  await hydrateKey(KEY);await hydrateKey('fam1:'+em);
+  await Promise.allSettled([hydrateKey(KEY),hydrateKey('fam_accts'),hydrateKey('fam1:'+em)]);
   const rec=getA(KEY)[em];
+  const knownLocal=Boolean(rec)||getAccts().some(z=>ukey(z)===em||cleanE(z.email||z.id)===em)||localStorage.getItem('fam1:'+em)!==null;
+  if(create&&knownLocal){const dup=new Error('This email already has an account. Please log in.');dup.code='auth/email-already-in-use';throw dup}
   const make=async()=>{await f.au.createUserWithEmailAndPassword(f.auth,em,pw);isNew=!rec};
   try{if(create)await make();else await f.au.signInWithEmailAndPassword(f.auth,em,pw)}
   catch(er){
-   if(create&&er.code==='auth/email-already-in-use')await f.au.signInWithEmailAndPassword(f.auth,em,pw);
-   else if(!create&&er.code==='auth/invalid-credential'&&rec&&await verifyRecHash(pw,rec)){try{await make()}catch(_){throw er}}
+   if(!create&&er.code==='auth/invalid-credential'&&rec&&await verifyRecHash(pw,rec)){try{await make()}catch(_){throw er}}
    else throw er}
   try{await pull(em)}catch(_){}
   await cacheLocalRec(KEY,em,pw,(rec&&rec.n)||'');
@@ -5436,7 +5476,7 @@ useAcct();
   if(create&&pw!==$('sPass2').value){msg('Passwords do not match.','err');return}
   msg('');if($('lAuthHelp')){$('lAuthHelp').hidden=true;$('lAuthHelp').innerHTML=''}
   busy(f,true);
-  try{await cloudEnter(em,pw,create)}catch(er){msg(why(er),'err')}finally{busy(f,false)}};
+  try{await cloudEnter(em,pw,create)}catch(er){if(create&&er&&er.code==='auth/email-already-in-use'&&$('lEmail'))$('lEmail').value=em;msg(why(er),'err')}finally{busy(f,false)}};
  async function finishGoogleUser(g){
   if(!g||!g.email)throw new Error('Google account email was not returned.');
   const em=cleanE(g.email);
@@ -9903,33 +9943,75 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     } catch (_) { return []; }
   }
 
-  function getLocalAcctsCount() {
-    let cnt = 1;
+  function getLocalAccounts() {
+    const list = [];
+    const seenKeys = new Set();
+    const seenEmails = new Set();
+    const pushAcct = (wkKey, name, email, provider) => {
+      const k = wkKey || 'fam1';
+      const normEm = String(email || '').trim().toLowerCase();
+      if (seenKeys.has(k)) return;
+      if (normEm && seenEmails.has(normEm)) return;
+      seenKeys.add(k);
+      if (normEm) seenEmails.add(normEm);
+      let w = {};
+      try { w = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (_) {}
+      const now = Date.now();
+      const isPro = Number(w.pro) > now && Number(w.left) > 0;
+      list.push({
+        id: 'local::' + k,
+        _localKey: k,
+        _local: true,
+        _email: normEm || email || '',
+        _provider: provider || 'device',
+        _proStart: Number(w.proStart) || 0,
+        name: name || 'Device User',
+        pts: Number(w.pts) || 0,
+        used: Number(w.used) || 0,
+        proTill: Number(w.pro) || 0,
+        proLeft: Number(w.left) || 0,
+        plan: isPro ? 'pro' : 'free',
+        streak: Number(w.streak) || 0,
+        refCount: Number(w.refCount) || 0,
+        refCode: '',
+        adminNote: String(w.adminNote || ''),
+        blocked: Boolean(w.blocked)
+      });
+    };
+    try {
+      const curWk = typeof window.FA_GET_WK === 'function' ? window.FA_GET_WK() : 'fam1';
+      const u = JSON.parse(localStorage.getItem('fam_user') || 'null');
+      if (u && curWk !== 'fam1') pushAcct(curWk, u.name || 'Signed User', u.email || '', u.provider || 'email');
+    } catch (_) {}
     try {
       const accts = JSON.parse(localStorage.getItem('fam_accts') || '[]');
-      if (Array.isArray(accts) && accts.length) cnt = Math.max(cnt, accts.length);
+      if (Array.isArray(accts)) {
+        accts.forEach((a) => {
+          const uk = (a.email || ((a.provider || 'email') + ':' + (a.id || a.name))).toLowerCase();
+          pushAcct('fam1:' + uk, a.name, a.email, a.provider);
+        });
+      }
     } catch (_) {}
-    return cnt;
-  }
-
-  function getLocalAcctStats() {
-    const total = getLocalAcctsCount();
-    let pro = 0, blocked = 0;
-    const now = Date.now();
     try {
       Object.keys(localStorage).forEach((k) => {
-        if (/^fam1(:|$)/.test(k)) {
-          try {
-            const w = JSON.parse(localStorage.getItem(k) || '{}') || {};
-            if (Number(w.pro) > now && Number(w.left) > 0) pro++;
-            if (w.blocked) blocked++;
-          } catch (_) {}
+        if (k.startsWith('fam1:') && !seenKeys.has(k)) {
+          const rawName = k.slice(5);
+          pushAcct(k, rawName, rawName.includes('@') ? rawName : '', 'saved');
         }
       });
     } catch (_) {}
-    pro = Math.min(pro, total);
-    blocked = Math.min(blocked, total);
-    return { users: total, pro, free: total - pro, blocked };
+    if (localStorage.getItem('fam1') !== null || !list.length) {
+      pushAcct('fam1', 'Guest / Current Device', '', 'device');
+    }
+    return list;
+  }
+
+  function getLocalAcctStats() {
+    const list = getLocalAccounts();
+    const now = Date.now();
+    const pro = list.filter((u) => u.plan === 'pro' && Number(u.proTill) > now).length;
+    const blocked = list.filter((u) => u.blocked === true).length;
+    return { users: list.length, pro, free: list.length - pro, blocked };
   }
 
   function renderAdmShellHeader() {
@@ -9960,7 +10042,17 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             try {
               if (fbUser && !isVerifiedAdmin(fbUser)) await signOut(auth);
               const res = await signInWithPopup(auth, googleProvider);
-              if (res && res.user) await ensureAdminDoc(res.user);
+              if (res && res.user) {
+                fbUser = res.user;
+                if (!isVerifiedAdmin(fbUser)) {
+                  notify('Signed in as ' + (fbUser.email || 'user') + ' — use an Admin Gmail account.');
+                } else {
+                  await ensureAdminDoc(fbUser);
+                  await ensureUserDoc(fbUser);
+                  notify('🟢 Cloud Admin Connected!');
+                }
+              }
+              await refreshAdmStatsBg();
               loadAdmTab();
             } catch (err) {
               notify(friendlyAuthErr(err));
@@ -9971,7 +10063,20 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         cbar.innerHTML =
           '<div class="fvadm-cloudbar" style="border-color:rgba(255,180,60,.35)">' +
             '<span>📱 Running in Local Device Mode</span>' +
+            '<button type="button" class="btn c" id="fvAdmRetryCloud" style="padding:4px 9px;font-size:10.5px">🔄 Connect Cloud</button>' +
           '</div>';
+        if ($('fvAdmRetryCloud')) {
+          $('fvAdmRetryCloud').onclick = async () => {
+            const ok = await initFirebaseCloud();
+            if (!ok) {
+              notify(lastInitErr || 'Could not reach Cloud right now.');
+              return;
+            }
+            renderAdmShellHeader();
+            await refreshAdmStatsBg();
+            loadAdmTab();
+          };
+        }
       }
     }
 
@@ -10814,61 +10919,6 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       const isAdminCloud = cloudReady && isVerifiedAdmin(fbUser);
       if (isAdminCloud) await ensureAdminDoc(fbUser);
 
-      const getLocalAccounts = () => {
-        const list = [];
-        const seenKeys = new Set();
-        const pushAcct = (wkKey, name, email, provider) => {
-          const k = wkKey || 'fam1';
-          if (seenKeys.has(k)) return;
-          seenKeys.add(k);
-          let w = {};
-          try { w = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (_) {}
-          const now = Date.now();
-          const isPro = Number(w.pro) > now && Number(w.left) > 0;
-          list.push({
-            id: 'local::' + k,
-            _localKey: k,
-            _local: true,
-            _email: email || '',
-            _provider: provider || 'device',
-            name: name || 'Device User',
-            pts: Number(w.pts) || 0,
-            used: Number(w.used) || 0,
-            proTill: Number(w.pro) || 0,
-            proLeft: Number(w.left) || 0,
-            plan: isPro ? 'pro' : 'free',
-            streak: Number(w.streak) || 0,
-            refCount: Number(w.refCount) || 0,
-            refCode: '',
-            blocked: Boolean(w.blocked)
-          });
-        };
-        try {
-          const curWk = typeof window.FA_GET_WK === 'function' ? window.FA_GET_WK() : 'fam1';
-          const u = JSON.parse(localStorage.getItem('fam_user') || 'null');
-          if (u && curWk !== 'fam1') pushAcct(curWk, u.name || 'Signed User', u.email || '', u.provider || 'email');
-        } catch (_) {}
-        try {
-          const accts = JSON.parse(localStorage.getItem('fam_accts') || '[]');
-          if (Array.isArray(accts)) {
-            accts.forEach((a) => {
-              const uk = (a.email || ((a.provider || 'email') + ':' + (a.id || a.name))).toLowerCase();
-              pushAcct('fam1:' + uk, a.name, a.email, a.provider);
-            });
-          }
-        } catch (_) {}
-        try {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.startsWith('fam1:') && !seenKeys.has(k)) {
-              const rawName = k.slice(5);
-              pushAcct(k, rawName, rawName.includes('@') ? rawName : '', 'saved');
-            }
-          });
-        } catch (_) {}
-        pushAcct('fam1', 'Guest / Current Device', '', 'device');
-        return list;
-      };
-
       const fetchAccountInfo = async (uid) => {
         if (!isAdminCloud || !uid || uid === 'local' || String(uid).startsWith('local::')) return null;
         if (uiSt.userCache[uid]) return uiSt.userCache[uid];
@@ -10949,12 +10999,17 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       const ledgerSync = (L, u) => {
         const pts = Math.max(0, Number(u.pts) || 0);
         let e = L[u.id];
-        if (!e) e = L[u.id] = { given: pts, used: 0, last: pts, proStart: 0 };
+        if (!e) e = L[u.id] = { given: pts, used: 0, last: pts, proStart: Number(u._proStart) || 0 };
         if (pts < e.last) e.used += e.last - pts;
         else if (pts > e.last) e.given += pts - e.last;
         e.last = pts;
         const act = u.plan === 'pro' && Number(u.proTill) > Date.now();
-        if (act) { if (!e.proStart) e.proStart = Date.now(); } else { e.proStart = 0; }
+        if (act) {
+          if (Number(u._proStart) > 0 && (!e.proStart || Number(u._proStart) < e.proStart)) e.proStart = Number(u._proStart);
+          else if (!e.proStart) e.proStart = Date.now();
+        } else {
+          e.proStart = 0;
+        }
         return e;
       };
       const ledgerNote = (id, ctx) => {
@@ -10968,7 +11023,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       };
       const applyAccountAction = async ({ uid, isLocalOnly, localKey, reqId, addPts, subPts, setPts, proDays, setFree, resetDaily, toggleBlock, adminNote, approveReq }) => {
         const tgtLocalKey = localKey || (String(uid || '').startsWith('local::') ? String(uid).slice(7) : null);
-        if (isLocalOnly || !uid || uid === 'local' || tgtLocalKey) {
+        if (isLocalOnly || !uid || uid === 'local' || String(uid).startsWith('local::')) {
           let msgs = [];
           if (typeof window.FA_ADMIN_LOCAL_WALLET === 'function') {
             if (addPts > 0) msgs.push(window.FA_ADMIN_LOCAL_WALLET('addPts', addPts, tgtLocalKey));
@@ -10978,6 +11033,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             if (setFree) msgs.push(window.FA_ADMIN_LOCAL_WALLET('setFree', 0, tgtLocalKey));
             if (resetDaily) msgs.push(window.FA_ADMIN_LOCAL_WALLET('resetDaily', 0, tgtLocalKey));
             if (toggleBlock) msgs.push(window.FA_ADMIN_LOCAL_WALLET('toggleBlock', 0, tgtLocalKey));
+            if (typeof adminNote === 'string') msgs.push(window.FA_ADMIN_LOCAL_WALLET('setNote', adminNote, tgtLocalKey));
           }
           if (reqId) {
             const loc = getLocalPayReqs();
@@ -11002,6 +11058,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             }
           } catch (_) {}
           notify(msgs.filter(Boolean).join(' ') || 'Updated on this device!');
+          refreshAdmStatsBg();
           loadAdmTab();
           return;
         }
@@ -11082,6 +11139,23 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
               proClear: Boolean(setFree)
             });
           } catch (_) {}
+          if (tgtLocalKey && typeof window.FA_ADMIN_LOCAL_WALLET === 'function') {
+            try {
+              if (addPts > 0) window.FA_ADMIN_LOCAL_WALLET('addPts', addPts, tgtLocalKey);
+              if (subPts > 0) window.FA_ADMIN_LOCAL_WALLET('subPts', subPts, tgtLocalKey);
+              if (typeof setPts === 'number') window.FA_ADMIN_LOCAL_WALLET('setPts', setPts, tgtLocalKey);
+              if (proDays > 0) window.FA_ADMIN_LOCAL_WALLET('addPro', proDays, tgtLocalKey);
+              if (setFree) window.FA_ADMIN_LOCAL_WALLET('setFree', 0, tgtLocalKey);
+              if (resetDaily) window.FA_ADMIN_LOCAL_WALLET('resetDaily', 0, tgtLocalKey);
+              if (toggleBlock && typeof patch.blocked === 'boolean') {
+                const rawLw = JSON.parse(localStorage.getItem(tgtLocalKey) || 'null');
+                if (rawLw && Boolean(rawLw.blocked) !== Boolean(patch.blocked)) {
+                  window.FA_ADMIN_LOCAL_WALLET('toggleBlock', 0, tgtLocalKey);
+                }
+              }
+              if (typeof adminNote === 'string') window.FA_ADMIN_LOCAL_WALLET('setNote', adminNote, tgtLocalKey);
+            } catch (_) {}
+          }
           if (fbUser && uid === fbUser.uid) {
             const merged = { ...uData, ...patch, _fromLive: true };
             delete merged.updatedAt;
@@ -11094,6 +11168,47 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         } catch (err) {
           handleFirestoreError(err, OperationType.WRITE, 'users/' + uid);
         }
+      };
+
+      const removeAccount = async ({ uid, isLocalOnly, localKey, email }) => {
+        const tgtLocalKey = localKey || (String(uid || '').startsWith('local::') ? String(uid).slice(7) : null);
+        const normEmail = String(email || '').trim().toLowerCase() ||
+          (tgtLocalKey && tgtLocalKey.startsWith('fam1:') ? tgtLocalKey.slice(5).trim().toLowerCase() : '');
+        if (!isLocalOnly && uid && !String(uid).startsWith('local::')) {
+          if (fbUser && uid === fbUser.uid) {
+            notify('You cannot remove the currently signed-in Admin account.');
+            return;
+          }
+          if (!isAdminCloud) {
+            notify('Connect Google Admin first to remove cloud users.');
+            return;
+          }
+          try {
+            const batch = writeBatch(db);
+            batch.delete(doc(db, 'users', uid, 'private', 'info'));
+            batch.delete(doc(db, 'users', uid, 'appData', 'state'));
+            batch.delete(doc(db, 'users', uid));
+            await batch.commit();
+            delete uiSt.userCache[uid];
+            uiSt.expUsers.delete(uid);
+            if (uiSt.focusUid === uid) uiSt.focusUid = '';
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, 'users/' + uid);
+            return;
+          }
+        }
+        if ((tgtLocalKey || normEmail) && typeof window.FA_ADMIN_LOCAL_WALLET === 'function') {
+          window.FA_ADMIN_LOCAL_WALLET('remove', normEmail, tgtLocalKey);
+        }
+        uiSt.expUsers.delete(uid);
+        if (uiSt.focusUid === uid) uiSt.focusUid = '';
+        try {
+          const L = readLedger();
+          if (L[uid]) { delete L[uid]; writeLedger(L); }
+        } catch (_) {}
+        notify('🗑️ User removed.');
+        refreshAdmStatsBg();
+        loadAdmTab();
       };
 
       const renderPointChipSelector = (idKey, curVal) => {
@@ -11211,8 +11326,8 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
                 (st === 'pending' ? '<button type="button" class="btn r" data-act="rej">✕ Reject</button>' : '') +
               '</div>' +
               '<button type="button" class="fvadm-acctbtn' + (isExp ? ' open' : '') + '" data-act="toggle">' +
-                '<span>⚡ Quick Points / Pro on Request<span style="color:var(--mut);font-weight:500">' + esc(acctSummary) + '</span></span>' +
-                '<span>' + (isExp ? '▲ Hide' : '▼ Quick Controls') + '</span>' +
+                '<span class="fvadm-ulbl">⚡ Quick Points / Pro on Request<span style="color:var(--mut);font-weight:500">' + esc(acctSummary) + '</span></span>' +
+                '<span class="fvadm-utags">' + (isExp ? '▲ Hide' : '▼ Quick Controls') + '</span>' +
               '</button>' +
               (isExp ? (
                 '<div class="fvadm-acctpanel" data-acctpanel="' + esc(r.id) + '">' +
@@ -11327,7 +11442,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
                 const d = Math.max(1, Math.round(Number(pb.getAttribute('data-d')) || inferReqDays(row)));
                 await applyAccountAction({
                   uid: row.ownerId, localKey: row.localUserKey, isLocalOnly: Boolean(row._localOnly),
-                  reqId: id, proDays: d, approveReq: true
+                  reqId: id, proDays: d, approveReq: (row.status || 'pending') === 'pending'
                 });
               };
             });
@@ -11458,20 +11573,46 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             handleFirestoreError(err, OperationType.LIST, 'users');
             return;
           }
+          const missing = cloudUsers.filter((u) => !uiSt.userCache[u.id]);
+          if (missing.length) {
+            await Promise.allSettled(missing.map(async (u) => {
+              const pSnap = await getDoc(doc(db, 'users', u.id, 'private', 'info')).catch(() => null);
+              const em = (pSnap && pSnap.exists()) ? ((pSnap.data() || {}).email || '') : '';
+              uiSt.userCache[u.id] = { ...u, _email: em };
+            }));
+          }
         }
+        const normEmail = (v) => String(v || '').trim().toLowerCase();
+        const cloudByEmail = new Map();
+        cloudUsers.forEach((u) => {
+          const cached = uiSt.userCache[u.id];
+          const em = normEmail((cached && cached._email) || u._email || '');
+          if (em) {
+            u._email = em;
+            if (!cloudByEmail.has(em)) cloudByEmail.set(em, u);
+          }
+        });
         const localAccts = getLocalAccounts();
-        const users = isAdminCloud ? [...cloudUsers, ...localAccts] : localAccts;
+        const extraLocal = [];
+        localAccts.forEach((l) => {
+          const em = normEmail(l._email || '');
+          if (isAdminCloud && em && cloudByEmail.has(em)) {
+            const cu = cloudByEmail.get(em);
+            if (cu && !cu._localKey && l._localKey) cu._localKey = l._localKey;
+            return;
+          }
+          extraLocal.push(l);
+        });
+        const users = isAdminCloud ? [...cloudUsers, ...extraLocal] : localAccts;
         const now = Date.now();
         const proCnt = users.filter((u) => u.plan === 'pro' && Number(u.proTill) > now).length;
         const freeCnt = users.filter((u) => !(u.plan === 'pro' && Number(u.proTill) > now)).length;
         const blkCnt = users.filter((u) => u.blocked === true).length;
         {
-          const baseList = isAdminCloud ? cloudUsers : localAccts;
-          const bPro = baseList.filter((u) => u.plan === 'pro' && Number(u.proTill) > now).length;
-          admStatsCache.users = baseList.length;
-          admStatsCache.pro = bPro;
-          admStatsCache.free = baseList.length - bPro;
-          admStatsCache.blocked = baseList.filter((u) => u.blocked === true).length;
+          admStatsCache.users = users.length;
+          admStatsCache.pro = proCnt;
+          admStatsCache.free = freeCnt;
+          admStatsCache.blocked = blkCnt;
         }
         renderAdmShellHeader();
 
@@ -11514,45 +11655,53 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             const proTillStr = (proActive && Number(u.proTill) > 0) ? (' · Till ' + new Date(u.proTill).toLocaleDateString('en-GB')) : '';
             const srcTag = u._local ? '<span class="fvadm-tag" style="background:rgba(255,255,255,.08);border-color:var(--line);color:var(--mut)">DEVICE</span>' : '';
             const blkTag = u.blocked ? '<span class="fvadm-tag rej">BLOCKED</span>' : '';
-            let proInfoHtml = '';
-            if (proActive) {
-              const led = __L[u.id] || { given: Number(u.pts) || 0, used: 0, proStart: 0 };
-              const given = Math.max(0, Number(led.given) || 0);
-              const usedP = Math.max(0, Number(led.used) || 0);
-              const leftP = Math.max(0, Number(u.pts) || 0);
-              const ptsPct = given > 0 ? Math.min(100, Math.round((usedP / given) * 100)) : 0;
-              const DAY = 86400000;
-              const dLeft = Math.max(0, Math.ceil((Number(u.proTill) - Date.now()) / DAY));
-              const dUsed = led.proStart ? Math.max(0, Math.floor((Date.now() - led.proStart) / DAY)) : 0;
-              const dTotal = Math.max(1, dUsed + dLeft);
-              const dPct = Math.min(100, Math.round((dUsed / dTotal) * 100));
-              proInfoHtml =
-                '<div class="fvadm-mini">' +
-                  '<div class="fvadm-mt"><span>Given</span><b style="color:#60a5fa">' + fmtN(given) + '</b></div>' +
-                  '<div class="fvadm-mt"><span>Used</span><b style="color:#ffb454">' + fmtN(usedP) + '</b></div>' +
-                  '<div class="fvadm-mt"><span>Left</span><b style="color:#43e291">' + fmtN(leftP) + '</b></div>' +
-                '</div>' +
-                '<div class="fvadm-pbar"><i style="width:' + ptsPct + '%;background:#ffb454"></i></div>' +
-                '<div class="fvadm-plan">' +
-                  '<div class="fvadm-planhd"><span>Plan: ' + dTotal + ' days</span><span><b style="color:#ffb454">' + dUsed + ' used</b> · <b style="color:#43e291">' + dLeft + ' left</b></span></div>' +
-                  '<div class="fvadm-pbar" style="margin:0"><i style="width:' + dPct + '%;background:#43e291"></i></div>' +
-                '</div>' +
-                '<div class="fvadm-chp"><span>Today: ' + esc(u.used || 0) + '</span><span>Refs: ' + esc(u.refCount || 0) + '</span>' + (Number(u.proTill) > 0 ? ('<span>Till ' + new Date(u.proTill).toLocaleDateString('en-GB') + '</span>') : '') + '</div>';
+            let summaryHtml = '';
+            if (isExp) {
+              if (proActive) {
+                const led = __L[u.id] || { given: Number(u.pts) || 0, used: 0, proStart: 0 };
+                const given = Math.max(0, Number(led.given) || 0);
+                const usedP = Math.max(0, Number(led.used) || 0);
+                const leftP = Math.max(0, Number(u.pts) || 0);
+                const ptsPct = given > 0 ? Math.min(100, Math.round((usedP / given) * 100)) : 0;
+                const DAY = 86400000;
+                const dLeft = Math.max(0, Math.ceil((Number(u.proTill) - Date.now()) / DAY));
+                const pStart = Number(u._proStart) || Number(led.proStart) || 0;
+                const dUsed = pStart ? Math.max(0, Math.floor((Date.now() - pStart) / DAY)) : 0;
+                const dTotal = Math.max(1, dUsed + dLeft);
+                const dPct = Math.min(100, Math.round((dUsed / dTotal) * 100));
+                summaryHtml =
+                  '<div class="fvadm-mini">' +
+                    '<div class="fvadm-mt"><span>Given</span><b style="color:#60a5fa">' + fmtN(given) + '</b></div>' +
+                    '<div class="fvadm-mt"><span>Used</span><b style="color:#ffb454">' + fmtN(usedP) + '</b></div>' +
+                    '<div class="fvadm-mt"><span>Left</span><b style="color:#43e291">' + fmtN(leftP) + '</b></div>' +
+                  '</div>' +
+                  '<div class="fvadm-pbar"><i style="width:' + ptsPct + '%;background:#ffb454"></i></div>' +
+                  '<div class="fvadm-plan">' +
+                    '<div class="fvadm-planhd"><span>Plan: ' + dTotal + ' days</span><span><b style="color:#ffb454">' + dUsed + ' used</b> · <b style="color:#43e291">' + dLeft + ' left</b></span></div>' +
+                    '<div class="fvadm-pbar" style="margin:0"><i style="width:' + dPct + '%;background:#43e291"></i></div>' +
+                  '</div>' +
+                  '<div class="fvadm-chp"><span>Today: ' + esc(u.used || 0) + '</span><span>Refs: ' + esc(u.refCount || 0) + '</span>' + (Number(u.proTill) > 0 ? ('<span>Till ' + new Date(u.proTill).toLocaleDateString('en-GB') + '</span>') : '') + '</div>';
+              } else {
+                summaryHtml = '<div class="st" style="margin:0 0 6px!important">Pts: <b style="color:#43e291">' + esc(u.pts || 0) + '</b> · Used today: ' + esc(u.used || 0) + ' · Refs: ' + esc(u.refCount || 0) + proTillStr + '</div>';
+              }
             }
 
-            return '<div class="fvadm-card' + (isFocused ? ' fvadm-hl' : '') + '" data-uid="' + esc(u.id) + '" data-lkey="' + esc(u._localKey || '') + '">' +
+            return '<div class="fvadm-card' + (isFocused ? ' fvadm-hl' : '') + '" data-uid="' + esc(u.id) + '" data-lkey="' + esc(u._localKey || '') + '" data-local="' + (u._local ? '1' : '0') + '" data-email="' + esc(emailVal) + '">' +
               '<div class="fvadm-urow">' +
-              '<button type="button" class="fvadm-acctbtn' + (isExp ? ' open' : '') + '" data-uact="utog" style="margin:0;flex:1;min-width:0">' +
-                '<span>👤 <b>' + esc(u.name || 'User') + '</b>' + emailLine + '</span>' +
-                '<span style="display:flex;gap:4px;align-items:center">' + srcTag + blkTag + '<span class="fvadm-tag ' + (proActive ? 'ok' : 'pend') + '">' + esc((proActive ? 'pro' : 'free').toUpperCase()) + '</span></span>' +
-              '</button>' +
-              '<button type="button" class="btn ' + (u.blocked ? 'g' : 'r') + ' fvadm-blkq" data-uact="blk">' + (u.blocked ? '✅ Unblock' : '🚫 Block') + '</button>' +
+                '<button type="button" class="fvadm-acctbtn' + (isExp ? ' open' : '') + '" data-uact="utog" aria-expanded="' + (isExp ? 'true' : 'false') + '">' +
+                  '<span class="fvadm-ulbl">👤 <b>' + esc(u.name || 'User') + '</b>' + emailLine + '</span>' +
+                  '<span class="fvadm-utags">' + srcTag + blkTag + '<span class="fvadm-tag ' + (proActive ? 'ok' : 'pend') + '">' + esc((proActive ? 'pro' : 'free').toUpperCase()) + '</span><span class="fvadm-caret">' + (isExp ? '▲' : '▼') + '</span></span>' +
+                '</button>' +
+                '<div class="fvadm-uacts">' +
+                  '<button type="button" class="btn ' + (u.blocked ? 'g' : 'r') + ' fvadm-blkq" data-uact="blk">' + (u.blocked ? '✅ Unblock' : '🚫 Block') + '</button>' +
+                  '<button type="button" class="btn r fvadm-rmq" data-uact="rm">🗑 Remove</button>' +
+                '</div>' +
               '</div>' +
-              (proActive ? proInfoHtml : ('<div class="st" style="margin:0 0 6px!important">Pts: <b style="color:#43e291">' + esc(u.pts || 0) + '</b> · Used today: ' + esc(u.used || 0) + ' · Refs: ' + esc(u.refCount || 0) + proTillStr + '</div>')) +
-              (u.adminNote ? ('<div class="st" style="margin:0 0 6px!important;color:#ffb454">📝 ' + esc(u.adminNote) + '</div>') : '') +
               (isExp ? (
                 '<div class="fvadm-acctpanel">' +
-                  '<div class="st" style="margin:0 0 6px!important;font-size:10.5px;opacity:.85">ID: <span style="user-select:all">' + esc(u.id) + '</span>' + (u.refCode ? (' · Ref: <b>' + esc(u.refCode) + '</b>') : '') + ' · Streak: ' + esc(u.streak || 0) + '</div>' +
+                  summaryHtml +
+                  (u.adminNote ? ('<div class="st" style="margin:0 0 6px!important;color:#ffb454">📝 ' + esc(u.adminNote) + '</div>') : '') +
+                  '<div class="st" style="margin:0 0 6px!important;font-size:10.5px;opacity:.85;word-break:break-all">ID: <span style="user-select:all">' + esc(u.id) + '</span>' + (u.refCode ? (' · Ref: <b>' + esc(u.refCode) + '</b>') : '') + ' · Streak: ' + esc(u.streak || 0) + '</div>' +
                   renderPointChipSelector('usr_' + u.id, 500) +
                   '<div class="fvadm-sec">' +
                     '<div class="st" style="margin:0 0 4px!important;font-weight:700">2) Pro Plan Duration:</div>' +
@@ -11574,27 +11723,21 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
                       '<button type="button" class="btn c" data-uact="rstdaily">↻ Reset Today Used (0)</button>' +
                       '<button type="button" class="btn ' + (u.blocked ? 'g' : 'r') + '" data-uact="blk">' + (u.blocked ? '✅ Unblock User' : '🚫 Block User') + '</button>' +
                     '</div>' +
-                    (!u._local ? (
-                      '<div class="fvadm-ptsrow" style="margin-bottom:0">' +
-                        '<input type="text" class="fvadm-notein" value="' + esc(u.adminNote || '') + '" maxlength="200" placeholder="Admin note (e.g. bKash verified)" style="flex:1;width:auto">' +
-                        '<button type="button" class="btn" data-uact="savenote">💾 Save Note</button>' +
-                      '</div>'
-                    ) : '') +
+                    '<div class="fvadm-ptsrow" style="margin-bottom:0">' +
+                      '<input type="text" class="fvadm-notein" value="' + esc(u.adminNote || '') + '" maxlength="200" placeholder="Admin note (e.g. bKash verified)" style="flex:1;width:auto">' +
+                      '<button type="button" class="btn" data-uact="savenote">💾 Save Note</button>' +
+                    '</div>' +
                   '</div>' +
                 '</div>'
-              ) : (
-                '<div class="act">' +
-                  '<button type="button" class="btn c" data-uact="utog">🎯 Select &amp; Give Points</button>' +
-                  '<button type="button" class="btn g" data-uact="qpro" data-d="30">+30d Pro</button>' +
-                '</div>'
-              )) +
+              ) : '') +
             '</div>';
           }).join('');
 
           uWrap.querySelectorAll('[data-uid]').forEach((card) => {
             const uid = card.getAttribute('data-uid');
             const lkey = card.getAttribute('data-lkey');
-            const isLoc = Boolean(lkey);
+            const isLoc = card.getAttribute('data-local') === '1' || String(uid || '').startsWith('local::');
+            const uEmail = card.getAttribute('data-email') || '';
 
             wirePointChips(card, 'usr_' + uid);
 
@@ -11665,18 +11808,48 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             if (rstBtn) rstBtn.onclick = () => applyAccountAction({ uid, isLocalOnly: isLoc, localKey: lkey, resetDaily: true });
             card.querySelectorAll('[data-uact="blk"]').forEach((blkBtn) => {
               blkBtn.onclick = () => {
-                const nmEl = card.querySelector('.fvadm-acctbtn b');
-                const nm = nmEl ? nmEl.textContent : 'this user';
                 const willBlock = blkBtn.classList.contains('r');
-                if (willBlock && !window.confirm('Block ' + nm + '?')) return;
+                if (willBlock && blkBtn.dataset.arm !== '1') {
+                  blkBtn.dataset.arm = '1';
+                  const orig = blkBtn.textContent;
+                  blkBtn.textContent = '⚠️ Sure?';
+                  setTimeout(() => {
+                    if (blkBtn.isConnected && blkBtn.dataset.arm === '1') {
+                      blkBtn.dataset.arm = '';
+                      blkBtn.textContent = orig;
+                    }
+                  }, 4000);
+                  return;
+                }
+                blkBtn.dataset.arm = '';
                 applyAccountAction({ uid, isLocalOnly: isLoc, localKey: lkey, toggleBlock: true });
               };
             });
+            const rmBtn = card.querySelector('[data-uact="rm"]');
+            if (rmBtn) {
+              rmBtn.onclick = async () => {
+                if (rmBtn.dataset.arm !== '1') {
+                  rmBtn.dataset.arm = '1';
+                  rmBtn.textContent = '⚠️ Sure?';
+                  setTimeout(() => {
+                    if (rmBtn.isConnected && rmBtn.dataset.arm === '1') {
+                      rmBtn.dataset.arm = '';
+                      rmBtn.textContent = '🗑 Remove';
+                    }
+                  }, 4000);
+                  return;
+                }
+                rmBtn.dataset.arm = '';
+                rmBtn.disabled = true;
+                rmBtn.textContent = 'Removing…';
+                await removeAccount({ uid, isLocalOnly: isLoc, localKey: lkey, email: uEmail });
+              };
+            }
             const noteBtn = card.querySelector('[data-uact="savenote"]');
             if (noteBtn) {
               noteBtn.onclick = () => {
                 const nin = card.querySelector('.fvadm-notein');
-                applyAccountAction({ uid, adminNote: String((nin && nin.value) || '') });
+                applyAccountAction({ uid, isLocalOnly: isLoc, localKey: lkey, adminNote: String((nin && nin.value) || '') });
               };
             }
           });

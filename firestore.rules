@@ -55,7 +55,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'ownerId', 'name', 'pts', 'used', 'day', 'last', 'streak',
           'refCode', 'refBy', 'refCount', 'plan', 'proTill', 'proLeft',
-          'blocked', 'adminAdjustedAt', 'lastRedeemedCode', 'createdAt', 'updatedAt'
+          'blocked', 'adminAdjustedAt', 'adminNote', 'lastRedeemedCode', 'createdAt', 'updatedAt'
         ])
         && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
         && data.name is string && data.name.size() <= 80
@@ -72,6 +72,7 @@ service cloud.firestore {
         && (!('proLeft' in data) || (data.proLeft is number && data.proLeft >= 0 && data.proLeft <= 100000000))
         && data.blocked is bool
         && (!('adminAdjustedAt' in data) || (data.adminAdjustedAt is number && data.adminAdjustedAt >= 0))
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 200))
         && (!('lastRedeemedCode' in data) || (data.lastRedeemedCode is string && data.lastRedeemedCode.size() <= 64))
         && data.updatedAt == request.time;
     }
@@ -213,6 +214,7 @@ service cloud.firestore {
         && incoming().pts <= 2000
         && incoming().proTill == 0
         && incoming().proLeft == 0
+        && !('adminNote' in incoming())
         && incoming().createdAt == request.time;
       allow update: if isVerified() && isValidId(userId) && isValidUserProfile(incoming()) && (
         (isAdmin() && incoming().ownerId == existing().ownerId && incoming().createdAt == existing().createdAt) ||

@@ -33,6 +33,7 @@
         "proLeft": { "type": "number" },
         "blocked": { "type": "boolean" },
         "adminAdjustedAt": { "type": "number" },
+        "adminNote": { "type": "string", "maxLength": 200 },
         "lastRedeemedCode": { "type": "string", "maxLength": 64 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }

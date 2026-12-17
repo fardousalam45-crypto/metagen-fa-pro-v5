@@ -1,4 +1,4 @@
-const SW_VERSION = 'fa-meta-gen-20261217-v4';
+const SW_VERSION = 'fa-meta-gen-20261217-v5';
 const BASE_URL = new URL('./', self.location.href).href;
 const CORE_ASSETS = [
   BASE_URL,
@@ -47,8 +47,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(SW_VERSION).then((c) => c.put(req, copy)).catch(() => {});
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(SW_VERSION).then((c) => c.put(req, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(req).then((r) => r || caches.match(BASE_URL + 'index.html')))

@@ -1,0 +1,337 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdminEmail() {
+      return isVerified() && request.auth.token.email in [
+        'fardousalam45@gmail.com',
+        'fardousdeepdive42@gmail.com',
+        'fardousalam519@gmail.com'
+      ];
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        isBootstrapAdminEmail() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['ownerId', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.email is string && data.email.size() <= 160
+        && data.role == 'admin'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'pts', 'used', 'day', 'plan', 'blocked', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'pts', 'used', 'day', 'last', 'streak',
+          'refCode', 'refBy', 'refCount', 'plan', 'proTill', 'proLeft',
+          'blocked', 'adminAdjustedAt', 'lastRedeemedCode', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() <= 80
+        && data.pts is number && data.pts >= 0 && data.pts <= 10000000
+        && data.used is number && data.used >= 0 && data.used <= 10000000
+        && data.day is string && data.day.size() <= 20
+        && (!('last' in data) || (data.last is string && data.last.size() <= 20))
+        && (!('streak' in data) || (data.streak is number && data.streak >= 0 && data.streak <= 10000))
+        && (!('refCode' in data) || (data.refCode is string && data.refCode.size() <= 40))
+        && (!('refBy' in data) || (data.refBy is string && data.refBy.size() <= 40))
+        && (!('refCount' in data) || (data.refCount is number && data.refCount >= 0 && data.refCount <= 100000))
+        && data.plan in ['free', 'pro']
+        && (!('proTill' in data) || (data.proTill is number && data.proTill >= 0))
+        && (!('proLeft' in data) || (data.proLeft is number && data.proLeft >= 0 && data.proLeft <= 100000000))
+        && data.blocked is bool
+        && (!('adminAdjustedAt' in data) || (data.adminAdjustedAt is number && data.adminAdjustedAt >= 0))
+        && (!('lastRedeemedCode' in data) || (data.lastRedeemedCode is string && data.lastRedeemedCode.size() <= 64))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['ownerId', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.email is string && data.email.size() <= 160
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserAppData(data) {
+      return data.keys().hasOnly(['wallet', 'ai', 'plan'])
+        && (!('wallet' in data) || data.wallet == null || (data.wallet is string && data.wallet.size() <= 20000))
+        && (!('ai' in data) || data.ai == null || (data.ai is string && data.ai.size() <= 4000))
+        && (!('plan' in data) || data.plan == null || (data.plan is string && data.plan.size() <= 2000));
+    }
+
+    function isValidSavedMetadata(data) {
+      return data.keys().hasAll(['ownerId', 'fileName', 'title', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'fileName', 'title', 'desc', 'kw', 'cat', 'plat', 'mediaType', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.fileName is string && data.fileName.size() <= 180
+        && data.title is string && data.title.size() <= 400
+        && (!('desc' in data) || (data.desc is string && data.desc.size() <= 1200))
+        && (!('kw' in data) || (data.kw is string && data.kw.size() <= 2000))
+        && (!('cat' in data) || (data.cat is string && data.cat.size() <= 80))
+        && (!('plat' in data) || (data.plat is string && data.plat.size() <= 32))
+        && (!('mediaType' in data) || (data.mediaType is string && data.mediaType.size() <= 40))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSavedPrompt(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'prompt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'prompt', 'source', 'category', 'fileName', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.prompt is string && data.prompt.size() > 0 && data.prompt.size() <= 4000
+        && (!('source' in data) || (data.source is string && data.source.size() <= 40))
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
+        && (!('fileName' in data) || (data.fileName is string && data.fileName.size() <= 180))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll(['freeDaily', 'proQuota', 'proDays', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'freeDaily', 'refBonus', 'proQuota', 'proDays', 'payNumber',
+          'whatsappNumber', 'proOnlyTools', 'apkUrl', 'notice', 'maintenance',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.freeDaily is number && data.freeDaily >= 0 && data.freeDaily <= 1000000
+        && (!('refBonus' in data) || (data.refBonus is number && data.refBonus >= 0 && data.refBonus <= 1000000))
+        && data.proQuota is number && data.proQuota >= 0 && data.proQuota <= 10000000
+        && data.proDays is number && data.proDays >= 1 && data.proDays <= 3650
+        && (!('payNumber' in data) || (data.payNumber is string && data.payNumber.size() <= 40))
+        && (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 40))
+        && (!('proOnlyTools' in data) || (data.proOnlyTools is list && data.proOnlyTools.size() <= 10 && (data.proOnlyTools.size() == 0 || data.proOnlyTools[0] is string)))
+        && (!('apkUrl' in data) || (data.apkUrl is string && data.apkUrl.size() <= 500))
+        && (!('notice' in data) || (data.notice is string && data.notice.size() <= 240))
+        && (!('maintenance' in data) || data.maintenance is bool)
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPromoCode(data) {
+      return data.keys().hasAll(['code', 'kind', 'value', 'active', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'kind', 'value', 'active', 'usedBy', 'usedAt', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.code is string && data.code.size() >= 4 && data.code.size() <= 64
+        && data.kind in ['pro', 'pts']
+        && data.value is number && data.value >= 1 && data.value <= 1000000
+        && data.active is bool
+        && (!('usedBy' in data) || (data.usedBy is string && data.usedBy.size() <= 128))
+        && data.createdBy is string && data.createdBy.size() <= 128
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPaymentRequest(data) {
+      return data.keys().hasAll(['ownerId', 'trxId', 'method', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'userName', 'trxId', 'method', 'amountBdt', 'months', 'days', 'status', 'issuedCode', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && (!('userName' in data) || (data.userName is string && data.userName.size() <= 80))
+        && data.trxId is string && data.trxId.size() > 0 && data.trxId.size() <= 80
+        && data.method is string && data.method.size() > 0 && data.method.size() <= 60
+        && (!('amountBdt' in data) || (data.amountBdt is number && data.amountBdt >= 0 && data.amountBdt <= 1000000))
+        && (!('months' in data) || (data.months is number && data.months >= 0 && data.months <= 120))
+        && (!('days' in data) || (data.days is number && data.days >= 0 && data.days <= 3650))
+        && data.status in ['pending', 'approved', 'rejected']
+        && (!('issuedCode' in data) || (data.issuedCode is string && data.issuedCode.size() <= 64))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidComplaint(data) {
+      return data.keys().hasAll(['text', 'status', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'name', 'contact', 'text', 'status', 'createdAtMs', 'createdAt'])
+        && (!('ownerId' in data) || (data.ownerId is string && data.ownerId.size() <= 128))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('name' in data) || (data.name is string && data.name.size() <= 80))
+        && (!('contact' in data) || (data.contact is string && data.contact.size() <= 120))
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 1000
+        && data.status == 'new'
+        && (!('createdAtMs' in data) || data.createdAtMs is number)
+        && data.createdAt == request.time;
+    }
+
+    function isValidAppReview(data) {
+      return data.keys().hasAll(['ownerId', 'rating', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'name', 'rating', 'review', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('name' in data) || (data.name is string && data.name.size() <= 80))
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && (!('review' in data) || (data.review is string && data.review.size() <= 600))
+        && data.updatedAt == request.time;
+    }
+
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, write: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerified() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isBootstrapAdminEmail() && isValidId(adminId) && request.auth.uid == adminId && isValidAdminDoc(incoming());
+      allow update: if isAdmin() && isValidId(adminId) && isValidAdminDoc(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin() || (isVerified() && existing().ownerId == request.auth.uid);
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().plan == 'free'
+        && incoming().blocked == false
+        && incoming().pts <= 2000
+        && incoming().proTill == 0
+        && incoming().proLeft == 0
+        && incoming().createdAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isValidUserProfile(incoming()) && (
+        (isAdmin() && incoming().ownerId == existing().ownerId && incoming().createdAt == existing().createdAt) ||
+        (request.auth.uid == userId
+          && existing().blocked != true
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().plan == existing().plan
+          && incoming().proTill == existing().proTill
+          && incoming().proLeft == existing().proLeft
+          && incoming().blocked == existing().blocked
+          && incoming().adminAdjustedAt == existing().adminAdjustedAt
+          && incoming().pts <= existing().pts + 500
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'pts', 'used', 'day', 'last', 'streak', 'refCode', 'refBy', 'refCount', 'updatedAt'])) ||
+        (request.auth.uid == userId
+          && existing().blocked != true
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().blocked == existing().blocked
+          && incoming().adminAdjustedAt == existing().adminAdjustedAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['pts', 'plan', 'proTill', 'proLeft', 'lastRedeemedCode', 'updatedAt'])
+          && incoming().lastRedeemedCode is string
+          && isValidId(incoming().lastRedeemedCode)
+          && getAfter(/databases/$(database)/documents/promoCodes/$(incoming().lastRedeemedCode)).data.active == false
+          && getAfter(/databases/$(database)/documents/promoCodes/$(incoming().lastRedeemedCode)).data.usedBy == request.auth.uid)
+      );
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /private/{docId} {
+        allow get: if isVerified() && isValidId(userId) && isValidId(docId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isAdmin() || (isVerified() && isValidId(userId) && request.auth.uid == userId);
+        allow create: if isVerified() && isValidId(userId) && isValidId(docId) && request.auth.uid == userId
+          && isValidUserPrivate(incoming()) && incoming().createdAt == request.time;
+        allow update: if isVerified() && isValidId(userId) && isValidId(docId) && (request.auth.uid == userId || isAdmin())
+          && isValidUserPrivate(incoming()) && incoming().ownerId == existing().ownerId && incoming().createdAt == existing().createdAt;
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+      }
+
+      match /appData/{docId} {
+        allow get, list: if isVerified() && isValidId(userId) && request.auth.uid == userId;
+        allow create, update: if isVerified() && isValidId(userId) && isValidId(docId) && request.auth.uid == userId && isValidUserAppData(incoming());
+        allow delete: if isVerified() && isValidId(userId) && isValidId(docId) && (request.auth.uid == userId || isAdmin());
+      }
+
+      match /savedMetadata/{itemId} {
+        allow get: if isVerified() && isValidId(userId) && isValidId(itemId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && existing().ownerId == userId;
+        allow create: if isVerified() && isValidId(userId) && isValidId(itemId) && request.auth.uid == userId
+          && isValidSavedMetadata(incoming()) && incoming().createdAt == request.time;
+        allow update: if isVerified() && isValidId(userId) && isValidId(itemId) && request.auth.uid == userId
+          && isValidSavedMetadata(incoming()) && incoming().ownerId == existing().ownerId && incoming().createdAt == existing().createdAt;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(itemId) && (request.auth.uid == userId || isAdmin());
+      }
+
+      match /savedPrompts/{promptId} {
+        allow get: if isVerified() && isValidId(userId) && isValidId(promptId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && existing().ownerId == userId;
+        allow create: if isVerified() && isValidId(userId) && isValidId(promptId) && request.auth.uid == userId
+          && isValidSavedPrompt(incoming()) && incoming().createdAt == request.time;
+        allow update: if isVerified() && isValidId(userId) && isValidId(promptId) && request.auth.uid == userId
+          && isValidSavedPrompt(incoming()) && incoming().ownerId == existing().ownerId && incoming().createdAt == existing().createdAt;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(promptId) && (request.auth.uid == userId || isAdmin());
+      }
+    }
+
+    match /appConfig/{docId} {
+      allow get: if isValidId(docId) && docId == 'settings';
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(docId) && docId == 'settings' && isValidAppConfig(incoming());
+      allow delete: if false;
+    }
+
+    match /promoCodes/{codeId} {
+      allow get: if isVerified() && isValidId(codeId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(codeId) && isValidPromoCode(incoming()) && incoming().createdAt == request.time;
+      allow update: if isVerified() && isValidId(codeId) && isValidPromoCode(incoming()) && (
+        (isAdmin() && incoming().createdAt == existing().createdAt) ||
+        (existing().active == true
+          && incoming().active == false
+          && incoming().usedBy == request.auth.uid
+          && incoming().usedAt == request.time
+          && incoming().code == existing().code
+          && incoming().kind == existing().kind
+          && incoming().value == existing().value
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['active', 'usedBy', 'usedAt', 'updatedAt']))
+      );
+      allow delete: if isAdmin() && isValidId(codeId);
+    }
+
+    match /paymentRequests/{reqId} {
+      allow get: if isVerified() && isValidId(reqId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (isVerified() && existing().ownerId == request.auth.uid);
+      allow create: if isVerified() && isValidId(reqId) && isValidPaymentRequest(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(reqId) && isValidPaymentRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(reqId);
+    }
+
+    match /complaints/{complaintId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(complaintId) && isValidComplaint(incoming())
+        && ((!isSignedIn() && incoming().ownerId == '') || (isSignedIn() && incoming().ownerId == request.auth.uid));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(complaintId);
+    }
+
+    match /appReviews/{reviewId} {
+      allow get: if isVerified() && isValidId(reviewId) && (request.auth.uid == reviewId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isVerified() && isValidId(reviewId) && request.auth.uid == reviewId && isValidAppReview(incoming());
+      allow delete: if isAdmin() && isValidId(reviewId);
+    }
+  }
+}

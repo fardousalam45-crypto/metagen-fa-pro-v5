@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "MetaGen FA Pro",
+  "short_name": "MetaGen Pro",
+  "description": "Generate SEO stock metadata, AI prompts, upscale images, convert raster graphics to SVG vectors, and track Adobe Stock CSV reports with MetaGen FA Pro.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "launch_handler": {
+    "client_mode": ["focus-existing", "auto"]
+  },
+  "orientation": "portrait-primary",
+  "theme_color": "#0b0a14",
+  "background_color": "#0b0a14",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "MetaGen FA Pro",
+  "description": "Generate SEO stock metadata, AI prompts, upscale images, convert raster graphics to SVG vectors, and track Adobe Stock CSV reports with MetaGen FA Pro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

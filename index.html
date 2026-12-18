@@ -593,7 +593,7 @@ body>.w{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #fvNav button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #fvNav button.on{color:rgb(var(--n));background:rgba(var(--n),.17);box-shadow:inset 0 0 0 1.5px rgba(var(--n),.6),0 0 16px rgba(var(--n),.45)}
 #fvNav button:active{transform:scale(.95)}
-#fvToast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;max-width:86vw;padding:10px 16px;border-radius:14px;background:rgba(10,10,24,.95);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:13.5px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#fvToast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;max-width:86vw;padding:10px 16px;border-radius:14px;background:rgba(10,10,24,.95);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:13.5px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #fvToast.on{opacity:1}
 
 /* ===== Compact sizing (smaller, cleaner) ===== */
@@ -959,7 +959,9 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .fvadm-trxbox .trxid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:800;color:var(--cy);letter-spacing:.03em;word-break:break-all;user-select:all}
 .fvadm-acctbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:10px;border:1px dashed rgba(34,211,238,.45);background:rgba(255,255,255,.04);color:var(--txt);font:inherit;font-size:11px;font-weight:700;cursor:pointer;text-align:left;margin:5px 0;min-width:0;overflow:hidden}
 .fvadm-acctbtn:hover,.fvadm-acctbtn.open{border-color:var(--cy);background:rgba(34,211,238,.12)}
-.fvadm-ulbl{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+.fvadm-ulbl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.3}
+.fvadm-uname{font-size:11.5px;font-weight:700;overflow-wrap:anywhere;word-break:break-word}
+.fvadm-umail{font-size:10px;font-weight:600;color:var(--cy);overflow-wrap:anywhere;word-break:break-all;opacity:.92}
 .fvadm-utags{display:flex;gap:3px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:42%}
 .fvadm-caret{font-size:10px;color:var(--mut);margin-left:2px}
 .fvadm-acctpanel{margin:8px 0 2px;padding:9px 10px;border-radius:11px;border:1px solid rgba(67,226,145,.36);background:rgba(12,20,38,.55)}
@@ -980,6 +982,11 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .fvadm-urow .fvadm-acctbtn{width:auto;flex:1 1 0%;min-width:0;margin:0}
 .fvadm-uacts{display:flex;gap:4px;align-items:center;flex:none;flex-shrink:0}
 .fvadm-blkq,.fvadm-rmq{flex:none;flex-shrink:0;padding:6px 8px;font-size:10.5px;white-space:nowrap;line-height:1.15}
+.fvadm-rmbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;padding:7px 9px;border-radius:9px;border:1px solid rgba(255,90,110,.5);background:rgba(255,65,95,.12);font-size:11px}
+.fvadm-rmbar .btn{padding:5px 9px;font-size:10.5px;white-space:nowrap}
+.fvadm-authhelp{margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,180,60,.45);background:rgba(255,180,60,.1);font-size:11px;line-height:1.4}
+.fvadm-authhelp code{display:inline-block;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.25);color:var(--cy);font-size:10.5px;word-break:break-all}
+.fvadm-authhelp-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 @media(max-width:420px){.fvadm-urow{gap:4px}.fvadm-acctbtn{padding:6px 7px;gap:4px;font-size:10.5px}.fvadm-blkq,.fvadm-rmq{padding:5px 6px;font-size:10px}}
 .fvadm-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 6px}
 .fvadm-mt{padding:5px 7px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);min-width:0}
@@ -5032,31 +5039,46 @@ window.FA_ADMIN_LOCAL_WALLET=(act,val,targetKey)=>{
  if(act==='toggleBlock'){targetW.blocked=!targetW.blocked;saveTarget();return targetW.blocked?'User blocked.':'User unblocked.'}
  if(act==='setNote'){targetW.adminNote=String(val||'').trim().slice(0,200);saveTarget();return 'Note saved.'}
  if(act==='remove'){
-  const em=String(val||'').trim().toLowerCase()||(typeof targetKey==='string'&&targetKey.startsWith('fam1:')?targetKey.slice(5).trim().toLowerCase():'');
+  const rawKey=typeof targetKey==='string'?targetKey:'';
+  const targetUk=rawKey.startsWith('fam1:')?rawKey.slice(5).trim().toLowerCase():'';
+  const em=String(val||'').trim().toLowerCase()||(targetUk.includes('@')?targetUk:'');
   const keys=new Set();
-  if(typeof targetKey==='string'&&targetKey)keys.add(targetKey);
+  if(rawKey)keys.add(rawKey);
   if(em)keys.add('fam1:'+em);
-  const wasActive=(typeof WK==='string'&&keys.has(WK))||(em&&U&&ukey(U)===em);
+  const wasActive=(typeof WK==='string'&&keys.has(WK))||(em&&U&&(ukey(U)===em||String(U.email||'').trim().toLowerCase()===em))||(targetUk&&U&&ukey(U)===targetUk);
   keys.forEach(k=>{try{localStorage.removeItem(k);VAULT.set(k,'')}catch(e){}});
-  if(em){
-   try{
-    const list=JSON.parse(localStorage.getItem('fam_accts')||'[]');
-    if(Array.isArray(list)){
-     const next=list.filter(z=>ukey(z)!==em&&String(z.email||'').trim().toLowerCase()!==em);
-     const s=JSON.stringify(next);localStorage.setItem('fam_accts',s);VAULT.set('fam_accts',s);
-    }
-   }catch(e){}
+  try{
+   const list=JSON.parse(localStorage.getItem('fam_accts')||'[]');
+   if(Array.isArray(list)){
+    const next=list.filter(z=>{
+     const zk=ukey(z);
+     const ze=String(z.email||'').trim().toLowerCase();
+     if(em&&(zk===em||ze===em))return false;
+     if(targetUk&&zk===targetUk)return false;
+     return true;
+    });
+    const s=JSON.stringify(next);localStorage.setItem('fam_accts',s);VAULT.set('fam_accts',s);
+   }
+  }catch(e){}
+  [em,targetUk].filter(Boolean).forEach(k=>{
    try{
     const ea=JSON.parse(localStorage.getItem('fam_ea')||'{}')||{};
-    if(Object.prototype.hasOwnProperty.call(ea,em)){delete ea[em];const s=JSON.stringify(ea);localStorage.setItem('fam_ea',s);VAULT.set('fam_ea',s)}
+    if(Object.prototype.hasOwnProperty.call(ea,k)){delete ea[k];const s=JSON.stringify(ea);localStorage.setItem('fam_ea',s);VAULT.set('fam_ea',s)}
    }catch(e){}
    try{
     const pw=JSON.parse(localStorage.getItem('fam_pw')||'{}')||{};
-    if(Object.prototype.hasOwnProperty.call(pw,em)){delete pw[em];localStorage.setItem('fam_pw',JSON.stringify(pw))}
+    if(Object.prototype.hasOwnProperty.call(pw,k)){delete pw[k];localStorage.setItem('fam_pw',JSON.stringify(pw))}
    }catch(e){}
+  });
+  if(wasActive){
+   U=null;saveU();WK='fam1';W=defW();
+   try{localStorage.removeItem('fam1');VAULT.set('fam1','')}catch(e){}
+   $('wFree').textContent=CFG.FREE_DAILY;$('wPts').textContent=0;$('wPro').textContent='–';$('wProL').textContent='Pro quota';$('planB').textContent='FREE';
+   try{renderAcct()}catch(e){}
+   if(typeof window.FA_ON_ACCT_CHANGE==='function')try{window.FA_ON_ACCT_CHANGE()}catch(e){}
+  }else if(keys.has('fam1')&&WK==='fam1'){
+   W=defW();$('wFree').textContent=CFG.FREE_DAILY;$('wPts').textContent=0;$('wPro').textContent='–';$('wProL').textContent='Pro quota';$('planB').textContent='FREE';
   }
-  if(wasActive){U=null;saveU();W=defW();useAcct(null)}
-  else if(keys.has('fam1')&&WK==='fam1'){W=defW();$('wFree').textContent=CFG.FREE_DAILY;$('wPts').textContent=0;$('wPro').textContent='–';$('wProL').textContent='Pro quota';$('planB').textContent='FREE'}
   return 'User removed.'
  }
  return '';
@@ -8895,7 +8917,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     WRITE: 'write'
   };
 
-  let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged;
+  let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged;
   let getFirestore, doc, getDoc, getDocFromServer, getDocs, onSnapshot, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, writeBatch, serverTimestamp;
   let app = null;
   let auth = null;
@@ -9045,7 +9067,10 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
           import('https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js'),
           import('https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js'),
           import('https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js'),
-          fetch('/firebase-applet-config.json', { cache: 'no-store' }).catch(() => null)
+          fetch('./firebase-applet-config.json', { cache: 'no-store' })
+            .then((r) => (r && r.ok ? r : null))
+            .catch(() => null)
+            .then((r) => r || fetch('/firebase-applet-config.json', { cache: 'no-store' }).catch(() => null))
         ]);
         if (resp && resp.ok) {
           cfg = await resp.json();
@@ -9061,7 +9086,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
           };
         }
         initializeApp = appMod.initializeApp;
-        ({ getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = authMod);
+        ({ getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } = authMod);
         ({ getFirestore, doc, getDoc, getDocFromServer, getDocs, onSnapshot, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, writeBatch, serverTimestamp } = fsMod);
         app = (appMod.getApps && appMod.getApps().find((a) => a.name === '[DEFAULT]')) || initializeApp(cfg);
         auth = getAuth(app);
@@ -9077,6 +9102,39 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
           settingsUnsub = onSnapshot(doc(db, 'appConfig', 'settings'), (snap) => {
             if (snap.exists()) applyCloudSettingsDoc(snap.data() || {});
           }, () => {});
+        }
+        if (typeof getRedirectResult === 'function') {
+          getRedirectResult(auth).then(async (rr) => {
+            const wantAdm = (() => { try { return sessionStorage.getItem('fa_adm_redirect_open') === '1'; } catch (_) { return false; } })();
+            if (!rr || !rr.user) return;
+            fbUser = rr.user;
+            if (wantAdm) {
+              try {
+                sessionStorage.removeItem('fa_adm_redirect_open');
+                const savedTab = sessionStorage.getItem('fa_adm_redirect_tab');
+                sessionStorage.removeItem('fa_adm_redirect_tab');
+                if (savedTab) admTab = savedTab;
+              } catch (_) {}
+              admUnlocked = true;
+              if (isVerifiedAdmin(fbUser)) {
+                await ensureAdminDoc(fbUser);
+                await ensureUserDoc(fbUser);
+                notify('🟢 Cloud Admin Connected!');
+              } else {
+                notify('Signed in as ' + (fbUser.email || 'user') + ' — use an Admin Gmail account.');
+              }
+              if ($('fvAdmModal')) {
+                $('fvAdmModal').classList.add('on');
+                renderAdminModal();
+              }
+            }
+          }).catch((err) => {
+            const wantAdm = (() => { try { return sessionStorage.getItem('fa_adm_redirect_open') === '1'; } catch (_) { return false; } })();
+            if (wantAdm) {
+              try { sessionStorage.removeItem('fa_adm_redirect_open'); } catch (_) {}
+              notify(friendlyAuthErr(err));
+            }
+          });
         }
         onAuthStateChanged(auth, async (u) => {
           if (userUnsub) { try { userUnsub(); } catch (_) {} userUnsub = null; }
@@ -9103,7 +9161,18 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             }
             updateCloudUi();
             refreshCloudVault().catch(() => {});
-            if ($('fvAdmModal') && $('fvAdmModal').classList.contains('on')) {
+            const wantAdm = (() => { try { return sessionStorage.getItem('fa_adm_redirect_open') === '1'; } catch (_) { return false; } })();
+            if (wantAdm) {
+              try {
+                sessionStorage.removeItem('fa_adm_redirect_open');
+                const savedTab = sessionStorage.getItem('fa_adm_redirect_tab');
+                sessionStorage.removeItem('fa_adm_redirect_tab');
+                if (savedTab) admTab = savedTab;
+              } catch (_) {}
+              admUnlocked = true;
+              if ($('fvAdmModal')) $('fvAdmModal').classList.add('on');
+              renderAdminModal();
+            } else if ($('fvAdmModal') && $('fvAdmModal').classList.contains('on')) {
               renderAdminModal();
             }
           } else {
@@ -9153,14 +9222,14 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     return run;
   }
 
-  function getLocalWalletSnapshot() {
+  function getLocalWalletSnapshot(u = fbUser) {
     const info = window.FA_WALLET && typeof window.FA_WALLET.info === 'function'
       ? window.FA_WALLET.info()
       : { used: 0, bonus: 0, refCount: 0, refBy: '', pro: false, proLeft: 0, proTill: 0, code: 'FA-SHARE' };
     let localUserName = '';
     try {
-      const u = JSON.parse(localStorage.getItem('fam_user') || 'null');
-      if (u && u.name) localUserName = u.name;
+      const lu = JSON.parse(localStorage.getItem('fam_user') || 'null');
+      if (lu && lu.name) localUserName = lu.name;
     } catch (_) {}
     const todayStr = new Date().toLocaleDateString('en-CA');
     let day = todayStr;
@@ -9176,7 +9245,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       }
     } catch (_) {}
     return {
-      name: cleanName((fbUser && fbUser.displayName) || localUserName || (fbUser && fbUser.email ? fbUser.email.split('@')[0] : 'Member')),
+      name: cleanName((u && u.displayName) || localUserName || (u && u.email ? u.email.split('@')[0] : 'Member')),
       pts: Math.max(0, Math.min(10000000, Math.round(Number(info.bonus) || 0))),
       used: Math.max(0, Math.min(10000000, Math.round(Number(info.used) || 0))),
       day: cleanDate(day) || todayStr,
@@ -9196,7 +9265,8 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     const userPath = 'users/' + u.uid;
     const ref = doc(db, 'users', u.uid);
     const snap = await getDocFromServer(ref).catch(() => getDoc(ref)).catch((e) => handleFirestoreError(e, OperationType.GET, userPath));
-    const localSnap = getLocalWalletSnapshot();
+    const localSnap = getLocalWalletSnapshot(u);
+    const cleanEmail = String(u.email || '').trim().toLowerCase().slice(0, 160);
 
     if (!snap.exists()) {
       const initDoc = {
@@ -9222,22 +9292,29 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       const privPath = 'users/' + u.uid + '/private/info';
       await setDoc(doc(db, 'users', u.uid, 'private', 'info'), {
         ownerId: u.uid,
-        email: String(u.email || '').slice(0, 160),
+        email: cleanEmail,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       }).catch((e) => handleFirestoreError(e, OperationType.CREATE, privPath));
       lastCloudDoc = { ...initDoc, ownerId: u.uid };
     } else {
       lastCloudDoc = snap.data();
-      // Keep PII private doc present
+      // Keep PII private doc present and up to date
       const privRef = doc(db, 'users', u.uid, 'private', 'info');
       const privSnap = await getDoc(privRef).catch(() => null);
-      if (privSnap && !privSnap.exists() && u.email) {
+      if ((!privSnap || !privSnap.exists()) && cleanEmail) {
         await setDoc(privRef, {
           ownerId: u.uid,
-          email: String(u.email).slice(0, 160),
+          email: cleanEmail,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
+        }).catch(() => {});
+      } else if (privSnap && privSnap.exists() && cleanEmail && String((privSnap.data() || {}).email || '').trim().toLowerCase() !== cleanEmail) {
+        await updateDoc(privRef, { email: cleanEmail, updatedAt: serverTimestamp() }).catch(() => {});
+      }
+      if ((!lastCloudDoc.name || lastCloudDoc.name === 'Member') && localSnap.name && localSnap.name !== 'Member' && !lastCloudDoc.blocked) {
+        await updateDoc(ref, { name: localSnap.name, updatedAt: serverTimestamp() }).then(() => {
+          lastCloudDoc.name = localSnap.name;
         }).catch(() => {});
       }
       // Dispatch cloud state into local wallet
@@ -9981,14 +10058,16 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     try {
       const curWk = typeof window.FA_GET_WK === 'function' ? window.FA_GET_WK() : 'fam1';
       const u = JSON.parse(localStorage.getItem('fam_user') || 'null');
-      if (u && curWk !== 'fam1') pushAcct(curWk, u.name || 'Signed User', u.email || '', u.provider || 'email');
+      const uEm = u ? (u.email || (String(u.id || '').includes('@') ? u.id : '')) : '';
+      if (u && curWk !== 'fam1') pushAcct(curWk, u.name || (uEm ? uEm.split('@')[0] : 'Signed User'), uEm, u.provider || 'email');
     } catch (_) {}
     try {
       const accts = JSON.parse(localStorage.getItem('fam_accts') || '[]');
       if (Array.isArray(accts)) {
         accts.forEach((a) => {
-          const uk = (a.email || ((a.provider || 'email') + ':' + (a.id || a.name))).toLowerCase();
-          pushAcct('fam1:' + uk, a.name, a.email, a.provider);
+          const aEm = a.email || (String(a.id || '').includes('@') ? a.id : '');
+          const uk = (aEm || ((a.provider || 'email') + ':' + (a.id || a.name))).toLowerCase();
+          pushAcct('fam1:' + uk, a.name || (aEm ? aEm.split('@')[0] : 'User'), aEm, a.provider);
         });
       }
     } catch (_) {}
@@ -9996,11 +10075,12 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       Object.keys(localStorage).forEach((k) => {
         if (k.startsWith('fam1:') && !seenKeys.has(k)) {
           const rawName = k.slice(5);
-          pushAcct(k, rawName, rawName.includes('@') ? rawName : '', 'saved');
+          const isEm = rawName.includes('@');
+          pushAcct(k, isEm ? rawName.split('@')[0] : rawName, isEm ? rawName : '', 'saved');
         }
       });
     } catch (_) {}
-    if (localStorage.getItem('fam1') !== null || !list.length) {
+    if (localStorage.getItem('fam1') !== null) {
       pushAcct('fam1', 'Guest / Current Device', '', 'device');
     }
     return list;
@@ -10014,11 +10094,13 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     return { users: list.length, pro, free: list.length - pro, blocked };
   }
 
+  let admAuthHelp = null;
   function renderAdmShellHeader() {
     try { refreshCmpBadge(false); } catch (_) {}
     const cbar = $('fvAdmCloudBar');
     if (cbar) {
       if (cloudReady && isVerifiedAdmin(fbUser)) {
+        admAuthHelp = null;
         cbar.innerHTML =
           '<div class="fvadm-cloudbar" style="border-color:rgba(67,226,145,.42);background:rgba(67,226,145,.08)">' +
             '<span>🟢 <b>Cloud Admin Connected</b> (' + esc(fbUser.email || '') + ')</span>' +
@@ -10032,15 +10114,50 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         }
       } else if (cloudReady) {
         const curMail = (fbUser && fbUser.email) ? ('Signed in as <b>' + esc(fbUser.email) + '</b>. ') : '';
+        const helpHtml = admAuthHelp ? (
+          '<div class="fvadm-authhelp">' +
+            '<div>⚠️ This site domain <code>' + esc(admAuthHelp.host || location.hostname || 'unknown') + '</code> is not added in Firebase <b>Authorized domains</b> yet (1-time setup).</div>' +
+            '<div class="fvadm-authhelp-act">' +
+              '<button type="button" class="btn" id="fvAdmCopyDom" style="padding:4px 9px;font-size:10.5px">📋 Copy Domain</button>' +
+              '<a class="btn c" href="' + esc(admAuthHelp.firebaseSettingsUrl) + '" target="_blank" rel="noopener noreferrer" style="padding:4px 9px;font-size:10.5px;text-decoration:none">⚙️ Open Firebase Domains</a>' +
+              '<button type="button" class="btn" id="fvAdmRedirTry" style="padding:4px 9px;font-size:10.5px">↪ Redirect Sign-In</button>' +
+            '</div>' +
+          '</div>'
+        ) : '';
         cbar.innerHTML =
           '<div class="fvadm-cloudbar" style="border-color:rgba(255,180,60,.45);background:rgba(255,180,60,.08)">' +
             '<span style="flex:1;min-width:160px">🟠 <b>Cloud Offline:</b> ' + curMail + 'Tap Connect to manage live users &amp; cross-phone requests.</span>' +
             '<button type="button" class="btn c" id="fvAdmConnTop" style="padding:5px 10px;font-size:11px">🔐 Connect Google Admin</button>' +
-          '</div>';
+          '</div>' + helpHtml;
+        if ($('fvAdmCopyDom')) {
+          $('fvAdmCopyDom').onclick = () => {
+            copyTxt(String((admAuthHelp && admAuthHelp.host) || location.hostname || ''));
+            $('fvAdmCopyDom').textContent = '✓ Copied!';
+            setTimeout(() => { if ($('fvAdmCopyDom')) $('fvAdmCopyDom').textContent = '📋 Copy Domain'; }, 1500);
+          };
+        }
+        const doRedirectSignIn = async () => {
+          try {
+            sessionStorage.setItem('fa_adm_redirect_open', '1');
+            sessionStorage.setItem('fa_adm_redirect_tab', admTab || 'codes');
+          } catch (_) {}
+          googleProvider.setCustomParameters({ prompt: 'select_account' });
+          notify('Opening Google account chooser…');
+          await signInWithRedirect(auth, googleProvider);
+        };
+        if ($('fvAdmRedirTry')) {
+          $('fvAdmRedirTry').onclick = () => { doRedirectSignIn().catch((err) => notify(friendlyAuthErr(err))); };
+        }
         if ($('fvAdmConnTop')) {
           $('fvAdmConnTop').onclick = async () => {
+            const btn = $('fvAdmConnTop');
+            const inFrame = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+            btn.disabled = true;
+            btn.textContent = 'Connecting…';
+            admAuthHelp = null;
             try {
               if (fbUser && !isVerifiedAdmin(fbUser)) await signOut(auth);
+              googleProvider.setCustomParameters({ prompt: 'select_account' });
               const res = await signInWithPopup(auth, googleProvider);
               if (res && res.user) {
                 fbUser = res.user;
@@ -10055,7 +10172,32 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
               await refreshAdmStatsBg();
               loadAdmTab();
             } catch (err) {
-              notify(friendlyAuthErr(err));
+              const code = String((err && err.code) || '');
+              if (!inFrame && typeof signInWithRedirect === 'function' && (
+                code === 'auth/popup-blocked' ||
+                code === 'auth/operation-not-supported-in-this-environment' ||
+                code === 'auth/web-storage-unsupported' ||
+                code === 'auth/internal-error'
+              )) {
+                try {
+                  await doRedirectSignIn();
+                  return;
+                } catch (err2) {
+                  notify(friendlyAuthErr(err2));
+                }
+              } else if (code === 'auth/unauthorized-domain') {
+                admAuthHelp = getAuthDomainInfo();
+                renderAdmShellHeader();
+                notify(friendlyAuthErr(err));
+                return;
+              } else {
+                notify(friendlyAuthErr(err));
+              }
+            } finally {
+              if (btn.isConnected) {
+                btn.disabled = false;
+                btn.textContent = '🔐 Connect Google Admin';
+              }
             }
           };
         }
@@ -10234,7 +10376,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       window.__faAdmUiState = {
         reqFilter: 'all', reqSearch: '', userFilter: 'all', userSearch: '',
         codeFilter: 'all', codeSearch: '', expReqs: new Set(), expUsers: new Set(),
-        userCache: {}, focusUid: '', pickedPts: {}
+        userCache: {}, focusUid: '', pickedPts: {}, confirmRemoveUid: ''
       };
     }
     const uiSt = window.__faAdmUiState;
@@ -11173,15 +11315,16 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       const removeAccount = async ({ uid, isLocalOnly, localKey, email }) => {
         const tgtLocalKey = localKey || (String(uid || '').startsWith('local::') ? String(uid).slice(7) : null);
         const normEmail = String(email || '').trim().toLowerCase() ||
-          (tgtLocalKey && tgtLocalKey.startsWith('fam1:') ? tgtLocalKey.slice(5).trim().toLowerCase() : '');
+          (tgtLocalKey && tgtLocalKey.startsWith('fam1:') && tgtLocalKey.slice(5).includes('@') ? tgtLocalKey.slice(5).trim().toLowerCase() : '');
+        uiSt.confirmRemoveUid = '';
         if (!isLocalOnly && uid && !String(uid).startsWith('local::')) {
           if (fbUser && uid === fbUser.uid) {
             notify('You cannot remove the currently signed-in Admin account.');
-            return;
+            return false;
           }
           if (!isAdminCloud) {
             notify('Connect Google Admin first to remove cloud users.');
-            return;
+            return false;
           }
           try {
             const batch = writeBatch(db);
@@ -11189,17 +11332,20 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             batch.delete(doc(db, 'users', uid, 'appData', 'state'));
             batch.delete(doc(db, 'users', uid));
             await batch.commit();
-            delete uiSt.userCache[uid];
-            uiSt.expUsers.delete(uid);
-            if (uiSt.focusUid === uid) uiSt.focusUid = '';
           } catch (err) {
-            handleFirestoreError(err, OperationType.DELETE, 'users/' + uid);
-            return;
+            try {
+              await deleteDoc(doc(db, 'users', uid));
+            } catch (err2) {
+              console.error('Remove user failed:', err2 || err);
+              notify('Could not remove user: ' + ((err2 && (err2.code || err2.message)) || 'Permission denied'));
+              return false;
+            }
           }
         }
         if ((tgtLocalKey || normEmail) && typeof window.FA_ADMIN_LOCAL_WALLET === 'function') {
           window.FA_ADMIN_LOCAL_WALLET('remove', normEmail, tgtLocalKey);
         }
+        delete uiSt.userCache[uid];
         uiSt.expUsers.delete(uid);
         if (uiSt.focusUid === uid) uiSt.focusUid = '';
         try {
@@ -11209,6 +11355,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         notify('🗑️ User removed.');
         refreshAdmStatsBg();
         loadAdmTab();
+        return true;
       };
 
       const renderPointChipSelector = (idKey, curVal) => {
@@ -11649,8 +11796,10 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             const isExp = uiSt.expUsers.has(u.id);
             const isFocused = uiSt.focusUid && uiSt.focusUid === u.id;
             const cached = uiSt.userCache[u.id];
-            const emailVal = (cached && cached._email) || u._email || '';
-            const emailLine = emailVal ? (' · ' + esc(emailVal)) : '';
+            const emailVal = String((cached && cached._email) || u._email || '').trim();
+            const rawName = String(u.name || '').trim();
+            const dispName = (rawName && rawName !== emailVal) ? rawName : (emailVal ? emailVal.split('@')[0] : 'User');
+            const isRmConfirm = uiSt.confirmRemoveUid === u.id;
             const proActive = u.plan === 'pro' && Number(u.proTill) > Date.now();
             const proTillStr = (proActive && Number(u.proTill) > 0) ? (' · Till ' + new Date(u.proTill).toLocaleDateString('en-GB')) : '';
             const srcTag = u._local ? '<span class="fvadm-tag" style="background:rgba(255,255,255,.08);border-color:var(--line);color:var(--mut)">DEVICE</span>' : '';
@@ -11689,7 +11838,10 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             return '<div class="fvadm-card' + (isFocused ? ' fvadm-hl' : '') + '" data-uid="' + esc(u.id) + '" data-lkey="' + esc(u._localKey || '') + '" data-local="' + (u._local ? '1' : '0') + '" data-email="' + esc(emailVal) + '">' +
               '<div class="fvadm-urow">' +
                 '<button type="button" class="fvadm-acctbtn' + (isExp ? ' open' : '') + '" data-uact="utog" aria-expanded="' + (isExp ? 'true' : 'false') + '">' +
-                  '<span class="fvadm-ulbl">👤 <b>' + esc(u.name || 'User') + '</b>' + emailLine + '</span>' +
+                  '<span class="fvadm-ulbl">' +
+                    '<span class="fvadm-uname">👤 <b>' + esc(dispName) + '</b></span>' +
+                    (emailVal ? ('<span class="fvadm-umail">📧 ' + esc(emailVal) + '</span>') : '') +
+                  '</span>' +
                   '<span class="fvadm-utags">' + srcTag + blkTag + '<span class="fvadm-tag ' + (proActive ? 'ok' : 'pend') + '">' + esc((proActive ? 'pro' : 'free').toUpperCase()) + '</span><span class="fvadm-caret">' + (isExp ? '▲' : '▼') + '</span></span>' +
                 '</button>' +
                 '<div class="fvadm-uacts">' +
@@ -11697,6 +11849,15 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
                   '<button type="button" class="btn r fvadm-rmq" data-uact="rm">🗑 Remove</button>' +
                 '</div>' +
               '</div>' +
+              (isRmConfirm ? (
+                '<div class="fvadm-rmbar">' +
+                  '<span>Remove <b>' + esc(emailVal || dispName) + '</b>?</span>' +
+                  '<div style="display:flex;gap:5px">' +
+                    '<button type="button" class="btn" data-uact="rmcancel">Cancel</button>' +
+                    '<button type="button" class="btn r" data-uact="rmconfirm">✓ Yes, Remove</button>' +
+                  '</div>' +
+                '</div>'
+              ) : '') +
               (isExp ? (
                 '<div class="fvadm-acctpanel">' +
                   summaryHtml +
@@ -11827,22 +11988,31 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             });
             const rmBtn = card.querySelector('[data-uact="rm"]');
             if (rmBtn) {
-              rmBtn.onclick = async () => {
-                if (rmBtn.dataset.arm !== '1') {
-                  rmBtn.dataset.arm = '1';
-                  rmBtn.textContent = '⚠️ Sure?';
-                  setTimeout(() => {
-                    if (rmBtn.isConnected && rmBtn.dataset.arm === '1') {
-                      rmBtn.dataset.arm = '';
-                      rmBtn.textContent = '🗑 Remove';
-                    }
-                  }, 4000);
-                  return;
+              rmBtn.onclick = () => {
+                uiSt.confirmRemoveUid = (uiSt.confirmRemoveUid === uid) ? '' : uid;
+                renderUserList();
+              };
+            }
+            const rmCancelBtn = card.querySelector('[data-uact="rmcancel"]');
+            if (rmCancelBtn) {
+              rmCancelBtn.onclick = () => {
+                uiSt.confirmRemoveUid = '';
+                renderUserList();
+              };
+            }
+            const rmConfirmBtn = card.querySelector('[data-uact="rmconfirm"]');
+            if (rmConfirmBtn) {
+              rmConfirmBtn.onclick = async () => {
+                rmConfirmBtn.disabled = true;
+                rmConfirmBtn.textContent = 'Removing…';
+                try {
+                  await removeAccount({ uid, isLocalOnly: isLoc, localKey: lkey, email: uEmail });
+                } finally {
+                  if (rmConfirmBtn.isConnected) {
+                    rmConfirmBtn.disabled = false;
+                    rmConfirmBtn.textContent = '✓ Yes, Remove';
+                  }
                 }
-                rmBtn.dataset.arm = '';
-                rmBtn.disabled = true;
-                rmBtn.textContent = 'Removing…';
-                await removeAccount({ uid, isLocalOnly: isLoc, localKey: lkey, email: uEmail });
               };
             }
             const noteBtn = card.querySelector('[data-uact="savenote"]');

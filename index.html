@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>(function(){var m=location.hostname.match(/^[0-9a-f]{24}--(.+\.netlify\.app)$/);if(m)location.replace('https://'+m[1]+location.pathname+location.search+location.hash)})()</script>
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MetaGen FA Pro – AI Metadata &amp; Keyword Generator</title>
@@ -622,10 +622,6 @@ label.f{font-size:11.5px;margin:0 0 4px}
 #fvNav button{padding:6px 2px 5px;font-size:10.5px;gap:2px;border-radius:18px}
 #fvNav button svg{width:21px;height:21px}
 #fvToast{bottom:calc(74px + env(safe-area-inset-bottom,0px));font-size:13px}
-body.fv-netlify #fvNav{bottom:calc(var(--fv-netlify-gap,64px) + env(safe-area-inset-bottom,0px));padding-bottom:4px}
-body.fv-netlify>.w{padding-bottom:calc(var(--fv-netlify-gap,64px) + 86px + env(safe-area-inset-bottom,0px))}
-body.fv-netlify #fvToast{bottom:calc(var(--fv-netlify-gap,64px) + 74px + env(safe-area-inset-bottom,0px))}
-body.fv-netlify .sheet,body.fv-netlify .ivsheet{padding-bottom:calc(var(--fv-netlify-gap,64px) + 16px + env(safe-area-inset-bottom,0px))}
 /* AI settings: one line when closed */
 .fvcol h2{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;user-select:none}
 .fvcol.open h2{margin-bottom:10px}
@@ -5432,30 +5428,26 @@ useAcct();
    if(!had&&localStorage.getItem(k))useAcct(false);
   }
  })();
- // ===== Email accounts: Firebase Auth + Firestore sync =====
- const FCFG={apiKey:'AIzaSyAA-jPPqdYzeIUhUQNIsAvXeC_sZhEsxok',authDomain:'fa-meta-gen-pro.firebaseapp.com',projectId:'fa-meta-gen-pro',storageBucket:'fa-meta-gen-pro.firebasestorage.app',messagingSenderId:'684628866219',appId:'1:684628866219:web:1a688efb55e10704d433ee'};
+ // ===== Accounts: Unified Firebase Auth + Firestore sync (Default Gemini Project) =====
  const GCFG_FALLBACK={projectId:'gen-lang-client-0890936121',appId:'1:193269772900:web:7847c6dcc47a6a9c676571',apiKey:'AIzaSyAZyTMTfkM_TaxlDA5ykH-7xOM9rYBnXFs',authDomain:'gen-lang-client-0890936121.firebaseapp.com',firestoreDatabaseId:'ai-studio-metagenfapro-d41f1222-e1fd-4af0-ad1b-eb7d320b86d5',storageBucket:'gen-lang-client-0890936121.firebasestorage.app',messagingSenderId:'193269772900'};
- const USE_LEGACY_GOOGLE_HOST=/\.github\.io$/i.test(String(location.hostname||''));
- let fbP=null,fbReady=null,fbGP=null,fbGoogleReady=null,ready='',sig='';
- const FB=()=>fbP||(fbP=(async()=>{const u='https://www.gstatic.com/firebasejs/11.4.0/firebase-';
-  const [A,au,fs]=await Promise.all([import(u+'app.js'),import(u+'auth.js'),import(u+'firestore.js')]);
-  const app=(A.getApps&&A.getApps().find(a=>a.name==='fa-account'))||A.initializeApp(FCFG,'fa-account'),auth=au.getAuth(app);await auth.authStateReady();
-  fbReady={au,fs,auth,db:fs.getFirestore(app),cfg:FCFG};
-  return fbReady})().catch(e=>{fbP=null;fbReady=null;throw e}));
- const FB_GOOGLE=()=>USE_LEGACY_GOOGLE_HOST?FB():(fbGP||(fbGP=(async()=>{const u='https://www.gstatic.com/firebasejs/11.4.0/firebase-';
+ let fbGP=null,fbGoogleReady=null,ready='',sig='';
+ const FB_GOOGLE=()=>fbGP||(fbGP=(async()=>{const u='https://www.gstatic.com/firebasejs/11.4.0/firebase-';
   let gcfg=GCFG_FALLBACK;
-  try{const cr=await fetch('/firebase-applet-config.json',{cache:'no-store'});if(cr&&cr.ok){const cj=await cr.json().catch(()=>null);if(cj&&cj.apiKey&&cj.projectId)gcfg=cj}}catch(_){}
+  try{
+   let cr=await fetch('./firebase-applet-config.json',{cache:'no-store'}).catch(()=>null);
+   if(!cr||!cr.ok)cr=await fetch('/firebase-applet-config.json',{cache:'no-store'}).catch(()=>null);
+   if(cr&&cr.ok){const cj=await cr.json().catch(()=>null);if(cj&&cj.apiKey&&cj.projectId)gcfg=cj}
+  }catch(_){}
   const [A,au,fs]=await Promise.all([import(u+'app.js'),import(u+'auth.js'),import(u+'firestore.js')]);
   const app=(A.getApps&&A.getApps().find(a=>a.name==='[DEFAULT]'))||A.initializeApp(gcfg);
   const auth=au.getAuth(app);await auth.authStateReady();
   const db=gcfg.firestoreDatabaseId?fs.getFirestore(app,gcfg.firestoreDatabaseId):fs.getFirestore(app);
   fbGoogleReady={au,fs,auth,db,cfg:gcfg};
-  return fbGoogleReady})().catch(e=>{fbGP=null;fbGoogleReady=null;throw e})));
+  return fbGoogleReady})().catch(e=>{fbGP=null;fbGoogleReady=null;throw e}));
+ const FB=FB_GOOGLE;
  const activeFB=async()=>{
   if(fbGoogleReady&&fbGoogleReady.auth&&fbGoogleReady.auth.currentUser)return fbGoogleReady;
-  if(fbReady&&fbReady.auth&&fbReady.auth.currentUser)return fbReady;
-  try{const g=await FB_GOOGLE();if(g&&g.auth&&g.auth.currentUser)return g}catch(_){}
-  return FB();
+  return FB_GOOGLE();
  };
  const ref=f=>f.fs.doc(f.db,'users',f.auth.currentUser.uid,'appData','state');
  const snapshot=em=>({wallet:localStorage.getItem('fam1:'+em),ai:localStorage.getItem('fcg'),plan:localStorage.getItem('fa-plan')});
@@ -5473,18 +5465,15 @@ useAcct();
  setInterval(tick,3000);document.addEventListener('visibilitychange',tick);
  $('so').addEventListener('click',()=>{const done=push().catch(()=>{});ready='';
   localStorage.removeItem('fcg');localStorage.removeItem('fa-plan');$('apiKey').value='';
-  done.then(()=>Promise.allSettled([
-   fbReady?fbReady.au.signOut(fbReady.auth):Promise.resolve(),
-   fbGoogleReady?fbGoogleReady.au.signOut(fbGoogleReady.auth):Promise.resolve()
-  ])).catch(()=>{})},true);
- const why=er=>({'auth/invalid-credential':'Wrong email or password. New here? Tap Sign up.','auth/user-not-found':'No account found with this email. Tap Sign up.','auth/wrong-password':'Wrong password. Try again or tap Forgot password.','auth/invalid-email':'Enter a valid Gmail / email address.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'This email already has an account. Please log in.','auth/network-request-failed':'No internet connection. Check your network and retry.','auth/too-many-requests':'Too many attempts. Try again later.'}[er&&er.code]||('Could not continue: '+((er&&(er.code||er.message))||'Unknown error')));
+  done.then(()=>(fbGoogleReady?fbGoogleReady.au.signOut(fbGoogleReady.auth):Promise.resolve())).catch(()=>{})},true);
+ const why=er=>({'auth/invalid-credential':'Wrong email or password. New here? Tap Sign up.','auth/user-not-found':'No account found with this email. Tap Sign up.','auth/wrong-password':'Wrong password. Try again or tap Forgot password.','auth/invalid-email':'Enter a valid Gmail / email address.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'This email already has an account. Please log in.','auth/operation-not-allowed':'Enable Email/Password in Firebase Console (Default Gemini Project → Authentication → Sign-in method).','auth/network-request-failed':'No internet connection. Check your network and retry.','auth/too-many-requests':'Too many attempts. Try again later.'}[er&&er.code]||('Could not continue: '+((er&&(er.code||er.message))||'Unknown error')));
  async function cloudEnter(em,pw,create){
   const f=await FB();let isNew=false;
   await Promise.allSettled([hydrateKey(KEY),hydrateKey('fam_accts'),hydrateKey('fam1:'+em)]);
   const rec=getA(KEY)[em];
   const knownLocal=Boolean(rec)||getAccts().some(z=>ukey(z)===em||cleanE(z.email||z.id)===em)||localStorage.getItem('fam1:'+em)!==null;
   if(create&&knownLocal){const dup=new Error('This email already has an account. Please log in.');dup.code='auth/email-already-in-use';throw dup}
-  const make=async()=>{await f.au.createUserWithEmailAndPassword(f.auth,em,pw);isNew=!rec};
+  const make=async()=>{await f.au.createUserWithEmailAndPassword(f.auth,em,pw);isNew=!rec;try{if(f.auth.currentUser&&!f.auth.currentUser.emailVerified&&f.au.sendEmailVerification)await f.au.sendEmailVerification(f.auth.currentUser)}catch(_){}};
   try{if(create)await make();else await f.au.signInWithEmailAndPassword(f.auth,em,pw)}
   catch(er){
    if(!create&&er.code==='auth/invalid-credential'&&rec&&await verifyRecHash(pw,rec)){try{await make()}catch(_){throw er}}
@@ -5514,7 +5503,7 @@ useAcct();
   const host=String(location.hostname||'');
   const inFrame=(()=>{try{return window.self!==window.top}catch(_){return true}})();
   const liveUrl=typeof window.FA_CANONICAL_APP_URL==='function'?window.FA_CANONICAL_APP_URL():'https://fardousalam45-crypto.github.io/metagen-fa-pro/';
-  const activePid=(fbGoogleReady&&fbGoogleReady.cfg&&fbGoogleReady.cfg.projectId)||GCFG_FALLBACK.projectId||'fa-meta-gen-pro';
+  const activePid=(fbGoogleReady&&fbGoogleReady.cfg&&fbGoogleReady.cfg.projectId)||GCFG_FALLBACK.projectId;
   const fbUrl='https://console.firebase.google.com/project/'+encodeURIComponent(activePid)+'/authentication/settings';
   h.textContent='';
   const b=document.createElement('b');
@@ -5546,7 +5535,7 @@ useAcct();
   const b=$('lGooglePopupBtn');b.disabled=true;msg('');
   if($('lAuthHelp')){$('lAuthHelp').hidden=true;$('lAuthHelp').innerHTML=''}
   const inFrame=(()=>{try{return window.self!==window.top}catch(_){return true}})();
-  let f=USE_LEGACY_GOOGLE_HOST?fbReady:fbGoogleReady,p=null,popP=null;
+  let f=fbGoogleReady,p=null,popP=null;
   try{
    if(f){
     p=new f.au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -8517,7 +8506,7 @@ function renderHelp(){
 /* ---- Rate & Review ---- */
 (function(){
  var KEY='fa_app_review',LBL=['','Poor','Fair','Good','Very good','Excellent'];
- var FCFG={apiKey:'AIzaSyAA-jPPqdYzeIUhUQNIsAvXeC_sZhEsxok',authDomain:'fa-meta-gen-pro.firebaseapp.com',projectId:'fa-meta-gen-pro',storageBucket:'fa-meta-gen-pro.firebasestorage.app',messagingSenderId:'684628866219',appId:'1:684628866219:web:1a688efb55e10704d433ee'};
+ var GCFG_FALLBACK={projectId:'gen-lang-client-0890936121',appId:'1:193269772900:web:7847c6dcc47a6a9c676571',apiKey:'AIzaSyAZyTMTfkM_TaxlDA5ykH-7xOM9rYBnXFs',authDomain:'gen-lang-client-0890936121.firebaseapp.com',firestoreDatabaseId:'ai-studio-metagenfapro-d41f1222-e1fd-4af0-ad1b-eb7d320b86d5',storageBucket:'gen-lang-client-0890936121.firebasestorage.app',messagingSenderId:'193269772900'};
  var rating=0,busy=false;
  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
  function save(r){try{localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}}
@@ -8537,19 +8526,23 @@ function renderHelp(){
 
  window.FA_FB_CTX=async function(){
   var u='https://www.gstatic.com/firebasejs/11.4.0/firebase-';
+  var gcfg=GCFG_FALLBACK;
+  try{
+   var cr=await fetch('./firebase-applet-config.json',{cache:'no-store'}).catch(function(){return null});
+   if(!cr||!cr.ok)cr=await fetch('/firebase-applet-config.json',{cache:'no-store'}).catch(function(){return null});
+   if(cr&&cr.ok){var cj=await cr.json().catch(function(){return null});if(cj&&cj.apiKey&&cj.projectId)gcfg=cj}
+  }catch(_){}
   var mods=await Promise.all([import(u+'app.js'),import(u+'auth.js'),import(u+'firestore.js')]);
-  var app=mods[0].initializeApp(FCFG,'fa-account'),auth=mods[1].getAuth(app);
+  var app=(mods[0].getApps&&mods[0].getApps().find(function(a){return a.name==='[DEFAULT]'}))||mods[0].initializeApp(gcfg);
+  var auth=mods[1].getAuth(app);
   await auth.authStateReady();
-  return {fs:mods[2],db:mods[2].getFirestore(app),user:auth.currentUser};
+  var db=gcfg.firestoreDatabaseId?mods[2].getFirestore(app,gcfg.firestoreDatabaseId):mods[2].getFirestore(app);
+  return {fs:mods[2],db:db,user:auth.currentUser};
  };
  async function cloudSend(r){
-  var u='https://www.gstatic.com/firebasejs/11.4.0/firebase-';
-  var mods=await Promise.all([import(u+'app.js'),import(u+'auth.js'),import(u+'firestore.js')]);
-  var app=mods[0].initializeApp(FCFG,'fa-account'),auth=mods[1].getAuth(app);
-  await auth.authStateReady();
-  var c=auth.currentUser;if(!c)return 'nouser';
-  var fs=mods[2],db=fs.getFirestore(app);
-  await fs.setDoc(fs.doc(db,'appReviews',c.uid),{ownerId:c.uid,email:String(c.email||'').slice(0,160),name:String(c.displayName||'').slice(0,80),rating:r.rating,review:String(r.text||'').slice(0,600),updatedAt:fs.serverTimestamp()},{merge:true});
+  var ctx=await window.FA_FB_CTX();
+  var c=ctx.user;if(!c)return 'nouser';
+  await ctx.fs.setDoc(ctx.fs.doc(ctx.db,'appReviews',c.uid),{ownerId:c.uid,email:String(c.email||'').slice(0,160),name:String(c.displayName||'').slice(0,80),rating:r.rating,review:String(r.text||'').slice(0,600),updatedAt:ctx.fs.serverTimestamp()},{merge:true});
   return 'ok';
  }
  window.FA_REVIEW_SYNC=function(){
@@ -8845,53 +8838,6 @@ var NAV=[
 var nav=document.createElement('nav');nav.id='fvNav';nav.setAttribute('aria-label','Main menu');
 nav.innerHTML='<div class="bar">'+NAV.map(function(n){return '<button type="button" data-v="'+n.v+'" style="--n:'+n.n+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+n.i+'</svg><span>'+n.t+'</span></button>'}).join('')+'</div>';
 document.body.appendChild(nav);
-(function syncNetlifyBannerGap(){
- var knownIds={fvNav:1,fvToast:1,fvKey:1,fvAdm:1,fvUpdBar:1,splash:1,login:1,acc:1,wel:1,prof:1,ivDl:1,upDl:1};
- function detect(){
-  try{
-   var isNetlifyHost=/\.(netlify\.app|netlify\.live)$/i.test(location.hostname);
-   if(isNetlifyHost)document.body.classList.add('fv-netlify');
-   var vh=window.innerHeight||document.documentElement.clientHeight||0;
-   var maxClearance=0;
-   if(vh>200){
-    var nodes=document.body.children;
-    for(var i=0;i<nodes.length;i++){
-     var el=nodes[i];
-     if(!el||el.nodeType!==1)continue;
-     if(el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='LINK')continue;
-     if(el.id&&knownIds[el.id])continue;
-     if(el.classList&&(el.classList.contains('w')||el.classList.contains('fvmod')||el.classList.contains('fvadmod')))continue;
-     var cs=window.getComputedStyle(el);
-     if(!cs||cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0')continue;
-     var isFixed=cs.position==='fixed'||cs.position==='sticky';
-     var txt=((el.id||'')+' '+(el.className||'')+' '+(el.getAttribute('src')||'')+' '+(el.textContent||'')).toLowerCase();
-     var hasNetlifyAttr=txt.indexOf('netlify')!==-1||!!(el.querySelector&&el.querySelector('a[href*="netlify"],iframe[src*="netlify"],[id*="netlify" i],[class*="netlify" i]'));
-     if(!isFixed&&!hasNetlifyAttr)continue;
-     var r=el.getBoundingClientRect();
-     if(!r||r.height<14||r.height>150||r.width<40)continue;
-     if(r.top>=vh-150&&r.bottom>=vh-45){
-      var need=Math.ceil(vh-r.top)+4;
-      if(need>maxClearance)maxClearance=need;
-     }
-    }
-   }
-   if(maxClearance>0){
-    document.body.classList.add('fv-netlify');
-    document.documentElement.style.setProperty('--fv-netlify-gap',Math.max(58,maxClearance)+'px');
-   }else if(isNetlifyHost){
-    document.documentElement.style.setProperty('--fv-netlify-gap','64px');
-   }
-  }catch(_){}
- }
- detect();
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',detect);
- window.addEventListener('load',detect);
- window.addEventListener('resize',detect);
- [350,1000,2500].forEach(function(ms){setTimeout(detect,ms)});
- if(typeof MutationObserver==='function'&&document.body){
-  try{new MutationObserver(function(){detect()}).observe(document.body,{childList:true})}catch(_){}
- }
-})();
 var tt=document.createElement('div');tt.id='fvToast';tt.setAttribute('role','status');document.body.appendChild(tt);
 [].forEach.call(nav.querySelectorAll('button'),function(b){b.onclick=function(){go(b.getAttribute('data-v'))}});
 // hide the bar while the keyboard is open
@@ -8945,21 +8891,16 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
   };
   const getAuthDomainInfo = () => {
     const host = String(location.hostname || '');
-    const m = host.match(/^[0-9a-f]{16,}--([^.]+\.netlify\.app)$/i);
-    const canonicalHost = m ? m[1] : host;
     const pid = (cfg && cfg.projectId) ? encodeURIComponent(cfg.projectId) : '';
     const firebaseSettingsUrl = pid
       ? ('https://console.firebase.google.com/project/' + pid + '/authentication/settings')
       : 'https://console.firebase.google.com/';
-    return { host, canonicalHost, firebaseSettingsUrl };
+    return { host, canonicalHost: host, firebaseSettingsUrl };
   };
   const friendlyAuthErr = (err) => {
     const code = String((err && err.code) || '');
     if (code === 'auth/unauthorized-domain') {
       const info = getAuthDomainInfo();
-      if (info.canonicalHost && info.canonicalHost !== info.host) {
-        return 'Temporary deploy link "' + info.host + '" is not authorized. Use permanent site "' + info.canonicalHost + '" and add it to Firebase Authorized domains.';
-      }
       return 'Add "' + info.host + '" to Firebase Console → Authentication → Settings → Authorized domains.';
     }
     if (code === 'auth/popup-blocked') return 'Popup blocked. Allow popups in browser settings (or open in Chrome) and retry.';
@@ -9981,7 +9922,6 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         '<div class="fvadm-tabs" id="fvAdmTabs">' +
           '<button type="button" data-atab="codes" class="on">🎟 Codes</button>' +
           '<button type="button" data-atab="settings">⚙️ Controls</button>' +
-          '<button type="button" data-atab="deploy">🚀 Update</button>' +
           '<button type="button" data-atab="requests">💳 Requests<span id="fvAdmReqBadge"></span></button>' +
           '<button type="button" data-atab="users">👥 Users</button>' +
           '<button type="button" data-atab="complaints">📣 Complaints<span id="fvAdmCmpBadge"></span></button>' +
@@ -10624,337 +10564,6 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
           }
         };
       });
-      return;
-    }
-
-    if (admTab === 'deploy') {
-      const NETLIFY_TOK_KEY = 'fam_netlify_token';
-      const NETLIFY_SITE_KEY = 'fam_netlify_site';
-      const defaultSite = (() => {
-        try {
-          const saved = String(localStorage.getItem(NETLIFY_SITE_KEY) || '').trim();
-          if (saved) return saved;
-          const h = String(location.hostname || '').toLowerCase();
-          if (h.endsWith('.netlify.app')) {
-            const m = h.match(/^[0-9a-f]{16,}--([^.]+\.netlify\.app)$/i);
-            return m ? m[1] : h;
-          }
-        } catch (_) {}
-        return 'fastidious-blini-e0cc96.netlify.app';
-      })();
-      let savedTok = '';
-      try { savedTok = String(localStorage.getItem(NETLIFY_TOK_KEY) || ''); } catch (_) {}
-
-      body.innerHTML =
-        '<div class="fvadm-card">' +
-          '<b style="display:block;margin-bottom:4px">🚀 Live App Update (Upload .zip)</b>' +
-          '<div class="st" style="margin:0 0 8px!important">Upload your updated <b>.zip</b> directly from Admin Panel to update your live Netlify site without opening Netlify every time.</div>' +
-          '<label style="display:block;font-size:11px;color:var(--mut);font-weight:700;margin-bottom:4px">Netlify Site Domain or App/Site ID</label>' +
-          '<input type="text" id="admDepSite" value="' + esc(defaultSite) + '" placeholder="fastidious-blini-e0cc96.netlify.app" style="width:100%;padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:8px">' +
-          '<label style="display:block;font-size:11px;color:var(--mut);font-weight:700;margin-bottom:4px">Netlify Personal Access Token (stored only on this device)</label>' +
-          '<div class="fvadm-pw" style="margin:0 0 8px">' +
-            '<input type="password" id="admDepTok" value="' + esc(savedTok) + '" autocomplete="off" spellcheck="false" placeholder="Paste Netlify Token (nfp_...)">' +
-            '<button type="button" class="fvadm-eye" id="admDepEye" aria-label="Show token">👁</button>' +
-          '</div>' +
-          '<div class="act" style="margin-bottom:8px">' +
-            '<button type="button" class="btn c" id="admDepSaveTok" style="flex:1">💾 Save Token</button>' +
-            '<button type="button" class="btn" id="admDepCheck" style="flex:1">🔍 Find My Sites</button>' +
-            '<button type="button" class="btn r" id="admDepClearTok">🗑 Clear</button>' +
-          '</div>' +
-          '<div id="admDepSites" style="margin-bottom:6px"></div>' +
-          '<div class="st" style="margin:4px 0 0!important;font-size:11px">How to get Token: Open <b>app.netlify.com/user/applications</b> → <b>New access token</b> → Generate &amp; Copy.</div>' +
-        '</div>' +
-        '<div class="fvadm-card">' +
-          '<b style="display:block;margin-bottom:6px">📦 Select Update .zip File</b>' +
-          '<input type="file" id="admDepZip" accept=".zip,application/zip" style="width:100%;padding:8px;border-radius:10px;border:1px dashed var(--cy);background:var(--in);color:var(--txt);font-size:12px;margin-bottom:8px">' +
-          '<button type="button" class="btn g" id="admDepGo" style="width:100%">🚀 Upload &amp; Publish Update</button>' +
-          '<div class="st" id="admDepSt" style="margin:8px 0 0!important;color:var(--txt)"></div>' +
-        '</div>';
-
-      const setSt = (msg, isErr) => {
-        const el = $('admDepSt');
-        if (!el) return;
-        el.textContent = msg;
-        el.style.color = isErr ? '#ff6b81' : '#43e291';
-      };
-
-      $('admDepEye').onclick = () => {
-        const inp = $('admDepTok');
-        if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
-      };
-
-      const saveCreds = () => {
-        const site = String($('admDepSite').value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-        const tok = String($('admDepTok').value || '').replace(/[^\x21-\x7E]/g, '');
-        if ($('admDepSite')) $('admDepSite').value = site;
-        try {
-          if (site) localStorage.setItem(NETLIFY_SITE_KEY, site);
-          if (tok) localStorage.setItem(NETLIFY_TOK_KEY, tok);
-        } catch (_) {}
-        return { site, tok };
-      };
-
-      $('admDepSaveTok').onclick = () => {
-        const { site, tok } = saveCreds();
-        if (!tok) { setSt('Paste your Netlify Personal Access Token first.', true); return; }
-        setSt('Token saved on this device for ' + (site || 'Netlify') + '.', false);
-        notify('Netlify token saved locally!');
-      };
-
-      $('admDepClearTok').onclick = () => {
-        try { localStorage.removeItem(NETLIFY_TOK_KEY); } catch (_) {}
-        if ($('admDepTok')) $('admDepTok').value = '';
-        if ($('admDepSites')) $('admDepSites').innerHTML = '';
-        setSt('Saved token cleared from this device.', false);
-      };
-
-      $('admDepCheck').onclick = async () => {
-        const { tok } = saveCreds();
-        if (!tok) { setSt('Paste your Netlify Token first.', true); return; }
-        setSt('Checking Netlify account sites...', false);
-        try {
-          let res;
-          try { res = await fetch('https://api.netlify.com/api/v1/sites?per_page=20', { headers: { Authorization: 'Bearer ' + tok } }); } catch (_) { throw new Error('Could not reach Netlify (Failed to fetch). Turn off VPN / data-saver / ad-blocker and try again.'); }
-          if (!res.ok) throw new Error('HTTP ' + res.status + ' — check your Netlify token.');
-          const sites = await res.json();
-          const wrap = $('admDepSites');
-          if (!Array.isArray(sites) || !sites.length) {
-            if (wrap) wrap.innerHTML = '<div class="st" style="margin:4px 0!important">No sites found on this Netlify account.</div>';
-            setSt('Connected, but no sites found on this token.', true);
-            return;
-          }
-          if (wrap) {
-            wrap.innerHTML = '<div class="st" style="margin:4px 0!important;color:var(--cy)">Tap a site to select it:</div>' +
-              sites.slice(0, 8).map((s) => {
-                const dom = String(s.default_domain || (s.name ? (s.name + '.netlify.app') : '') || s.id);
-                return '<button type="button" class="btn" data-pick-site="' + esc(s.id) + '" data-pick-dom="' + esc(dom) + '" style="width:100%;text-align:left;margin-bottom:5px;padding:7px 10px;font-size:11.5px">🌐 <b>' + esc(dom) + '</b> <span style="opacity:.7">(' + esc(String(s.id).slice(0, 8)) + '…)</span></button>';
-              }).join('');
-            wrap.querySelectorAll('[data-pick-site]').forEach((sb) => {
-              sb.onclick = () => {
-                const sid = sb.getAttribute('data-pick-site');
-                const dom = sb.getAttribute('data-pick-dom');
-                if ($('admDepSite')) $('admDepSite').value = sid || dom;
-                saveCreds();
-                setSt('Selected site: ' + (dom || sid), false);
-              };
-            });
-          }
-          setSt('Found ' + sites.length + ' Netlify site(s).', false);
-        } catch (err) {
-          setSt('❌ ' + (err && err.message ? err.message : 'Network error'), true);
-        }
-      };
-
-      const NF_API = 'https://api.netlify.com/api/v1';
-      const netErr = () => {
-        const e = new Error('Could not reach Netlify (Failed to fetch). Turn off VPN / data-saver / ad-blocker, check internet, then try again.');
-        e.net = true;
-        return e;
-      };
-      const nfFetch = async (url, opts) => {
-        try { return await fetch(url, opts); } catch (_) { throw netErr(); }
-      };
-      const nfJson = async (res) => { try { return await res.json(); } catch (_) { return {}; } };
-      const nfFail = (res, data, what) => {
-        if (res.status === 401 || res.status === 403) return new Error('Token rejected (HTTP ' + res.status + '). Generate a NEW Netlify token and save it again.');
-        if (res.status === 404) return new Error('Site not found for this token. Tap "Find My Sites" and select your site.');
-        return new Error((data && (data.message || data.error)) || (what + ' failed (HTTP ' + res.status + ')'));
-      };
-
-      // Find real site (works with domain, site name or site ID)
-      const resolveSite = async (siteIn, tok) => {
-        let s = String(siteIn || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
-        if (s && !s.includes('.') && !/^[0-9a-f-]{20,}$/i.test(s)) s += '.netlify.app';
-        const res = await nfFetch(NF_API + '/sites/' + encodeURIComponent(s), { headers: { Authorization: 'Bearer ' + tok } });
-        const data = await nfJson(res);
-        if (!res.ok) throw nfFail(res, data, 'Site check');
-        return data;
-      };
-
-      // Build the deploy package: always injects fresh build stamp, network-first sw.js & _headers so all phones auto-update immediately
-      const prepareDeployFiles = async (file, targetSite) => {
-        if (typeof window.JSZip !== 'function') throw new Error('ZIP library did not load. Reload the page and try again.');
-        const buf = await file.arrayBuffer();
-        const zip = await window.JSZip.loadAsync(buf);
-        const junk = (n) => /(^|\/)(__MACOSX|node_modules|\.git|\.aistudio)\//.test(n) || /(^|\/)\.DS_Store$/.test(n) || /\.zip$/i.test(n);
-        const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir && !junk(n));
-        const idxList = names.filter((n) => /(^|\/)index\.html$/i.test(n)).sort((a, b) => a.split('/').length - b.split('/').length);
-        if (!idxList.length) throw new Error('No index.html found inside this zip.');
-        let idx = idxList[0];
-        // If root index.html is an unbuilt Vite shell (references /src/main.tsx) and dist/index.html exists, deploy dist/
-        if (idxList.length > 1) {
-          const rootTxt = await zip.file(idx).async('string');
-          const distIdx = idxList.find((n) => /(^|\/)dist\/index\.html$/i.test(n));
-          if (distIdx && /\/src\/main\.tsx/i.test(rootTxt)) idx = distIdx;
-        }
-        const prefix = idx.slice(0, idx.length - 'index.html'.length);
-        const isProject = names.includes(prefix + 'package.json');
-        const out = [];
-        if (isProject) {
-          out.push({ path: 'index.html', data: await zip.file(idx).async('uint8array') });
-          if (names.includes(prefix + 'firebase-applet-config.json')) {
-            out.push({ path: 'firebase-applet-config.json', data: await zip.file(prefix + 'firebase-applet-config.json').async('uint8array') });
-          }
-          for (const n of names) {
-            const rel = n.slice(prefix.length);
-            if (n.startsWith(prefix + 'public/') && !rel.startsWith('public/assets/aistudio/')) {
-              const r2 = rel.slice('public/'.length);
-              if (r2 && !out.some((f) => f.path === r2)) out.push({ path: r2, data: await zip.file(n).async('uint8array') });
-            }
-          }
-        } else {
-          for (const n of names) {
-            if (!n.startsWith(prefix)) continue;
-            const rel = n.slice(prefix.length);
-            if (rel) out.push({ path: rel, data: await zip.file(n).async('uint8array') });
-          }
-        }
-        const enc = new TextEncoder();
-        const dec = new TextDecoder();
-        const buildId = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
-        const upsertFile = (path, data) => {
-          const i = out.findIndex((f) => f.path === path);
-          if (i >= 0) out[i].data = data;
-          else out.push({ path, data });
-        };
-        // Stamp fresh build ID in index.html so remote version check matches after reload
-        const idxItem = out.find((f) => f.path === 'index.html');
-        if (idxItem) {
-          let htmlTxt = dec.decode(idxItem.data);
-          htmlTxt = htmlTxt.replace(/<meta\s+name=["']app-build["']\s+content=["'][^"']*["']\s*>/i, '<meta name="app-build" content="' + buildId + '">');
-          htmlTxt = htmlTxt.replace(/APP_BUILD=\([^)]*\)\|\|'[^']*'/g, "APP_BUILD=(metaBuild&&metaBuild.content)||'" + buildId + "'");
-          idxItem.data = enc.encode(htmlTxt);
-        }
-        upsertFile('version.json', enc.encode(JSON.stringify({ v: buildId, ts: Date.now() })));
-        if (!out.some((f) => f.path === '_headers')) {
-          upsertFile('_headers', enc.encode('/\n  Cache-Control: no-cache, no-store, must-revalidate\n/index.html\n  Cache-Control: no-cache, no-store, must-revalidate\n/sw.js\n  Content-Type: application/javascript; charset=utf-8\n  Cache-Control: no-cache, no-store, must-revalidate\n/version.json\n  Content-Type: application/json; charset=utf-8\n  Cache-Control: no-cache, no-store, must-revalidate\n/manifest.webmanifest\n  Content-Type: application/manifest+json; charset=utf-8\n  Cache-Control: no-cache, must-revalidate\n/firebase-applet-config.json\n  Cache-Control: no-cache, no-store, must-revalidate\n'));
-        }
-        const swItem = out.find((f) => f.path === 'sw.js');
-        if (swItem) {
-          let swTxt = dec.decode(swItem.data);
-          swTxt = swTxt.replace(/const\s+SW_VERSION\s*=\s*['"][^'"]*['"]/, "const SW_VERSION = 'fa-meta-gen-" + buildId + "'");
-          swItem.data = enc.encode('/* build:' + buildId + ' */\n' + swTxt);
-        } else {
-          upsertFile('sw.js', enc.encode(
-            "const SW_VERSION = 'fa-meta-gen-" + buildId + "';\n" +
-            "const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/pwa-192x192.png', '/pwa-512x512.png', '/pwa-maskable-512x512.png', '/apple-touch-icon.png'];\n" +
-            "self.addEventListener('install', (e) => e.waitUntil((async () => { try { const c = await caches.open(SW_VERSION); await Promise.allSettled(CORE_ASSETS.map((a) => c.add(new Request(a, { cache: 'reload' })))); } catch (_) {} await self.skipWaiting(); })()));\n" +
-            "self.addEventListener('activate', (e) => e.waitUntil((async () => { const ks = await caches.keys(); await Promise.all(ks.filter((k) => k !== SW_VERSION).map((k) => caches.delete(k))); await self.clients.claim(); const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); cs.forEach((c) => c.postMessage({ type: 'FA_SW_UPDATED', version: SW_VERSION })); })()));\n" +
-            "self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });\n" +
-            "self.addEventListener('fetch', (e) => { const r = e.request; if (r.method !== 'GET') return; const u = new URL(r.url); if (u.origin !== self.location.origin) return; if (u.pathname === '/version.json' || u.pathname === '/sw.js' || u.pathname === '/firebase-applet-config.json') return; if (r.mode === 'navigate' || u.pathname === '/' || u.pathname === '/index.html' || (r.headers.get('accept') || '').includes('text/html')) { e.respondWith(fetch(r, { cache: 'no-store' }).then((res) => { if (res && res.ok) { const c1 = res.clone(), c2 = res.clone(); caches.open(SW_VERSION).then((ca) => { ca.put('/index.html', c1).catch(() => {}); ca.put('/', c2).catch(() => {}); }).catch(() => {}); } return res; }).catch(async () => { const ca = await caches.open(SW_VERSION); return (await ca.match(r)) || (await ca.match('/')) || (await ca.match('/index.html')); })); } });\n"
-          ));
-        }
-        if (String(targetSite || '').includes('fastidious-blini-e0cc96') && !out.some((f) => f.path === 'googleebfd85b3f724d5b9.html')) {
-          out.push({ path: 'googleebfd85b3f724d5b9.html', data: enc.encode('google-site-verification: googleebfd85b3f724d5b9.html\n') });
-        }
-        return out;
-      };
-
-      const filesToZipBlob = async (files) => {
-        const z = new window.JSZip();
-        files.forEach((f) => z.file(f.path, f.data));
-        return await z.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-      };
-
-      const sha1Hex = async (u8) => {
-        const h = await crypto.subtle.digest('SHA-1', u8);
-        return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, '0')).join('');
-      };
-
-      // Method 2 (fallback): file-by-file deploy
-      const deployByFiles = async (siteId, tok, files) => {
-        const map = {};
-        const byHash = {};
-        for (const f of files) {
-          const h = await sha1Hex(f.data);
-          map['/' + f.path] = h;
-          (byHash[h] = byHash[h] || []).push(f);
-        }
-        const res = await nfFetch(NF_API + '/sites/' + encodeURIComponent(siteId) + '/deploys', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ files: map })
-        });
-        const dep = await nfJson(res);
-        if (!res.ok) throw nfFail(res, dep, 'Deploy');
-        const need = Array.isArray(dep.required) ? dep.required : [];
-        let done = 0;
-        for (const h of need) {
-          for (const f of (byHash[h] || [])) {
-            setSt('Uploading files ' + (++done) + ' / ' + need.length + '...', false);
-            const up = await nfFetch(NF_API + '/deploys/' + dep.id + '/files/' + f.path.split('/').map(encodeURIComponent).join('/'), {
-              method: 'PUT',
-              headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/octet-stream' },
-              body: f.data
-            });
-            if (!up.ok) throw nfFail(up, await nfJson(up), 'File upload');
-          }
-        }
-        return dep;
-      };
-
-      const waitReady = async (depId, tok) => {
-        for (let i = 0; i < 30; i++) {
-          await new Promise((r) => setTimeout(r, 2000));
-          let res;
-          try { res = await fetch(NF_API + '/deploys/' + depId, { headers: { Authorization: 'Bearer ' + tok } }); } catch (_) { continue; }
-          const d = await nfJson(res);
-          if (d.state === 'ready') return d;
-          if (d.state === 'error') throw new Error(d.error_message || 'Netlify could not process this zip.');
-          setSt('Netlify is publishing... (' + (d.state || 'processing') + ')', false);
-        }
-        return null;
-      };
-
-      $('admDepGo').onclick = async () => {
-        const { site, tok } = saveCreds();
-        const fInp = $('admDepZip');
-        const file = fInp && fInp.files && fInp.files[0];
-        if (!site) { setSt('Enter your Netlify Site Domain or Site ID.', true); return; }
-        if (!tok) { setSt('Enter and save your Netlify Personal Access Token.', true); return; }
-        if (!file) { setSt('Choose a .zip file to upload.', true); return; }
-        if (file.size > 50 * 1024 * 1024) { setSt('Zip file is too large (max 50 MB).', true); return; }
-
-        const btn = $('admDepGo');
-        if (btn) btn.disabled = true;
-        try {
-          setSt('1/4 Checking Netlify site & token...', false);
-          const siteInfo = await resolveSite(site, tok);
-          const siteId = siteInfo.id;
-
-          setSt('2/4 Reading & preparing .zip package...', false);
-          const files = await prepareDeployFiles(file, site);
-          const payloadZip = await filesToZipBlob(files);
-
-          setSt('3/4 Uploading update (' + Math.round(payloadZip.size / 1024) + ' KB, ' + files.length + ' files)...', false);
-          let dep;
-          try {
-            const res = await nfFetch(NF_API + '/sites/' + encodeURIComponent(siteId) + '/deploys', {
-              method: 'POST',
-              headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/zip' },
-              body: payloadZip
-            });
-            dep = await nfJson(res);
-            if (!res.ok) throw nfFail(res, dep, 'Deploy');
-          } catch (e1) {
-            if (!e1.net) throw e1;
-            setSt('3/4 Trying alternative upload method...', false);
-            dep = await deployByFiles(siteId, tok, files);
-          }
-
-          setSt('4/4 Netlify is publishing...', false);
-          const ready = dep && dep.id ? await waitReady(dep.id, tok) : null;
-          const liveUrl = (ready && (ready.ssl_url || ready.url)) || siteInfo.ssl_url || siteInfo.url || ('https://' + site);
-          setSt(ready
-            ? '✅ Update published live! Close & reopen the app (or pull to refresh) to see it: ' + liveUrl
-            : '✅ Uploaded. Netlify is still processing — wait a minute, then reopen the app: ' + liveUrl, false);
-          notify('App update deployed to Netlify!');
-        } catch (err) {
-          setSt('❌ ' + (err && err.message ? err.message : 'Upload failed'), true);
-        } finally {
-          if (btn) btn.disabled = false;
-        }
-      };
       return;
     }
 

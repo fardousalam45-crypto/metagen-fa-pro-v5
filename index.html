@@ -5432,21 +5432,23 @@ $('gen').onclick=async(mode_)=>{
     if(e&&(e.skip||/blocked|SAFETY|No preview/i.test(rawMsg))){
      x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);break;
     }
-    // Single quick retry only on transient network/JSON blip — ask() already handles multi-model failover & rate limits
-    const quickRetry=attempt<1&&(/json|unexpected token|incomplete|network|failed to fetch|timeout/i.test(rawMsg)||[408,500,502,503,504].includes(st));
+    // Retry up to 2 times on transient high-demand/network/JSON blips — ask() also handles multi-model failover & rate limits
+    const quickRetry=attempt<2&&(/json|unexpected token|incomplete|network|failed to fetch|timeout|high demand|spike|temporarily|overload|unavailable/i.test(rawMsg)||[408,429,500,502,503,504,529].includes(st));
     if(!quickRetry){
      x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);break;
     }
-    x.msg=`Retrying once — ${cleanReason}`;
+    const retryWait=(attempt===0?2500:5500)+Math.round(Math.random()*900);
+    x.msg=`Retrying (${attempt+1}/2) — ${cleanReason}`;
     if(x.el){x.el.className='st';x.el.textContent=x.msg}
-    try{await sleep(2000,ctl.signal)}catch(_){x.busy=false;x.queued=false;break}
+    try{await sleep(retryWait,ctl.signal)}catch(_){x.busy=false;x.queued=false;break}
    }
   }
   x.busy=false;x.queued=false;
   finished++;
   faCnt();soon();
   if(!stopped&&!fatal&&i<todo.length-1){
-   try{await sleep(paceGap,ctl.signal)}catch(_){break}
+   const dynGap=paceGap+(typeof apiBusyCount==='number'&&apiBusyCount>0?apiBusyCount*900:0);
+   try{await sleep(dynGap,ctl.signal)}catch(_){break}
   }
  }
  // Clear any leftover queued flags if stopped early
@@ -5845,7 +5847,7 @@ $('emb').onclick=async()=>{
   setSt(`Saved ${el.length} file(s)`+(parts.length>1?` in ${parts.length} ZIP parts`:'')+`. Size ${fm(b0)} → ${fm(b1)}`+(q==='2x'?' (2x size).':' (original quality, only metadata added).')+(noemb?` ${noemb} file(s) are in a format that cannot hold metadata and were saved unchanged. Use the CSV for them.`:'')+(notes?` ${notes} file(s) were too large for 2x and kept at original size.`:''));faAutoClean('Embedded file saved.')}
  catch(e){setSt('Error: '+e.message,1)}finally{$('emb').disabled=false;stats()}};
 pick('adobe');lbl();stats();
-const DEF={gemini:'gemini-2.5-flash',claude:'claude-sonnet-4-20250514',openai:'gpt-4o-mini',custom:'gpt-4o-mini'};
+const DEF={gemini:'gemini-3.5-flash-lite',claude:'claude-sonnet-4-20250514',openai:'gpt-4o-mini',custom:'gpt-4o-mini'};
 const AI_USAGE={calls:0,ok:0,err:0,tokensIn:0,tokensOut:0,hasTokens:false,totalMs:0,lastProv:'',lastModel:''};
 window.__FA_AI_USAGE=AI_USAGE;
 function renderAiUsage(){
@@ -5923,14 +5925,18 @@ async function askOnce(prompt,blob,signal,key,model){
    if(d)parts.push({inline_data:{mime_type:mime,data:d}});
    const gUrl='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
    const wantsJson=/return only (?:valid )?json|json object|reply with only/i.test(prompt);
-   const fastGenCfg={temperature:0.35,maxOutputTokens:1100};
+   const isNewSampling=/^gemini-(?:helium|4-)/i.test(model);
+   const fastGenCfg={maxOutputTokens:1100};
+   if(!isNewSampling)fastGenCfg.temperature=0.35;
    if(wantsJson)fastGenCfg.responseMimeType='application/json';
    if(/2\.5-(?:flash)/i.test(model))fastGenCfg.thinkingConfig={thinkingBudget:0};
-   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,15000);
+   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,30000);
    j=await res.json().catch(()=>({}));
-   // Fallback if a specific Gemini model rejects thinkingConfig or responseMimeType
-   if(!res.ok&&res.status===400&&/thinking|response_mime|unknown name|invalid json payload/i.test(String((j.error&&j.error.message)||''))){
-    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.35,maxOutputTokens:1100}})},signal,15000);
+   // Fallback if a specific Gemini model rejects thinkingConfig, responseMimeType, or temperature
+   if(!res.ok&&res.status===400&&/thinking|response_mime|temperature|unknown name|invalid json payload/i.test(String((j.error&&j.error.message)||''))){
+    const safeCfg={maxOutputTokens:1100};
+    if(!isNewSampling)safeCfg.temperature=0.35;
+    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:safeCfg})},signal,30000);
     j=await res.json().catch(()=>({}));
    }
    if(!res.ok){const er=new Error((j.error&&j.error.message)||('Gemini error '+res.status));er.status=res.status;throw er}
@@ -6022,17 +6028,29 @@ function clearTransientCool(all){
 }
 function keysList(){return $('apiKey').value.split(/[\s,;]+/).filter(Boolean)}
 const sleep=(ms,sig)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);if(sig)sig.addEventListener('abort',()=>{clearTimeout(t);rej(new DOMException('Aborted','AbortError'))},{once:true})});
+function isDeprecatedGeminiModel(id){
+ const s=String(id||'').toLowerCase().trim().replace(/^models\//,'');
+ return /^gemini-(?:1\.0|1\.5|2\.0|2\.5-flash|pro-vision)/.test(s)||s==='gemini-pro';
+}
+function normalizeGeminiModel(id){
+ const s=String(id||'').trim().replace(/^models\//,'');
+ if(!s||isDeprecatedGeminiModel(s)||!isVisionGeminiModel(s))return DEF.gemini||'gemini-3.5-flash-lite';
+ return s;
+}
 function isVisionGeminiModel(id){
- const s=String(id||'').toLowerCase().trim();
+ const s=String(id||'').toLowerCase().trim().replace(/^models\//,'');
  if(!s.startsWith('gemini-'))return false;
- if(/tts|audio|transcribe|live|native|embed|imagen|veo|lyria|robotics|computer-use|learnlm|gemma|aqa|dialog|deep-research|thinking|customtools|bisect|1\.0|pro-vision|exp-0827|exp-03-25/.test(s))return false;
- return /(?:flash|pro)/.test(s);
+ if(isDeprecatedGeminiModel(s))return false;
+ if(/tts|audio|transcribe|live|native|embed|imagen|veo|lyria|robotics|computer-use|learnlm|gemma|aqa|dialog|deep-research|thinking|customtools|bisect|omni|image|nano-banana|exp-0827|exp-03-25/.test(s))return false;
+ return /(?:flash|pro|helium|hydrogen|neon|argon|carbon)/.test(s);
 }
 function friendlyAiErr(msg,st){
  const s=String(msg||'').trim();
  if(st===401||st===403||/api key not valid|invalid x-api-key|invalid api key|permission/i.test(s))return 'Invalid API key — check your key in AI Settings';
- if(/image input modality|not enabled for models|modality/i.test(s))return 'Selected model does not support images — switch to gemini-2.5-flash';
+ if(/no longer available|deprecated|retired/i.test(s))return 'Old model retired — switched to gemini-3.5-flash-lite, tap Retry';
+ if(/image input modality|not enabled for models|modality/i.test(s))return 'Selected model does not support images — switch to gemini-3.5-flash-lite';
  if(st===429||/quota|rate limit|exhaust|resource_exhausted/i.test(s))return 'Rate limit / quota reached — wait a few seconds and retry';
+ if(/high demand|spikes? in demand|currently experiencing|overload/i.test(s)||st===503)return 'Model temporarily busy (high demand) — retry in a moment';
  if(/blocked|safety/i.test(s))return 'Blocked by AI safety filter';
  if(/no preview/i.test(s))return 'No preview image found for this EPS file';
  if(st===408||/timeout|timed out/i.test(s))return 'Request timed out (slow network)';
@@ -6043,7 +6061,13 @@ function friendlyAiErr(msg,st){
 async function ask(prompt,blob,signal,onStatus){
  const p=$('prov').value,keys=keysList();
  let main=$('model').value.trim()||DEF[p]||DEF.gemini;
- if(p==='gemini'&&!isVisionGeminiModel(main)){main=DEF.gemini||'gemini-2.5-flash';if($('model'))$('model').value=main;if(typeof saveSet==='function')saveSet()}
+ if(p==='gemini'&&(!isVisionGeminiModel(main)||isDeprecatedGeminiModel(main))){
+  const prevMain=main;
+  main=DEF.gemini||'gemini-3.5-flash-lite';
+  if($('model'))$('model').value=main;
+  if(typeof saveSet==='function')saveSet();
+  if(prevMain&&prevMain!==main&&typeof modMsg==='function')modMsg('Auto-updated retired model ('+prevMain+') → '+main);
+ }
  const credSig=p+'|'+keys.join(',')+'|'+main;
  if(credSig!==lastCredSig){lastCredSig=credSig;clearTransientCool(true)}
  if(!keys.length){
@@ -6052,7 +6076,7 @@ async function ask(prompt,blob,signal,onStatus){
  const models=[main];
  if($('autoFb').checked&&p!=='custom'){
   [...(FALL[p]||[]),...(POOL[p]||[])]
-   .filter(m=>p==='gemini'?isVisionGeminiModel(m):(/flash|lite|haiku|sonnet|gpt-4o-mini|gpt-4\.1-mini/i.test(m)&&!/pro|opus|1\.0|1\.5|thinking|pro-vision|deep-research|customtools|tts|audio/i.test(m)))
+   .filter(m=>p==='gemini'?(isVisionGeminiModel(m)&&!isDeprecatedGeminiModel(m)):(/flash|lite|haiku|sonnet|gpt-4o-mini|gpt-4\.1-mini/i.test(m)&&!/pro|opus|1\.0|1\.5|thinking|pro-vision|deep-research|customtools|tts|audio/i.test(m)))
    .forEach(m=>{if(!models.includes(m)&&models.length<8)models.push(m)});
  }
  const combos=[];models.forEach(m=>keys.forEach(k=>combos.push([k,m])));
@@ -6062,15 +6086,15 @@ async function ask(prompt,blob,signal,onStatus){
   for(const [k,m] of combos){const cm=coolMsg[k.slice(-6)+'|'+m];if(cm)return cm}
   return 'Temporary API limit or connection error. Please retry.';
  };
- for(let round=0;round<2;round++){
+ for(let round=0;round<3;round++){
   let triedAny=false;
   for(let n=0;n<combos.length;n++){
    const idx=(stick+n)%combos.length,[k,m]=combos[idx],id=k.slice(-6)+'|'+m;
    if((cool[id]||0)>Date.now())continue;
    triedAny=true;
-   if(onStatus)onStatus(`Analyzing with ${m}…`+(round>0?' (retry)':''));
+   if(onStatus)onStatus(`Analyzing with ${m}…`+(round>0?` (retry ${round}/2)`:''));
    try{const r=await askOnce(prompt,blob,signal,k,m);stick=idx;apiBusyCount=Math.max(0,apiBusyCount-1);delete coolMsg[id];
-    if(m!==lastUsed){lastUsed=m;if(m!==main)modMsg('Auto-switched to '+m+' for speed/quota.')}
+    if(m!==lastUsed){lastUsed=m;if(m!==main)modMsg('Auto-switched to '+m+' for reliability/quota.')}
     return r}
    catch(e){
     if(signal&&signal.aborted)throw e;lastErr=e;
@@ -6078,16 +6102,28 @@ async function ask(prompt,blob,signal,onStatus){
     coolMsg[id]=msg;
     if(onStatus)onStatus(`${m} busy — switching model…`);
     const auth=st===401||st===403||/api key not valid|invalid x-api-key|permission|invalid.*custom|https/i.test(msg);
-    const gone=st===404||/no longer available|not found|not supported|image input modality|not enabled for models/i.test(msg);
+    const gone=st===404||/no longer available|deprecated|retired|not found|not supported|image input modality|not enabled for models/i.test(msg);
     const quota=st===429||/quota|rate limit|exhaust/i.test(msg);
-    const busy=[408,500,502,503,504,529].includes(st)||/overload|unavailable|try again|timeout|failed to fetch|load failed|network/i.test(msg);
-    if(auth||gone){cool[id]=Date.now()+36e5}
+    const busy=[408,500,502,503,504,529].includes(st)||/overload|unavailable|high demand|spikes? in demand|currently experiencing|try again|temporarily|timeout|failed to fetch|load failed|network/i.test(msg);
+    if(auth){cool[id]=Date.now()+36e5}
+    else if(gone){
+     cool[id]=Date.now()+864e5;
+     // Persist switch away from retired model if it was the active default
+     if(p==='gemini'&&m===main&&$('model')){
+      const nextM=models.find(x=>x!==m&&((cool[k.slice(-6)+'|'+x]||0)<=Date.now()));
+      if(nextM){$('model').value=nextM;if(typeof saveSet==='function')saveSet();if(typeof modMsg==='function')modMsg('Switched from '+m+' to '+nextM+'.')}
+     }
+    }
     else if(quota){
      const daily=/limit:\s*0\b|per ?day|daily/i.test(msg);
      if(daily){cool[id]=Date.now()+36e5}
      else{const rd=msg.match(/retry in ([\d.]+)s/i);cool[id]=Date.now()+Math.min(25,((rd?Math.ceil(+rd[1]):10)+1))*1000;apiBusyCount=Math.min(4,apiBusyCount+1)}
     }
-    else if(busy){cool[id]=Date.now()+5000;apiBusyCount=Math.min(4,apiBusyCount+1)}
+    else if(busy){
+     const bWait=round===0?8000:(round===1?14000:20000);
+     cool[id]=Date.now()+bWait;
+     apiBusyCount=Math.min(4,apiBusyCount+1);
+    }
     else{e.skip=true;throw e}}}
   const minCool=Math.min(...combos.map(([k,m])=>cool[k.slice(-6)+'|'+m]||0));
   const soon=minCool-Date.now();
@@ -6099,11 +6135,12 @@ async function ask(prompt,blob,signal,onStatus){
    er.fatal=isAuth;
    throw er;
   }
-  if(round<1&&soon>0){
-   const waitMs=Math.min(soon+200,10000);
+  if(round<2&&soon>0){
+   const baseWait=round===0?3000:6500;
+   const waitMs=Math.min(Math.max(soon+300,baseWait),15000);
    for(let rem=waitMs;rem>0;rem-=1000){
     const s2=Math.ceil(rem/1000);
-    const wm=`Rate limit — retrying in ${s2}s…`;
+    const wm=`High demand / rate limit — retrying in ${s2}s…`;
     setSt(wm);if(onStatus)onStatus(wm);
     await sleep(Math.min(1000,rem),signal);
    }
@@ -6126,8 +6163,9 @@ try{
   if($('prov')&&__sv.p)$('prov').value=__sv.p;
   if($('apiKey'))$('apiKey').value=__sv.k;
   if($('model')&&__sv.m){
-   const __sm=(__sv.p||'gemini')==='gemini'&&!isVisionGeminiModel(__sv.m)?(DEF.gemini||'gemini-2.5-flash'):__sv.m;
+   const __sm=(__sv.p||'gemini')==='gemini'?normalizeGeminiModel(__sv.m):__sv.m;
    $('model').value=__sm;
+   if(__sm!==__sv.m)saveSet();
   }
   if($('customEp')&&__sv.ep)$('customEp').value=__sv.ep;
   if($('remember'))$('remember').checked=true;
@@ -6763,7 +6801,7 @@ useAcct();
  const ref=f=>f.fs.doc(f.db,'users',f.auth.currentUser.uid,'appData','state');
  const snapshot=em=>({wallet:localStorage.getItem('fam1:'+em),ai:'',plan:localStorage.getItem('fa-plan')});
  const put=(k,v)=>{if(v){localStorage.setItem(k,v);try{VAULT.set(k,v)}catch(e){}}};
- const showAi=()=>{try{const s=JSON.parse(localStorage.getItem('fcg')||'null');if(s&&s.k){if($('prov')&&s.p)$('prov').value=s.p;if($('apiKey'))$('apiKey').value=s.k;if($('model')&&s.m)$('model').value=s.m;if($('customEp')&&s.ep)$('customEp').value=s.ep;if($('remember'))$('remember').checked=true}if(typeof window.FA_SYNC_BYOK_UI==='function')window.FA_SYNC_BYOK_UI()}catch(e){}};
+ const showAi=()=>{try{const s=JSON.parse(localStorage.getItem('fcg')||'null');if(s&&s.k){if($('prov')&&s.p)$('prov').value=s.p;if($('apiKey'))$('apiKey').value=s.k;if($('model')&&s.m){const nm=(s.p||'gemini')==='gemini'&&typeof normalizeGeminiModel==='function'?normalizeGeminiModel(s.m):s.m;$('model').value=nm;if(nm!==s.m&&typeof saveSet==='function')saveSet()}if($('customEp')&&s.ep)$('customEp').value=s.ep;if($('remember'))$('remember').checked=true}if(typeof window.FA_SYNC_BYOK_UI==='function')window.FA_SYNC_BYOK_UI()}catch(e){}};
  async function pull(em){const f=await activeFB();if(!f||!f.auth||!f.auth.currentUser)return;const r=ref(f);let d=null;
   try{d=await f.fs.getDocFromServer(r)}catch(_){d=await f.fs.getDoc(r)}
   if(d&&d.exists()){const x=d.data()||{};put('fam1:'+em,x.wallet);put('fa-plan',x.plan);sig=JSON.stringify(snapshot(em))}else sig='';
@@ -6960,7 +6998,7 @@ $('delKey').onclick=()=>{$('apiKey').value='';try{localStorage.removeItem('fcg')
 if($('apiKey').value)keyMsg('Your saved API key is loaded. All tools are unlocked.');
 
 // ===== Model picker (live list from your key) =====
-const POOL={gemini:[],claude:[],openai:[],custom:[]},FALL={gemini:['gemini-2.5-flash-lite','gemini-2.5-flash','gemini-2.0-flash','gemini-2.0-flash-lite','gemini-flash-lite-latest','gemini-flash-latest'],claude:['claude-sonnet-4-20250514','claude-3-7-sonnet-20250219','claude-3-5-haiku-20241022'],openai:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],custom:['gpt-4o-mini']};
+const POOL={gemini:[],claude:[],openai:[],custom:[]},FALL={gemini:['gemini-3.5-flash-lite','gemini-helium','gemini-flash-lite-latest','gemini-flash-latest'],claude:['claude-sonnet-4-20250514','claude-3-7-sonnet-20250219','claude-3-5-haiku-20241022'],openai:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],custom:['gpt-4o-mini']};
 const modMsg=(t,e)=>{$('modSt').textContent=t;$('modSt').className='st'+(e?' er':'')};
 function fillModels(list,live){
  const sel=$('modelSel'),cur=$('model').value.trim();sel.textContent='';
@@ -6982,13 +7020,13 @@ async function loadModels(){
     .map(m=>String(m.name||'').replace(/^models\//,''))
     .filter(id=>typeof isVisionGeminiModel==='function'?isVisionGeminiModel(id):/^gemini-/.test(id));
    const rank=id=>{
-    const pref=['gemini-2.5-flash-lite','gemini-2.5-flash','gemini-2.0-flash','gemini-2.0-flash-lite','gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-pro','gemini-1.5-flash'];
-    const i=pref.indexOf(id);return i>=0?i:(/flash/i.test(id)?20:50);
+    const pref=['gemini-3.5-flash-lite','gemini-helium','gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-pro'];
+    const i=pref.indexOf(id);return i>=0?i:(/flash-lite|helium/i.test(id)?10:(/flash/i.test(id)?20:50));
    };
    live.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
    if(live.length){
     POOL.gemini=live;
-    if($('model')&&$('model').value.trim()&&typeof isVisionGeminiModel==='function'&&!isVisionGeminiModel($('model').value.trim()))$('model').value=live[0];
+    if($('model')&&$('model').value.trim()&&(typeof isVisionGeminiModel==='function'&&!isVisionGeminiModel($('model').value.trim()))){$('model').value=live[0];if(typeof saveSet==='function')saveSet()}
     fillModels(live,true);
     modMsg('Loaded '+live.length+' vision-capable Gemini models.');
     return;
@@ -7102,8 +7140,10 @@ async function atGeminiLookup(info){
  if(!key)return null;
  const prompt='Look up this Adobe Stock URL: '+info.url+(info.id?' (Asset ID '+info.id+')':'')+'\nReturn ONLY valid JSON with keys: {"title":"","contributor":"","type":"","assetCount":"","description":"","keywords":["k1","k2"]}. Use empty string or [] if unknown. Never invent fake numbers.';
  try{
-  const m=($('model')&&$('model').value.trim())||'gemini-2.5-flash';
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2}}),signal:AbortSignal.timeout(15000)});
+  const rawM=($('model')&&$('model').value.trim())||'gemini-3.5-flash-lite';
+  const m=typeof normalizeGeminiModel==='function'?normalizeGeminiModel(rawM):rawM;
+  const isNewSampling=/^gemini-(?:helium|4-)/i.test(m);
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:isNewSampling?{}:{temperature:0.2}}),signal:AbortSignal.timeout(25000)});
   if(r.ok){
    const j=await r.json().catch(()=>null);
    const txt=((((j&&j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');

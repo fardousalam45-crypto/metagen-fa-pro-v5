@@ -59,8 +59,8 @@ service cloud.firestore {
         ])
         && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
         && data.name is string && data.name.size() <= 80
-        && data.pts is number && data.pts >= 0 && data.pts <= 10000000
-        && data.used is number && data.used >= 0 && data.used <= 10000000
+        && data.pts is number && data.pts >= 0 && data.pts <= 1000000
+        && data.used is number && data.used >= 0 && data.used <= 1000000
         && data.day is string && data.day.size() <= 20
         && (!('last' in data) || (data.last is string && data.last.size() <= 20))
         && (!('streak' in data) || (data.streak is number && data.streak >= 0 && data.streak <= 10000))
@@ -190,6 +190,16 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidPublicReview(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'rating', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'rating', 'review', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 60 && !data.name.matches('.*@.*')
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && (!('review' in data) || (data.review is string && data.review.size() <= 600))
+        && data.updatedAt == request.time;
+    }
+
     match /test/{docId} {
       allow get: if isValidId(docId) && docId == 'connection';
       allow list, write: if false;
@@ -227,7 +237,10 @@ service cloud.firestore {
           && incoming().proLeft == existing().proLeft
           && incoming().blocked == existing().blocked
           && incoming().adminAdjustedAt == existing().adminAdjustedAt
-          && incoming().pts <= existing().pts + 500
+          && incoming().pts <= existing().pts + 200
+          && incoming().refCount >= existing().refCount && incoming().refCount <= existing().refCount + 5
+          && (!('refBy' in existing()) || existing().refBy == '' || incoming().refBy == existing().refBy)
+          && (!('refCode' in existing()) || existing().refCode == '' || incoming().refCode == existing().refCode)
           && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'pts', 'used', 'day', 'last', 'streak', 'refCode', 'refBy', 'refCount', 'updatedAt'])) ||
         (request.auth.uid == userId
           && existing().blocked != true
@@ -241,7 +254,7 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/promoCodes/$(incoming().lastRedeemedCode)).data.active == false
           && getAfter(/databases/$(database)/documents/promoCodes/$(incoming().lastRedeemedCode)).data.usedBy == request.auth.uid)
       );
-      allow delete: if isAdmin() && isValidId(userId);
+      allow delete: if isValidId(userId) && (isAdmin() || (isVerified() && request.auth.uid == userId));
 
       match /private/{docId} {
         allow get: if isVerified() && isValidId(userId) && isValidId(docId) && (request.auth.uid == userId || isAdmin());
@@ -250,7 +263,7 @@ service cloud.firestore {
           && isValidUserPrivate(incoming()) && incoming().createdAt == request.time;
         allow update: if isVerified() && isValidId(userId) && isValidId(docId) && (request.auth.uid == userId || isAdmin())
           && isValidUserPrivate(incoming()) && incoming().ownerId == existing().ownerId && incoming().createdAt == existing().createdAt;
-        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+        allow delete: if isValidId(userId) && isValidId(docId) && (isAdmin() || (isVerified() && request.auth.uid == userId));
       }
 
       match /appData/{docId} {
@@ -313,6 +326,7 @@ service cloud.firestore {
       allow create: if isVerified() && isValidId(reqId) && isValidPaymentRequest(incoming())
         && incoming().ownerId == request.auth.uid
         && incoming().status == 'pending'
+        && (!('issuedCode' in incoming()) || incoming().issuedCode == '')
         && incoming().createdAt == request.time;
       allow update: if isAdmin() && isValidId(reqId) && isValidPaymentRequest(incoming())
         && existing().status == 'pending'
@@ -333,7 +347,14 @@ service cloud.firestore {
       allow get: if isVerified() && isValidId(reviewId) && (request.auth.uid == reviewId || isAdmin());
       allow list: if isAdmin();
       allow create, update: if isVerified() && isValidId(reviewId) && request.auth.uid == reviewId && isValidAppReview(incoming());
-      allow delete: if isAdmin() && isValidId(reviewId);
+      allow delete: if isValidId(reviewId) && (isAdmin() || (isVerified() && request.auth.uid == reviewId));
+    }
+
+    match /publicReviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if request.query.limit <= 50;
+      allow create, update: if isVerified() && isValidId(reviewId) && request.auth.uid == reviewId && isValidPublicReview(incoming());
+      allow delete: if isValidId(reviewId) && (isAdmin() || (isVerified() && request.auth.uid == reviewId));
     }
   }
 }

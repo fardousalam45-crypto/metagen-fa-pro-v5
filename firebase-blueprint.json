@@ -181,6 +181,19 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "rating", "updatedAt"]
+    },
+    "PublicReview": {
+      "title": "PublicReview",
+      "description": "PII-free public star rating and review for the home board.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 60 },
+        "rating": { "type": "number" },
+        "review": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "rating", "updatedAt"]
     }
   },
   "firestore": {
@@ -226,7 +239,11 @@
     },
     "/appReviews/{reviewId}": {
       "schema": { "$ref": "#/entities/AppReview" },
-      "description": "User reviews"
+      "description": "User reviews (admin & owner private copy)"
+    },
+    "/publicReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/PublicReview" },
+      "description": "PII-free public reviews board"
     }
   }
 }

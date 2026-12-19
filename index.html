@@ -5186,18 +5186,15 @@ function buildPrompt(x,opt){
  const platHint=(MP_RULES[plat]&&MP_RULES[plat].rule)||PL_SEO[plat]||PL_SEO.generic;
  const extra=[platHint,mt?`The media type is: ${mt}. Use buyer search terms that accurately match this asset type.`:`Identify the actual asset type from what is visible (photo, vector illustration, illustration, 3D render, icon, pattern, texture, video, mockup). ${eh}`.trim(),$('single').checked?'Every keyword must be a single word (no spaces).':'',$('ntOn').checked&&$('nt').value?`Never use these words in the title: ${$('nt').value}.`:'',$('nkOn').checked&&$('nk').value?`Never use these keywords: ${$('nk').value}.`:'',$('cu').value.trim()?`Extra instruction from the contributor: ${$('cu').value.trim()}`:'',$('aiOn').checked?'The image is AI generated; do not claim it is a real documentary photograph.':'',avoidTitles.length?`Batch uniqueness — DO NOT reuse or closely imitate these titles already used in this batch; differentiate THIS image using its own visible action, angle, colors, objects, or composition: ${avoidTitles.join(' | ')}`:'',opt&&opt.optimize&&(x.title||x.kw)?`Quality optimization mode — re-inspect the image pixels and upgrade this draft for accuracy, uniqueness, marketplace compliance, and zero assumptions: Title="${x.title||''}", Desc="${x.desc||''}", Keywords="${x.kw||''}".`:''].filter(Boolean).join(' ');
  if(mode==='prompt')return `Look closely at this image and write one text-to-image prompt (about 80 words, in English) that could recreate it. Describe only what is really visible: main subject, other objects, people (age group and clothing, never names), action, setting, composition, style, camera angle, lighting, colors and mood. Reply with ONLY one JSON object, no markdown: {"prompt":"the prompt"}`;
- return `You are a senior stock-content metadata editor writing accurate, compliant metadata for ${rule.label}.
-${x&&x.dims?`VERIFIED FILE DIMENSIONS: ${x.dims.w}x${x.dims.h} (${x.dims.ratio}, ${x.dims.orientation}${x.video&&x.dur?', '+Math.round(x.dur)+'s video':''}).`:''}
-STRICT ANTI-HALLUCINATION RULES:
-1. Identify ONLY what is literally visible: subject, action, objects, scene, background, dominant colors, composition, orientation, and commercial context.
-2. NEVER invent specific species, animal breeds, plant varieties, cities, countries, landmarks, brands, logos, celebrity names, dates, or exact ages unless unmistakably visible. Set "species_confidence" to "high", "low", or "none". If "low", DO NOT put any species/breed name in title, description, or keywords — use safe general terms.
-3. Separate confirmed visual facts from uncertain attributes. Anything placed in "uncertain_attributes" MUST NOT appear in "title", "alt_titles", "description", "alt_descriptions", or "keywords".
-Reply with ONLY one JSON object, no markdown:
-{"analysis":{"subject":"...","action":"...","objects":["..."],"scene":"...","background":"...","colors":["..."],"composition":"...","orientation":"${x&&x.dims?x.dims.orientation:'Landscape/Portrait/Square'}","species_confidence":"none|low|high","commercial_context":"..."},"confirmed_facts":["strictly visible factual observations"],"uncertain_attributes":["ambiguous details NOT asserted in metadata"],"observed_subjects":["visible elements"],"subject":"main subject in 3 to 6 words","concepts":["5 to 8 truthful commercial concepts grounded in the image"],"title":"best single title","alt_titles":["title variation 1","title variation 2","title variation 3"],"description":"best single description","alt_descriptions":["description variation 1","description variation 2","description variation 3"],"keywords":["..."],"category":"..."}
-TITLE & ALT_TITLES: ${idealT}. Provide 3 genuinely distinct natural, descriptive English title variations in "alt_titles" (do not repeat the same phrasing or stuff commas). Put the strongest variation in "title". Never use filler words (beautiful, amazing, stunning, nice, perfect, masterpiece, 4k, 8k, hd), opener fluff ("Image of"/"Photo of"), brands/trademarks, emojis, quotes, or final period.
-DESCRIPTION & ALT_DESCRIPTIONS: at most ${dl} ${dlUnit==='words'?'words':'characters'} (and <=${rule.descMax} chars when chars mode). Natural, professional English describing subject, action, environment, lighting/composition, and realistic use cases. Provide 3 varied concise descriptions in "alt_descriptions". Avoid repetition, generic AI phrases ("captivating visual", "elevate your project", "seamless blend", "ultra-detailed", "a testament to"), unsupported claims, and copying the title verbatim.
-KEYWORDS: return ${kn} relevant unique lowercase keywords (strictly <=${kn} and <=${rule.kwMax} for ${rule.label}). Rank the MOST important 10 keywords FIRST (exact main subject, action, key objects, visual medium/style, environment). Then add supporting colors, lighting/angle, composition, and truthful commercial concepts. Never pad with irrelevant words just to hit the maximum. No duplicates or singular/plural pairs, no spam/generic fluff (image, photo, picture, wallpaper, royalty free, high quality), no brands/trademarks, and no uncertain guesses.
-CATEGORY: exactly one of ${CATS.join(', ')}.
+ return `Stock metadata editor for ${rule.label}.${x&&x.dims?` File: ${x.dims.w}x${x.dims.h} (${x.dims.orientation}).`:''}
+Inspect the ACTUAL image pixels carefully. Describe ONLY what is literally visible (exact subject, art style/medium, action, colors, objects, background, composition, commercial use). Never invent brands, trademarks, names, locations, or uncertain facts.
+Return ONLY valid JSON (no markdown):
+{"subject":"3-5 word exact subject","title":"best natural English SEO title","description":"concise accurate English description","keywords":["${kn} ranked unique lowercase keywords"],"category":"one from list","analysis":{"subject":"","action":"","objects":[],"scene":"","colors":[],"composition":"","orientation":"${x&&x.dims?x.dims.orientation:''}","commercial_context":""}}
+Rules:
+- TITLE: ${idealT}. Unique, descriptive, zero repeated words, no fluff (beautiful, amazing, masterpiece, 4k, 8k, hd, photo of, image of), no brands, no ending period.
+- DESCRIPTION: max ${dl} ${dlUnit==='words'?'words':'chars'}. Do NOT copy the title verbatim. Natural buyer-focused English describing visible subject, style, colors, composition & use case.
+- KEYWORDS: EXACTLY up to ${kn} unique lowercase keywords (NO duplicates, NO singular/plural pairs, NO spam like image/photo/picture/wallpaper/royalty free/high quality, NO brands). Put the 10 strongest subject+style+action terms FIRST.
+- CATEGORY: exactly one of ${CATS.join(', ')}.
 ${extra}`}
 async function one(x,opt){
  x.busy=true;faCnt();
@@ -5248,20 +5245,16 @@ async function oneCore(x,opt){
     kwRes=prioritizeKeywords([...kwRes.list,...sup],x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts);
    }
    x.kw=kwRes.list.join(', ');
-   x.cat=CATS.includes(j.category)?j.category:'';
+   const rawCat=String(j.category||'').trim();
+   x.cat=CATS.find(c=>c.toLowerCase()===rawCat.toLowerCase())||CATS.find(c=>rawCat&&c.toLowerCase().includes(rawCat.toLowerCase()))||'';
    Object.keys(seoOn).forEach(k=>{if(!seoOn[k])x[k]=keep[k]||''});
   }
  };
  await runPass(opt);
- if(mode==='meta'&&seoOn.title&&seoOn.kw&&(!opt||!opt._refined)){
-  const dupTitle=items.some(it=>it!==x&&it.follow!==x&&x.follow!==it&&it.title&&!it.follow&&(it.title.toLowerCase()===String(x.title||'').toLowerCase()||textOverlap(it.title,x.title)>=0.88));
-  const dupKw=items.some(it=>it!==x&&it.follow!==x&&x.follow!==it&&it.kw&&!it.follow&&list(x.kw).length>=6&&textOverlap(it.kw,x.kw)>=0.9);
-  const vc=validateMetadata(x),minKw=Math.min(+$('kl').value,vc.mpRule.kwMin);
-  const needRefine=!x.title||!x.kw||dupTitle||list(x.kw).length<5;
-  if(needRefine){
-   x.msg='Refining unique compliant metadata…';if(x.el){x.el.className='st';x.el.textContent=x.msg}
-   try{await runPass({optimize:true,_refined:true})}catch(_){}
-  }
+ // Instant local enrichment only (no wasteful 2nd AI call unless response was literally empty)
+ if(mode==='meta'&&(!x.title||!x.kw)&&(!opt||!opt._refined)){
+  x.msg='Retrying incomplete result…';if(x.el){x.el.className='st';x.el.textContent=x.msg}
+  try{await runPass({optimize:true,_refined:true})}catch(_){}
  }
  // Dedupe repeated words in title + guarantee unique title & description across batch using confirmed visual attributes
  if(mode==='meta'&&x.title){
@@ -5303,12 +5296,12 @@ $('gen').onclick=async(mode_)=>{
  todo.forEach(x=>{x.queued=true;x.busy=false;x.err=0;x.errReason='';x.msg='Waiting in queue…'});
  stopped=false;ctl=new AbortController();genBusy=true;$('gen').disabled=true;$('stop').disabled=false;if($('retryFailedBtn'))$('retryFailedBtn').disabled=true;
  const keyCnt=typeof keysList==='function'?keysList().length:0;
- const paceGap=keyCnt>1?450:1200;
+ const paceGap=keyCnt>1?200:500;
  const total=todo.length;
  window.__faInFlightTitles=new Set(items.filter(it=>!it.queued&&it.title&&!it.follow).map(it=>it.title));
  let n=0,fatal=null,finished=0,rt=0,failed=0;
  const reasons=[];
- const soon=()=>{clearTimeout(rt);rt=setTimeout(render,180)};
+ const soon=()=>{clearTimeout(rt);rt=setTimeout(render,150)};
  const updateProg=label=>{
   genProg=` ${finished}/${total}`;
   genLock();
@@ -5324,11 +5317,10 @@ $('gen').onclick=async(mode_)=>{
   if(!src){fatal='__NOPTS__';break}
   x.queued=false;x.busy=true;x.err=0;
   updateProg((onlyFailed?'Retrying ':'Generating ')+`${i+1} of ${total}… (${x.file.name.slice(0,26)})`);
-  let doneThis=false;
   for(let attempt=0;!stopped&&!fatal;attempt++){
    try{
     await one(x,seoRun&&x.title?{optimize:true}:undefined);
-    charge(src);n++;doneThis=true;x.err=0;x.errReason='';x.msg='Done';
+    charge(src);n++;x.err=0;x.errReason='';x.msg='Done';
     break;
    }catch(e){
     if(stopped){x.busy=false;x.queued=false;break}
@@ -5340,16 +5332,15 @@ $('gen').onclick=async(mode_)=>{
     if(e&&(e.skip||/blocked|SAFETY|No preview/i.test(rawMsg))){
      x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);break;
     }
-    const temp=[408,429,500,502,503,504,529].includes(st)||/high demand|overload|unavailable|try again|busy|limit|quota|exhaust|failed to fetch|load failed|network|timeout|connection|econnreset|incomplete|not usable|JSON|Unexpected token|temporarily|modality|not enabled/i.test(rawMsg);
-    if(!temp||attempt>=2){
+    // Single quick retry only on transient network/JSON blip — ask() already handles multi-model failover & rate limits
+    const quickRetry=attempt<1&&(/json|unexpected token|incomplete|network|failed to fetch|timeout/i.test(rawMsg)||[408,500,502,503,504].includes(st));
+    const rateRetry=attempt<3&&!(e&&e.longWait)&&(st===429||/rate limit|quota|exhaust/i.test(rawMsg));
+    if(!quickRetry&&!rateRetry){
      x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);break;
     }
-    const rd=String(rawMsg).match(/retry in ([\d.]+)s/i);
-    const wait=Math.min(25,rd?Math.max(3,Math.ceil(+rd[1])+1):4*(attempt+1));
-    x.msg=`Retrying (${attempt+1}/2) in ${wait}s — ${cleanReason}`;
+    x.msg=rateRetry?`Rate limit — waiting ${15*(attempt+1)}s then retrying (${attempt+1}/3)…`:`Retrying once — ${cleanReason}`;
     if(x.el){x.el.className='st';x.el.textContent=x.msg}
-    setSt(`Item ${i+1}/${total}: ${cleanReason} · Retrying in ${wait}s…`);
-    try{await sleep(wait*1000,ctl.signal)}catch(_){x.busy=false;x.queued=false;break}
+    try{await sleep(rateRetry?15000*(attempt+1):2000,ctl.signal)}catch(_){x.busy=false;x.queued=false;break}
    }
   }
   x.busy=false;x.queued=false;
@@ -5777,26 +5768,30 @@ function safeCustomEp(){
 }
 const extOpen=u=>{try{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
 const b64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=()=>j(new Error('Read failed'));f.readAsDataURL(b)});
+const __visCache=new WeakMap();
 async function apiVisionBlob(blob){
- if(!blob||blob.size<=160*1024)return blob;
+ if(!blob)return blob;
+ if(__visCache.has(blob))return __visCache.get(blob);
+ if(blob.size<=90*1024){__visCache.set(blob,blob);return blob}
  try{
   const u=URL.createObjectURL(blob);
   try{
    const im=await Promise.race([
     new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej();i.src=u}),
-    new Promise((_,rej)=>setTimeout(()=>rej(new Error('decode timeout')),6000))
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('decode timeout')),5000))
    ]);
-   const mx=896,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+   const mx=640,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
    if(!w||!h)return blob;
    const s=Math.min(1,mx/Math.max(w,h));
-   if(s>=0.98&&blob.size<=260*1024)return blob;
    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
    const out=await Promise.race([
-    new Promise(res=>c.toBlob(res,'image/jpeg',0.82)),
-    new Promise(res=>setTimeout(()=>res(null),4000))
+    new Promise(res=>c.toBlob(res,'image/jpeg',0.78)),
+    new Promise(res=>setTimeout(()=>res(null),3500))
    ]);
-   return(out&&out.size<blob.size)?out:blob;
+   const fin=(out&&out.size<blob.size)?out:blob;
+   __visCache.set(blob,fin);
+   return fin;
   }finally{URL.revokeObjectURL(u)}
  }catch(_){return blob}
 }
@@ -5826,8 +5821,17 @@ async function askOnce(prompt,blob,signal,key,model){
    const parts=[{text:prompt}];
    if(d)parts.push({inline_data:{mime_type:mime,data:d}});
    const gUrl='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
-   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.4}})},signal,35000);
+   const wantsJson=/return only (?:valid )?json|json object|reply with only/i.test(prompt);
+   const fastGenCfg={temperature:0.35,maxOutputTokens:2048};
+   if(wantsJson)fastGenCfg.responseMimeType='application/json';
+   if(/2\.5-(?:flash)/i.test(model))fastGenCfg.thinkingConfig={thinkingBudget:0};
+   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,15000);
    j=await res.json().catch(()=>({}));
+   // Fallback if a specific Gemini model rejects thinkingConfig or responseMimeType
+   if(!res.ok&&res.status===400&&/thinking|response_mime|unknown name|invalid json payload/i.test(String((j.error&&j.error.message)||''))){
+    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.35,maxOutputTokens:2048}})},signal,15000);
+    j=await res.json().catch(()=>({}));
+   }
    if(!res.ok){const er=new Error((j.error&&j.error.message)||('Gemini error '+res.status));er.status=res.status;throw er}
    const um=j.usageMetadata||{};recordAiCall(prov,model,true,Date.now()-t0,um.promptTokenCount||0,um.candidatesTokenCount||0);
    const txt=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');
@@ -5920,7 +5924,7 @@ const sleep=(ms,sig)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);if(sig)
 function isVisionGeminiModel(id){
  const s=String(id||'').toLowerCase().trim();
  if(!s.startsWith('gemini-'))return false;
- if(/tts|audio|transcribe|live|native|embed|imagen|veo|lyria|robotics|computer-use|learnlm|gemma|aqa|dialog|deep-research|thinking|customtools|bisect|1\.0|pro-vision|exp-0827|exp-03-25/.test(s))return false;
+ if(/tts|audio|transcribe|live|native|embed|image|imagen|veo|lyria|robotics|computer-use|learnlm|gemma|aqa|dialog|deep-research|thinking|customtools|bisect|1\.0|pro-vision|exp-0827|exp-03-25/.test(s))return false;
  return /(?:flash|pro)/.test(s);
 }
 function friendlyAiErr(msg,st){
@@ -5948,7 +5952,7 @@ async function ask(prompt,blob,signal,onStatus){
  if($('autoFb').checked&&p!=='custom'){
   [...(FALL[p]||[]),...(POOL[p]||[])]
    .filter(m=>p==='gemini'?isVisionGeminiModel(m):(/flash|lite|haiku|sonnet|gpt-4o-mini|gpt-4\.1-mini/i.test(m)&&!/pro|opus|1\.0|1\.5|thinking|pro-vision|deep-research|customtools|tts|audio/i.test(m)))
-   .forEach(m=>{if(!models.includes(m)&&models.length<6)models.push(m)});
+   .forEach(m=>{if(!models.includes(m)&&models.length<8)models.push(m)});
  }
  const combos=[];models.forEach(m=>keys.forEach(k=>combos.push([k,m])));
  let lastErr=null;
@@ -5957,26 +5961,21 @@ async function ask(prompt,blob,signal,onStatus){
   for(const [k,m] of combos){const cm=coolMsg[k.slice(-6)+'|'+m];if(cm)return cm}
   return 'Temporary API limit or connection error. Please retry.';
  };
- for(let round=0;round<3;round++){
+ for(let round=0;round<2;round++){
   let triedAny=false;
   for(let n=0;n<combos.length;n++){
    const idx=(stick+n)%combos.length,[k,m]=combos[idx],id=k.slice(-6)+'|'+m;
    if((cool[id]||0)>Date.now())continue;
    triedAny=true;
-   if(apiBusyCount>0){
-    const gap=Math.min(2500,apiBusyCount*400),slot=Math.max(Date.now(),nextPaceAt);
-    nextPaceAt=slot+gap;
-    if(slot>Date.now())await sleep(slot-Date.now(),signal);
-   }
-   if(onStatus)onStatus(`Analyzing with ${p} (${m})…`+(round>0?` [retry ${round}/2]`:''));
+   if(onStatus)onStatus(`Analyzing with ${m}…`+(round>0?' (retry)':''));
    try{const r=await askOnce(prompt,blob,signal,k,m);stick=idx;apiBusyCount=Math.max(0,apiBusyCount-1);delete coolMsg[id];
-    if(m!==lastUsed){lastUsed=m;if(m!==main)modMsg('Auto-switched to '+m+' because of a limit or error on '+main+'.')}
+    if(m!==lastUsed){lastUsed=m;if(m!==main)modMsg('Auto-switched to '+m+' for speed/quota.')}
     return r}
    catch(e){
     if(signal&&signal.aborted)throw e;lastErr=e;
     const st=e.status,msg=String(e.message||'Temporary error');
     coolMsg[id]=msg;
-    if(onStatus)onStatus(`${m} failed (${msg.slice(0,55)}). Switching…`);
+    if(onStatus)onStatus(`${m} busy — switching model…`);
     const auth=st===401||st===403||/api key not valid|invalid x-api-key|permission|invalid.*custom|https/i.test(msg);
     const gone=st===404||/no longer available|not found|not supported|image input modality|not enabled for models/i.test(msg);
     const quota=st===429||/quota|rate limit|exhaust/i.test(msg);
@@ -5985,30 +5984,28 @@ async function ask(prompt,blob,signal,onStatus){
     else if(quota){
      const daily=/limit:\s*0\b|per ?day|daily/i.test(msg);
      if(daily){cool[id]=Date.now()+36e5}
-     else{const rd=msg.match(/retry in ([\d.]+)s/i);cool[id]=Date.now()+Math.min(45,((rd?Math.ceil(+rd[1]):20)+2))*1000;apiBusyCount=Math.min(6,apiBusyCount+2)}
+     else{const rd=msg.match(/retry in ([\d.]+)s/i);cool[id]=Date.now()+Math.min(25,((rd?Math.ceil(+rd[1]):10)+1))*1000;apiBusyCount=Math.min(4,apiBusyCount+1)}
     }
-    else if(busy){cool[id]=Date.now()+4000;apiBusyCount=Math.min(6,apiBusyCount+1)}
+    else if(busy){cool[id]=Date.now()+5000;apiBusyCount=Math.min(4,apiBusyCount+1)}
     else{e.skip=true;throw e}}}
   const minCool=Math.min(...combos.map(([k,m])=>cool[k.slice(-6)+'|'+m]||0));
   const soon=minCool-Date.now();
   const bestMsg=pickBestMsg();
-  if(!triedAny||soon>60000){
+  if(!triedAny||soon>45000){
    const isAuth=/api key not valid|invalid x-api-key|permission|401|403/i.test(bestMsg);
    const isQuota=/quota|rate|exhaust|limit|429/i.test(bestMsg);
-   const er=new Error(isAuth?'API key rejected or invalid. Check your API key in AI Settings.':(isQuota?'API quota/rate limit reached on active models. Wait briefly or add another API key.':bestMsg));
-   er.fatal=true;
+   const er=new Error(isAuth?'API key rejected or invalid. Check your API key in AI Settings.':(isQuota?'All active models reached rate limit. Wait a few seconds or add another key.':bestMsg));
+   er.fatal=isAuth;er.longWait=soon>45000;
    throw er;
   }
-  if(round<2&&soon>0){
-   const waitMs=Math.min(soon+250,20000);
+  if(round<1&&soon>0){
+   const waitMs=Math.min(soon+200,10000);
    for(let rem=waitMs;rem>0;rem-=1000){
     const s2=Math.ceil(rem/1000);
-    const wm=`Waiting ${s2}s before retry (${bestMsg.slice(0,48)})…`;
+    const wm=`Rate limit — retrying in ${s2}s…`;
     setSt(wm);if(onStatus)onStatus(wm);
     await sleep(Math.min(1000,rem),signal);
    }
-  }else if(round<2){
-   await sleep(400,signal);
   }
  }
  throw new Error(pickBestMsg())}
@@ -6862,7 +6859,7 @@ $('delKey').onclick=()=>{$('apiKey').value='';try{localStorage.removeItem('fcg')
 if($('apiKey').value)keyMsg('Your saved API key is loaded. All tools are unlocked.');
 
 // ===== Model picker (live list from your key) =====
-const POOL={gemini:[],claude:[],openai:[],custom:[]},FALL={gemini:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'],claude:['claude-sonnet-4-20250514','claude-3-7-sonnet-20250219','claude-3-5-haiku-20241022'],openai:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],custom:['gpt-4o-mini']};
+const POOL={gemini:[],claude:[],openai:[],custom:[]},FALL={gemini:['gemini-2.5-flash-lite','gemini-2.5-flash','gemini-2.0-flash','gemini-2.0-flash-lite','gemini-flash-lite-latest','gemini-flash-latest'],claude:['claude-sonnet-4-20250514','claude-3-7-sonnet-20250219','claude-3-5-haiku-20241022'],openai:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],custom:['gpt-4o-mini']};
 const modMsg=(t,e)=>{$('modSt').textContent=t;$('modSt').className='st'+(e?' er':'')};
 function fillModels(list,live){
  const sel=$('modelSel'),cur=$('model').value.trim();sel.textContent='';
@@ -6884,7 +6881,7 @@ async function loadModels(){
     .map(m=>String(m.name||'').replace(/^models\//,''))
     .filter(id=>typeof isVisionGeminiModel==='function'?isVisionGeminiModel(id):/^gemini-/.test(id));
    const rank=id=>{
-    const pref=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.0-flash-lite','gemini-flash-latest','gemini-2.5-pro','gemini-1.5-flash'];
+    const pref=['gemini-2.5-flash-lite','gemini-2.5-flash','gemini-2.0-flash','gemini-2.0-flash-lite','gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-pro','gemini-1.5-flash'];
     const i=pref.indexOf(id);return i>=0?i:(/flash/i.test(id)?20:50);
    };
    live.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));

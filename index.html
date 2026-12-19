@@ -4196,6 +4196,33 @@ html:root:root:root:root:root:root #media,html:root:root:root:root:root:root #cu
 html:root:root:root:root:root:root #media:focus,html:root:root:root:root:root:root #cu:focus,html:root:root:root:root:root:root #fmt:focus{background:#1a1236!important;border-color:#a78bfa!important;box-shadow:0 0 0 3px rgba(139,92,246,.28),0 0 14px rgba(139,92,246,.3)!important}
 html:root:root:root:root:root:root #cu::placeholder{color:#a999e6!important;opacity:1}
 #media option,#fmt option{background:#1a1236;color:#f3eeff}
+
+/* Fur skin: every text field / dropdown / textarea -> Violet Night */
+html:root:root:root:root:root:root[data-skin=fur]:not(#fa_login) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=number]):not([type=color]):not([type=button]):not([type=submit]):not(#fa_x),html:root:root:root:root:root:root[data-skin=fur]:not(#fa_login) select:not(#fa_x),html:root:root:root:root:root:root[data-skin=fur]:not(#fa_login) textarea:not(#fa_x){background:#1a1236!important;border:1.5px solid #7c5cf0!important;color:#f3eeff!important;box-shadow:0 0 10px rgba(139,92,246,.25)!important}
+html:root:root:root:root:root:root[data-skin=fur] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=number]):not([type=color]):not([type=button]):not([type=submit]):not(#fa_x),html:root:root:root:root:root:root[data-skin=fur] select:not(#fa_x),html:root:root:root:root:root:root[data-skin=fur] textarea:not(#fa_x):focus{background:#1a1236!important;border-color:#a78bfa!important;box-shadow:0 0 0 3px rgba(139,92,246,.28),0 0 14px rgba(139,92,246,.3)!important}
+html:root:root:root:root:root:root[data-skin=fur] input::placeholder,html:root:root:root:root:root:root[data-skin=fur] textarea::placeholder{color:#a999e6!important;opacity:1}
+html:root:root:root:root:root:root[data-skin=fur] select option{background:#1a1236;color:#f3eeff}
+/* Scrollbars: violet instead of rainbow */
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#a78bfa,#6d28d9)!important;border-radius:99px}
+::-webkit-scrollbar-track{background:#120d2a!important}
+textarea::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#a78bfa,#6d28d9)!important}
+
+/* Settings pills (Change, Size, On/Off, Rate, Report): Emerald Green */
+html:root:root:root:root:root:root .fvtag{background:linear-gradient(180deg,#34d399,#059669)!important;border:1px solid #6ee7b7!important;color:#fff!important;box-shadow:0 0 10px rgba(16,185,129,.45)!important}
+
+/* Words/Chars tabs + sliders: Violet */
+html:root:root:root:root:root:root .sl-mode button.on{background:linear-gradient(180deg,#a78bfa,#6d28d9)!important;color:#fff!important;border:1px solid #c4b5fd!important;box-shadow:0 0 12px rgba(139,92,246,.65)!important}
+html:root:root:root:root:root:root input[type=range]:not(.ivr){-webkit-appearance:none;appearance:none;height:22px;background:transparent!important;accent-color:#8b5cf6;--p:50%}
+html:root:root:root:root:root:root input[type=range]:not(.ivr)::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,#6d28d9 0,#a78bfa var(--p),#3a3a4a var(--p))!important}
+html:root:root:root:root:root:root input[type=range]:not(.ivr)::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff!important;border:3px solid #7c5cf0!important;box-shadow:0 0 12px rgba(139,92,246,.8)!important}
+html:root:root:root:root:root:root input[type=range]:not(.ivr)::-moz-range-track{height:6px;border-radius:9px;background:#3a3a4a}
+html:root:root:root:root:root:root input[type=range]:not(.ivr)::-moz-range-progress{height:6px;border-radius:9px;background:linear-gradient(90deg,#6d28d9,#a78bfa)}
+html:root:root:root:root:root:root input[type=range]:not(.ivr)::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #7c5cf0;box-shadow:0 0 12px rgba(139,92,246,.8)}
+
+/* Select Platform cells: Violet base, selected = Emerald + tick */
+html:root:root:root:root:root:root .plat button{background:#1a1236!important;border:1.5px solid #2e2563!important;color:#d6d1f5!important;box-shadow:none!important;text-shadow:none!important}
+html:root:root:root:root:root:root .plat button.on,html:root:root:root:root:root:root .plat button.on.on{background:linear-gradient(180deg,#34d399,#059669)!important;border-color:#6ee7b7!important;color:#fff!important;font-weight:800!important;box-shadow:0 0 14px rgba(16,185,129,.6)!important;text-shadow:none!important}
+html:root:root:root:root:root:root .plat button.on::after,html:root:root:root:root:root:root .plat button.on.on::after{content:"\2713"!important;display:inline-block!important;font-weight:900;font-size:15px;margin-left:2px;color:#fff!important;background:none!important;position:static!important;opacity:1!important;transform:none!important;width:auto!important;height:auto!important;border:0!important}
 </style>
 </head>
 <body>
@@ -18692,4 +18719,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('load',function(){run(document.body)});
 })();
 </script>
+<script id="faRangeFill">(function(){function u(r){var mn=+r.min||0,mx=+r.max||100,v=+r.value;r.style.setProperty('--p',(mx>mn?(v-mn)/(mx-mn)*100:0)+'%')}
+function all(){document.querySelectorAll('input[type=range]:not(.ivr)').forEach(u)}
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.type==='range')u(t)},true);
+setInterval(all,300);all()})();</script>
 </body></html>

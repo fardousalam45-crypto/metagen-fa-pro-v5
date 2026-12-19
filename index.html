@@ -1605,20 +1605,26 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 <div class="act" style="margin-top:10px"><button class="btn" id="instClose" type="button">Close</button></div></div>
 <div id="metaTool">
 <div class="p">
- <h2>🔑 AI Settings</h2>
- <label class="f">AI provider</label><select id="prov"><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI (GPT Vision)</option><option value="custom">Custom (OpenAI-compatible HTTPS)</option></select>
- <div id="customEpWrap" class="sx" style="margin-top:8px"><label class="f" for="customEp">Custom Chat Completions URL (HTTPS)</label><input type="url" id="customEp" placeholder="https://api.example.com/v1/chat/completions" style="width:100%;background:var(--in);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit"><div class="st" style="margin:4px 0 0">Must support OpenAI-compatible vision chat completions over HTTPS.</div></div>
- <div class="kr"><label class="f">API key</label><a class="btn c" id="getKey" target="_blank" rel="noopener" style="padding:6px 12px;font-size:13px">🔑 Generate API key</a></div><input type="password" id="apiKey" autocomplete="off" placeholder="Paste your API key (several keys: separate with commas)" style="width:100%;background:var(--in);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit">
- <div class="kb"><button class="btn" id="pasteKey" type="button">📋 Paste</button><button class="btn g" id="saveKey" type="button">💾 Save key</button><button class="btn r" id="delKey" type="button">Delete</button></div><div class="st" id="keySt"></div><div class="st" id="keyHint" style="margin-top:4px">Tap “Generate API key”, sign in with Google, create a key and copy it. Come back here, tap Paste, then Save key.</div>
- <div class="kr"><label class="f">Model</label><button class="btn" id="refMod" type="button" style="padding:6px 12px;font-size:13px">🔄 Refresh list</button></div>
- <select id="modelSel" aria-label="Choose model"></select>
- <div class="kb"><button class="btn c" id="testMod" type="button">✅ Test model</button></div><div class="st" id="modSt"></div>
- <label class="f" style="margin-top:10px">Or type a model name</label><input type="text" id="model">
- <div class="tg"><span>Auto-switch model when a limit is hit</span><input type="checkbox" class="sw" id="autoFb" checked></div>
- <div class="st" id="hintFb" style="margin:0 0 6px">When one model or key reaches its limit, the app moves to the next one by itself and keeps going. To get more room, paste several API keys separated by commas.</div>
- <div class="tg"><span>Remember on this device</span><input type="checkbox" class="sw" id="remember" checked></div>
- <div class="st" id="hintRem">Your key stays on your device and is sent only to the provider you choose. Image analysis may use your provider’s free quota or bill your account.</div>
- <div class="ai-usage" id="aiUsageStrip"><span>Session usage: <b>0</b> calls · <b>0</b> ok · <b>0</b> err</span><span>Tokens: <b>N/A</b> · Avg latency: <b>—</b></span></div>
+ <h2>✨ AI Engine</h2>
+ <div id="srvAiBadge" class="sub" style="margin:0;padding:12px 14px;border-color:rgba(16,185,129,.42);background:rgba(16,185,129,.08)">
+  <div style="font-weight:700;font-size:14px;color:var(--txt);display:flex;align-items:center;gap:8px"><span id="srvAiDot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok,#22c55e)"></span><span id="srvAiTitle">Built-in Gemini AI Ready</span></div>
+  <div id="srvAiDesc" class="st" style="margin:5px 0 0;color:var(--mut)">No API key needed. Your previous pasted API key has been removed and AI runs automatically through the built-in server.</div>
+ </div>
+ <div class="ai-usage" id="aiUsageStrip" style="margin-top:8px"><span>Session usage: <b>0</b> calls · <b>0</b> ok · <b>0</b> err</span><span>Tokens: <b>N/A</b> · Avg latency: <b>—</b></span></div>
+ <div hidden aria-hidden="true">
+  <label class="f">AI provider</label><select id="prov"><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option><option value="openai">OpenAI (GPT Vision)</option><option value="custom">Custom (OpenAI-compatible HTTPS)</option></select>
+  <div id="customEpWrap" class="sx"><label class="f" for="customEp">Custom Chat Completions URL (HTTPS)</label><input type="url" id="customEp" placeholder="https://api.example.com/v1/chat/completions"></div>
+  <div class="kr"><label class="f">API key</label><a class="btn c" id="getKey" target="_blank" rel="noopener">Generate API key</a></div><input type="password" id="apiKey" autocomplete="off">
+  <div class="kb"><button class="btn" id="pasteKey" type="button">Paste</button><button class="btn g" id="saveKey" type="button">Save key</button><button class="btn r" id="delKey" type="button">Delete</button></div><div class="st" id="keySt"></div><div class="st" id="keyHint"></div>
+  <div class="kr"><label class="f">Model</label><button class="btn" id="refMod" type="button">Refresh list</button></div>
+  <select id="modelSel" aria-label="Choose model"></select>
+  <div class="kb"><button class="btn c" id="testMod" type="button">Test model</button></div><div class="st" id="modSt"></div>
+  <label class="f">Or type a model name</label><input type="text" id="model">
+  <div class="tg"><span>Auto-switch model when a limit is hit</span><input type="checkbox" class="sw" id="autoFb" checked></div>
+  <div class="st" id="hintFb"></div>
+  <div class="tg"><span>Remember on this device</span><input type="checkbox" class="sw" id="remember"></div>
+  <div class="st" id="hintRem"></div>
+ </div>
 </div>
 
 <div class="p">
@@ -4252,15 +4258,24 @@ $('theme').onclick=()=>{
 // Server AI availability check + readiness helper
 window.__FA_SERVER_AI=false;
 window.FA_CHECK_SERVER_AI=async function(){
+ try{localStorage.removeItem('fcg');if($('apiKey'))$('apiKey').value=''}catch(_){}
  if(location.protocol==='file:')return false;
+ const syncUi=ok=>{
+  const t=$('srvAiTitle'),d=$('srvAiDesc'),dot=$('srvAiDot'),b=$('srvAiBadge');
+  if(t)t.textContent=ok?'Built-in Gemini AI Ready':'Built-in AI Temporarily Unavailable';
+  if(d)d.textContent=ok?'No API key needed. Requests run automatically through the built-in server Gemini engine.':'Please refresh the page or check that GEMINI_API_KEY is configured in Settings → Secrets.';
+  if(dot)dot.style.background=ok?'var(--ok,#22c55e)':'var(--warn,#f59e0b)';
+  if(b){b.style.borderColor=ok?'rgba(16,185,129,.42)':'rgba(245,158,11,.45)';b.style.background=ok?'rgba(16,185,129,.08)':'rgba(245,158,11,.08)'}
+ };
  try{
   const r=await fetch('/api/health',{cache:'no-store'});
-  if(!r.ok)return false;
+  if(!r.ok){syncUi(false);return false}
   const j=await r.json().catch(()=>null);
   window.__FA_SERVER_AI=!!(j&&j.aiReady);
-  if(window.__FA_SERVER_AI&&typeof window.FA_AI_SUM_SYNC==='function')window.FA_AI_SUM_SYNC();
+  syncUi(window.__FA_SERVER_AI);
+  if(typeof window.FA_AI_SUM_SYNC==='function')window.FA_AI_SUM_SYNC();
   return window.__FA_SERVER_AI;
- }catch(_){return false}
+ }catch(_){syncUi(false);return false}
 };
 window.FA_CHECK_SERVER_AI();
 const hasReadyAi=()=>!!(($('apiKey')&&$('apiKey').value.trim())||window.__FA_SERVER_AI);
@@ -4940,7 +4955,7 @@ function render(){
    if(mode==='prompt'){
     const bw=document.createElement('div');bw.className='act';bw.style.marginTop='8px';
     const mk=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.style.cssText='padding:8px 14px;font-size:14px';b.textContent=t;b.onclick=()=>fn(b);bw.append(b);return b};
-    const run=async b=>{if(!hasReadyAi()){setSt('Paste your API key in the AI Settings box first.',1);$('apiKey').focus();return}
+    const run=async b=>{if(!hasReadyAi()){await window.FA_CHECK_SERVER_AI();if(!hasReadyAi()){setSt('Built-in AI is currently unavailable. Please refresh and try again.',1);return}}
      const src=avail();if(!src){paywall();return}b.disabled=true;b.textContent='Generating…';ctl=new AbortController();
      try{await one(x);charge(src)}catch(e){x.err=1;x.msg=(e&&(e.message||e.code))||'Failed'}render()};
     if(!x.prompt)mk('✨ Generate Prompt','g',run);
@@ -5031,7 +5046,7 @@ function render(){
     bw.append(clnB);
    }
    if(!x.follow&&!x.noPrev){const rb=document.createElement('button');rb.type='button';rb.className='btn'+(x.err?' y':'');rb.style.cssText='padding:6px 12px;font-size:13px';rb.textContent=x.err?'🔄 Retry':'🔄 Regenerate';
-    rb.onclick=async()=>{if(!hasReadyAi()){setSt('Paste your API key in the AI Settings box first.',1);$('apiKey').focus();return}
+    rb.onclick=async()=>{if(!hasReadyAi()){await window.FA_CHECK_SERVER_AI();if(!hasReadyAi()){setSt('Built-in AI is currently unavailable. Please refresh and try again.',1);return}}
      const src=avail();if(!src){paywall();return}rb.disabled=true;ctl=new AbortController();
      try{await one(x);charge(src)}catch(e){x.err=1;x.msg=(e&&(e.message||e.code))||'Failed'}
      render();dlShow()};bw.append(rb)}
@@ -5282,7 +5297,7 @@ async function oneCore(x,opt){
 $('gen').onclick=async(mode_)=>{
  const onlyFailed=mode_==='retryFailed';
  const seoRun=!onlyFailed&&(mode_==='seo'||window.faSeoMode===true);
- if(!hasReadyAi()){setSt('Paste your API key in the AI Settings box first.',1);$('apiKey').focus();return}
+ if(!hasReadyAi()){await window.FA_CHECK_SERVER_AI();if(!hasReadyAi()){setSt('Built-in AI is currently unavailable. Please refresh and try again.',1);return}}
  const todo=onlyFailed
   ?items.filter(x=>x.err&&!x.noPrev&&!x.follow)
   :items.filter(x=>seoRun?!x.follow:!(x.follow||(mode==='meta'?Object.keys(seoOn).every(k=>!seoOn[k]||x[k]):x.prompt)));
@@ -5776,10 +5791,8 @@ async function askOnce(prompt,blob,signal,key,model){
  const prov=$('prov').value,t0=Date.now();
  try{
   if(prov==='gemini'){
-   res=await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:d}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})},signal,25000);
-   j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error((j.error&&j.error.message)||'Gemini error '+res.status);er.status=res.status;throw er}
-   const um=j.usageMetadata||{};recordAiCall(prov,model,true,Date.now()-t0,um.promptTokenCount,um.candidatesTokenCount);
-   return {text:((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('')}}
+   const srv=await askServer(prompt,blob,signal,true);
+   return srv}
   if(prov==='openai'||prov==='custom'){
    const ep=prov==='openai'?'https://api.openai.com/v1/chat/completions':safeCustomEp();
    res=await fetchWithTimeout(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:'data:'+mime+';base64,'+d}}]}],temperature:0.4})},signal,25000);
@@ -5793,14 +5806,18 @@ async function askOnce(prompt,blob,signal,key,model){
   return {text:(j.content||[]).map(p=>p.text||'').join('')}}
  catch(e){recordAiCall(prov,model,false,Date.now()-t0,0,0);throw e}}
 async function askServer(prompt,blob,signal,jsonMode){
- const ab=blob?await apiVisionBlob(blob):null;
- const d=ab?await b64(ab):'';
- const body={prompt,jsonMode:!!jsonMode};
- if(d){body.imageBase64=d;body.imageMimeType=(ab&&ab.type)||'image/jpeg'}
- const res=await fetchWithTimeout('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},signal,45000);
- const j=await res.json().catch(()=>({}));
- if(!res.ok){const er=new Error((j&&j.error)||'Server AI error '+res.status);er.status=res.status;throw er}
- return {text:String((j&&j.text)||'')};
+ const t0=Date.now();
+ try{
+  const ab=blob?await apiVisionBlob(blob):null;
+  const d=ab?await b64(ab):'';
+  const body={prompt,jsonMode:!!jsonMode};
+  if(d){body.imageBase64=d;body.imageMimeType=(ab&&ab.type)||'image/jpeg'}
+  const res=await fetchWithTimeout('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},signal,45000);
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok){const er=new Error((j&&j.error)||'Server AI error '+res.status);er.status=res.status;throw er}
+  recordAiCall('server',(j&&j.model)||'gemini-helium',true,Date.now()-t0,0,0);
+  return {text:String((j&&j.text)||'')};
+ }catch(e){recordAiCall('server','gemini-helium',false,Date.now()-t0,0,0);throw e}
 }
 async function askServerMetadata(x,signal,opt){
  const ab=x.blob?await apiVisionBlob(x.blob):null;
@@ -5830,12 +5847,15 @@ async function askServerMetadata(x,signal,opt){
  };
  let lastErr=null;
  for(let r=0;r<4;r++){
+  const t0=Date.now();
   try{
    const res=await fetchWithTimeout('/api/ai/metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},signal,45000);
    const j=await res.json().catch(()=>({}));
    if(!res.ok){const er=new Error((j&&j.error)||'Server Metadata AI error '+res.status);er.status=res.status;throw er}
+   recordAiCall('server',(j&&j.model)||'gemini-helium',true,Date.now()-t0,0,0);
    return j;
   }catch(e){
+   recordAiCall('server','gemini-helium',false,Date.now()-t0,0,0);
    if(signal&&signal.aborted)throw e;
    lastErr=e;
    if([408,429,500,502,503,504].includes(e.status)||/network|timeout|failed to fetch|load failed/i.test(String(e.message||''))){await sleep(2000*(r+1),signal);continue}
@@ -5873,7 +5893,7 @@ async function ask(prompt,blob,signal,onStatus){
    }
    throw lastSrvErr||new Error('Server AI busy.');
   }
-  throw new Error('Paste your API key first.');
+  throw new Error('Built-in AI is currently unavailable. Please refresh and try again.');
  }
  const models=[main];
  if($('autoFb').checked&&p!=='custom')[...(FALL[p]||[]),...(POOL[p]||[])].filter(m=>/flash|lite|haiku|sonnet|gpt-4o-mini|gpt-4\.1-mini/i.test(m)&&!/pro|opus|1\.0|1\.5|thinking|pro-vision|deep-research|customtools/i.test(m)).forEach(m=>{if(!models.includes(m)&&models.length<6)models.push(m)});
@@ -5940,8 +5960,8 @@ async function ask(prompt,blob,signal,onStatus){
  }
  throw new Error(pickBestMsg())}
 function syncCustomEpUi(){if($('customEpWrap'))$('customEpWrap').classList.toggle('on',$('prov').value==='custom')}
-function saveSet(){try{if($('remember').checked)localStorage.setItem('fcg',JSON.stringify({p:$('prov').value,k:$('apiKey').value,m:$('model').value,ep:$('customEp')?$('customEp').value.trim():''}));else localStorage.removeItem('fcg')}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('fcg')||'null');if(o){$('prov').value=['gemini','claude','openai','custom'].includes(o.p)?o.p:'gemini';$('apiKey').value=o.k||'';if($('customEp'))$('customEp').value=o.ep||'';const badMod=/^(gemini-3\.5-flash|gemini-3\.6-flash|gemini-3\.7-flash|gemini-3\.8-flash|claude-(sonnet|haiku|opus)-5-5|claude-fable-5-2)/i;$('model').value=(o.m&&!badMod.test(o.m))?o.m:''}}catch(e){}
+function saveSet(){try{localStorage.removeItem('fcg');if($('apiKey'))$('apiKey').value=''}catch(e){}}
+try{localStorage.removeItem('fcg');if($('apiKey'))$('apiKey').value='';if($('prov'))$('prov').value='gemini';if($('remember'))$('remember').checked=false}catch(e){}
 syncCustomEpUi();
 $('model').placeholder=DEF[$('prov').value]||DEF.gemini;
 $('prov').onchange=()=>{$('model').value='';$('model').placeholder=DEF[$('prov').value]||DEF.gemini;syncCustomEpUi();saveSet()};
@@ -6565,13 +6585,12 @@ useAcct();
   return FB_GOOGLE();
  };
  const ref=f=>f.fs.doc(f.db,'users',f.auth.currentUser.uid,'appData','state');
- const snapshot=em=>({wallet:localStorage.getItem('fam1:'+em),ai:localStorage.getItem('fcg'),plan:localStorage.getItem('fa-plan')});
+ const snapshot=em=>({wallet:localStorage.getItem('fam1:'+em),ai:'',plan:localStorage.getItem('fa-plan')});
  const put=(k,v)=>{if(v){localStorage.setItem(k,v);try{VAULT.set(k,v)}catch(e){}}};
- const showAi=()=>{let o=null;try{o=JSON.parse(localStorage.getItem('fcg')||'null')}catch(e){}
-  if(o){$('prov').value=o.p||'gemini';$('apiKey').value=o.k||'';$('model').value=o.m||'';$('remember').checked=true}};
+ const showAi=()=>{try{localStorage.removeItem('fcg');if($('apiKey'))$('apiKey').value='';if($('remember'))$('remember').checked=false}catch(e){}};
  async function pull(em){const f=await activeFB();if(!f||!f.auth||!f.auth.currentUser)return;const r=ref(f);let d=null;
   try{d=await f.fs.getDocFromServer(r)}catch(_){d=await f.fs.getDoc(r)}
-  if(d&&d.exists()){const x=d.data()||{};put('fam1:'+em,x.wallet);put('fcg',x.ai);put('fa-plan',x.plan);sig=JSON.stringify(snapshot(em))}else sig='';
+  if(d&&d.exists()){const x=d.data()||{};put('fam1:'+em,x.wallet);localStorage.removeItem('fcg');put('fa-plan',x.plan);sig=JSON.stringify(snapshot(em))}else sig='';
   ready=em;showAi()}
  async function push(){const f=await activeFB(),c=f&&f.auth&&f.auth.currentUser;if(!c||!ready||c.email!==ready)return;
   const data=snapshot(ready),n=JSON.stringify(data);if(n===sig)return;
@@ -6764,7 +6783,7 @@ $('delKey').onclick=()=>{$('apiKey').value='';saveSet();if(typeof clearTransient
 if($('apiKey').value)keyMsg('A saved key is loaded.');
 
 // ===== Model picker (live list from your key) =====
-const POOL={gemini:[],claude:[],openai:[],custom:[]},FALL={gemini:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.5-pro','gemini-2.0-flash'],claude:['claude-sonnet-4-20250514','claude-3-7-sonnet-20250219','claude-3-5-haiku-20241022','claude-3-5-sonnet-20241022'],openai:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],custom:['gpt-4o-mini']};
+const POOL={gemini:[],claude:[],openai:[],custom:[]},FALL={gemini:['gemini-helium'],claude:['claude-sonnet-4-20250514','claude-3-7-sonnet-20250219','claude-3-5-haiku-20241022'],openai:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],custom:['gpt-4o-mini']};
 const modMsg=(t,e)=>{$('modSt').textContent=t;$('modSt').className='st'+(e?' er':'')};
 function fillModels(list,live){
  const sel=$('modelSel'),cur=$('model').value.trim();sel.textContent='';
@@ -6773,44 +6792,21 @@ function fillModels(list,live){
  if(!cur){const pick=list[0];$('model').value=pick;saveSet()}
  sel.value=$('model').value.trim()}
 async function loadModels(){
- const p=$('prov').value,key=keysList()[0]||'';
+ const p=$('prov').value;
  fillModels(FALL[p]||FALL.gemini,false);
- if(p==='custom'){modMsg('Type your provider model name below and tap Test model.');return}
- if(!key){modMsg('Common models are listed. Paste your API key and tap Refresh list to load every model your key can use.');return}
- modMsg('Loading models…');
- try{let ids;
-  if(p==='gemini'){
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});
-   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'Error '+r.status);
-   ids=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')).filter(n=>/^gemini/.test(n)&&!/embed|tts|image|live|audio|robotics|computer|aqa|exp|1\.0|1\.5|thinking|pro-vision|deep-research|customtools/i.test(n))}
-  else if(p==='openai'){
-   const r=await fetch('https://api.openai.com/v1/models',{headers:{'Authorization':'Bearer '+key}});
-   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'Error '+r.status);
-   ids=(j.data||[]).map(m=>m.id).filter(id=>/^(gpt-4|gpt-5|o1|o3|o4)/i.test(id)&&!/audio|realtime|transcribe|tts|instruct/i.test(id))}
-  else{
-   const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});
-   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'Error '+r.status);
-   ids=(j.data||[]).map(m=>m.id)}
-  ids=[...new Set(ids)].sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
-  if(!ids.length)throw new Error('No usable models found');
-  POOL[p]=ids;fillModels(ids,true);modMsg(ids.length+' models loaded for your key. Tap Test model to check one.')
- }catch(e){modMsg('Could not load the list: '+e.message,1)}}
-$('modelSel').onchange=()=>{$('model').value=$('modelSel').value;saveSet();if(typeof clearTransientCool==='function')clearTransientCool(true);modMsg('Model set to '+$('model').value+'. Tap Test model to check it.')};
+ modMsg(window.__FA_SERVER_AI?'Built-in server Gemini AI ready.':'Checking built-in server AI…');
+}
+$('modelSel').onchange=()=>{$('model').value=$('modelSel').value;saveSet();if(typeof clearTransientCool==='function')clearTransientCool(true);modMsg('Model set to '+$('model').value+'.')};
 $('model').addEventListener('change',()=>{const v=$('model').value.trim();if(typeof clearTransientCool==='function')clearTransientCool(true);if(v)fillModels(Array.from($('modelSel').options).map(o=>o.value).filter(x=>x!==v),false)});
 $('refMod').onclick=loadModels;
 $('prov').addEventListener('change',()=>{if(typeof clearTransientCool==='function')clearTransientCool(true);loadModels()});
-$('saveKey').addEventListener('click',()=>{if($('apiKey').value.trim())loadModels()});
+$('saveKey').addEventListener('click',()=>{});
 $('testMod').onclick=async()=>{
- const p=$('prov').value,key=keysList()[0]||'',model=$('model').value.trim();
- if(!key){modMsg('Paste your API key first.',1);return}if(!model){modMsg('Choose a model first.',1);return}
- modMsg('Testing '+model+'…');
- try{let r;
-  if(p==='gemini')r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Reply with OK'}]}],generationConfig:{maxOutputTokens:50}})});
-  else if(p==='openai'||p==='custom'){const ep=p==='openai'?'https://api.openai.com/v1/chat/completions':safeCustomEp();r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,max_tokens:10,messages:[{role:'user',content:'Reply with OK'}]})})}
-  else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:10,messages:[{role:'user',content:'Reply with OK'}]})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'Error '+r.status);
-  modMsg('✅ '+model+' works with your key.')
- }catch(e){modMsg('❌ '+model+': '+e.message,1)}};
+ modMsg('Testing built-in server AI…');
+ try{
+  const ok=await window.FA_CHECK_SERVER_AI();
+  modMsg(ok?'✅ Built-in server Gemini AI is ready.':'❌ Built-in server AI is unavailable.',!ok);
+ }catch(e){modMsg('❌ '+(e&&e.message||'Error'),1)}};
 loadModels();
 
 // ===== Auto download panel =====
@@ -6898,34 +6894,16 @@ function atGeminiKey(){
 }
 async function atGeminiLookup(info){
  const prompt='Look up this Adobe Stock URL using Google Search: '+info.url+(info.id?' (Asset ID '+info.id+')':'')+'\nReturn ONLY valid JSON with keys: {"title":"","contributor":"","type":"","assetCount":"","description":"","keywords":["k1","k2"]}. Use empty string or [] if unknown. Never invent fake numbers.';
- const k=atGeminiKey();
- if(!k&&window.__FA_SERVER_AI){
-  try{
-   const r=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,jsonMode:true,useSearch:true}),signal:AbortSignal.timeout(15000)});
-   if(r.ok){
-    const j=await r.json().catch(()=>null);
-    const m=String((j&&j.text)||'').match(/\{[\s\S]*\}/);
-    if(m){const d=JSON.parse(m[0]);if(d&&(d.title||d.contributor||d.description||(d.keywords&&d.keywords.length)))return d}
-   }
-  }catch(_){}
-  return null;
- }
- if(!k)return null;
- const models=['gemini-2.5-flash','gemini-2.0-flash'];
- for(const mdl of models){
-  try{
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent?key='+encodeURIComponent(k),{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.1}}),
-    signal:AbortSignal.timeout(14000)
-   });
-   if(!r.ok)continue;
-   const j=await r.json();
-   const txt=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('\n');
-   const m=txt.match(/\{[\s\S]*\}/);
+ if(!window.__FA_SERVER_AI&&typeof window.FA_CHECK_SERVER_AI==='function'){await window.FA_CHECK_SERVER_AI()}
+ if(!window.__FA_SERVER_AI)return null;
+ try{
+  const r=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,jsonMode:true,useSearch:true}),signal:AbortSignal.timeout(15000)});
+  if(r.ok){
+   const j=await r.json().catch(()=>null);
+   const m=String((j&&j.text)||'').match(/\{[\s\S]*\}/);
    if(m){const d=JSON.parse(m[0]);if(d&&(d.title||d.contributor||d.description||(d.keywords&&d.keywords.length)))return d}
-  }catch(e){}
- }
+  }
+ }catch(_){}
  return null;
 }
 function atCopyBtn(txt,lbl){
@@ -8006,43 +7984,21 @@ async function upBuildBlob(u,f){
   if(btn){btn.textContent='✅ Copied';setTimeout(function(){btn.textContent=orig||'📋 Copy'},1500)}
  };
  async function runTextAi(prompt){
-  var prov=$('prov')?$('prov').value:'gemini',keys=getKeys();
-  if(!keys.length){
-   if(window.__FA_SERVER_AI){
-    var sr=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt})});
-    var sj=await sr.json().catch(function(){return{}});
-    if(!sr.ok)throw new Error((sj&&sj.error)||('Server AI error '+sr.status));
-    return String((sj&&sj.text)||'');
-   }
-   throw new Error('Paste your API key in AI Settings first.');
+  if(!window.__FA_SERVER_AI&&typeof window.FA_CHECK_SERVER_AI==='function'){await window.FA_CHECK_SERVER_AI()}
+  if(!window.__FA_SERVER_AI){
+   throw new Error('Built-in AI is currently unavailable. Please refresh and try again.');
   }
-  var main=($('model')&&$('model').value.trim())||(prov==='claude'?'claude-sonnet-4-20250514':'gemini-2.5-flash');
-  var key=keys[0];
-  if(prov==='gemini'){
-   var models=[main,'gemini-2.5-flash','gemini-2.0-flash'].filter(function(v,i,a){return v&&a.indexOf(v)===i});
-   var lastErr=null;
-   for(var i=0;i<models.length;i++){
-    var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(models[i])+':generateContent',{
-     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-     body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.7}})
-    });
-    var j=await res.json().catch(function(){return{}});
-    if(res.ok){
-     return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||''}).join('');
-    }
-    lastErr=new Error((j.error&&j.error.message)||('Gemini error '+res.status));
-    if(res.status===401||res.status===403)throw lastErr;
-   }
-   throw lastErr||new Error('Generation failed.');
+  var t0=Date.now();
+  try{
+   var sr=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt})});
+   var sj=await sr.json().catch(function(){return{}});
+   if(!sr.ok)throw new Error((sj&&sj.error)||('Server AI error '+sr.status));
+   if(typeof recordAiCall==='function')recordAiCall('server',(sj&&sj.model)||'gemini-helium',true,Date.now()-t0,0,0);
+   return String((sj&&sj.text)||'');
+  }catch(e){
+   if(typeof recordAiCall==='function')recordAiCall('server','gemini-helium',false,Date.now()-t0,0,0);
+   throw e;
   }
-  var cr=await fetch('https://api.anthropic.com/v1/messages',{
-   method:'POST',
-   headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model:main,max_tokens:1500,messages:[{role:'user',content:prompt}]})
-  });
-  var cj=await cr.json().catch(function(){return{}});
-  if(!cr.ok)throw new Error((cj.error&&cj.error.message)||('Claude error '+cr.status));
-  return (cj.content||[]).map(function(p){return p.text||''}).join('');
  }
 
  // 1) Prompt to Image (Google Photos-style composer + Nano Banana controls)
@@ -8608,8 +8564,8 @@ async function upBuildBlob(u,f){
   $('qaRunAi').onclick=async function(){
    if(qaBusy||!qaItems.length)return;
    if(typeof hasReadyAi==='function'&&!hasReadyAi()){
-    if(typeof askKey==='function'){askKey(function(){$('qaRunAi').click()})}else{qaSetSt('Paste your AI key in AI Settings first.',1)}
-    return;
+    if(typeof window.FA_CHECK_SERVER_AI==='function')await window.FA_CHECK_SERVER_AI();
+    if(!hasReadyAi()){qaSetSt('Built-in AI is currently unavailable. Please refresh and try again.',1);return}
    }
    var todo=qaItems.filter(function(x){return !x.ai});
    if(todo.length&&typeof avail==='function'&&!avail()){if(typeof paywall==='function')paywall();return}
@@ -10282,47 +10238,28 @@ var KEYURL={gemini:'https://aistudio.google.com/apikey',claude:'https://console.
 var KEYRX={gemini:{test:function(x){return x.length>=20&&!/\s/.test(x)&&!/^sk-ant-/i.test(x)}},claude:{test:function(x){return /^sk-ant-[\w\-]{20,}$/.test(x)}}};
 var KEYNAME={gemini:'Google Gemini',claude:'Anthropic Claude'};
 function saved(){try{return JSON.parse(localStorage.getItem('fcg')||'null')}catch(e){return null}}
-function hasKey(){var o=saved();return !!(window.__FA_SERVER_AI||(o&&o.k&&String(o.k).trim()))}
+function hasKey(){return true}
 function keysOk(t,p){var a=String(t||'').split(',').map(function(x){return x.trim()}).filter(Boolean);return a.length>0&&a.every(function(x){return KEYRX[p].test(x)})}
 var pend=null,kbox=document.createElement('div');kbox.id='fvKey';
-kbox.innerHTML='<div class="p kc" role="dialog" aria-modal="true" aria-labelledby="fvKT"><h3 id="fvKT">🔑 Set up your AI key</h3><div class="ks">One-time setup. Your key stays on this device and works for every tool.</div><select id="fvKP" aria-label="AI provider"><option value="gemini">Google Gemini (free tier available)</option><option value="claude">Anthropic Claude</option></select><div style="margin-top:8px"><input type="text" id="fvKI" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste your API key here" style="width:100%"></div><div class="kr2"><button type="button" class="btn c" id="fvGen">🔑 Generate key</button><button type="button" class="btn" id="fvPaste">📋 Paste</button></div><div class="km" id="fvKM"></div><button type="button" class="btn g" id="fvSave">Save and continue</button><button type="button" class="kx" id="fvKX">Not now</button></div>';
+kbox.innerHTML='<div class="p kc" role="dialog" aria-modal="true" aria-labelledby="fvKT"><h3 id="fvKT">✨ Built-in AI</h3><div class="ks">AI runs automatically on the server. No API key is needed.</div><button type="button" class="btn g" id="fvSave">Continue</button><button type="button" class="kx" id="fvKX">Close</button></div>';
 document.body.appendChild(kbox);
-function kmsg(t,c){var m=q('fvKM');m.textContent=t||'';m.className='km'+(c?' '+c:'')}
-function hint(){kmsg('Tap Generate key, sign in, create a key and copy it. Come back and it is filled in for you.')}
-function askKey(done){pend=done;try{q('fvKP').value=q('prov').value}catch(e){}q('fvKI').value='';hint();kbox.classList.add('on')}
+function kmsg(){}
+function hint(){}
+function askKey(done){try{if(typeof done==='function')done()}catch(e){}}
 function closeKey(){kbox.classList.remove('on');pend=null}
-function tryClip(){
- if(!kbox.classList.contains('on'))return;
- try{navigator.clipboard.readText().then(function(t){t=(t||'').trim();var p=q('fvKP').value;
-  if(keysOk(t,p)){q('fvKI').value=t;kmsg('Key found. Tap Save and continue.','ok')}
- },function(){})}catch(e){}
-}
-q('fvKP').onchange=function(){q('fvKI').value='';hint()};
-q('fvGen').onclick=function(){extOpen(KEYURL[q('fvKP').value]||KEYURL.gemini)};
-q('fvPaste').onclick=function(){try{navigator.clipboard.readText().then(function(t){t=(t||'').trim();if(!t){kmsg('Clipboard is empty. Copy your key first.','er');return}q('fvKI').value=t;kmsg('Pasted. Tap Save and continue.','ok')},function(){kmsg('Cannot read the clipboard. Long-press the box and paste.','er')})}catch(e){kmsg('Long-press the box and paste.','er')}};
-document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(tryClip,300)});
-window.addEventListener('focus',function(){setTimeout(tryClip,300)});
-q('fvSave').onclick=function(){
- var p=q('fvKP').value,v=q('fvKI').value.trim();
- if(!v){kmsg('Paste your key first.','er');return}
- if(!keysOk(v,p)){kmsg('This does not look like a '+KEYNAME[p]+' key. Check the provider and the key.','er');return}
- q('prov').value=p;q('prov').dispatchEvent(new Event('change'));
- q('apiKey').value=v;q('saveKey').click();
- var d=pend;kbox.classList.remove('on');pend=null;aiSum();toast('AI key saved. You will not be asked again.');
- if(d)setTimeout(d,60);
-};
-q('fvKX').onclick=closeKey;
+if(q('fvSave'))q('fvSave').onclick=function(){var d=pend;closeKey();if(d)setTimeout(d,40)};
+if(q('fvKX'))q('fvKX').onclick=closeKey;
 kbox.onclick=function(e){if(e.target===kbox)closeKey()};
 
-/* AI Settings card: one line when closed */
+/* AI Engine card: one line when closed */
 var aiCard=q('prov').closest('.p');
-function aiSum(){var s=q('fvAiS');if(!s)return;var o=saved();var pn=o&&o.p==='claude'?'Claude':o&&o.p==='openai'?'OpenAI':o&&o.p==='custom'?'Custom AI':'Gemini';s.textContent=(o&&o.k)?(pn+' · Key saved'):(window.__FA_SERVER_AI?'Built-in AI ready':'No key yet')}
+function aiSum(){var s=q('fvAiS');if(!s)return;s.textContent=window.__FA_SERVER_AI?'Built-in AI ready':'Checking AI…'}
 window.FA_AI_SUM_SYNC=aiSum;
 if(aiCard){var ah=aiCard.querySelector('h2');aiCard.classList.add('fvcol');
  ah.insertAdjacentHTML('beforeend','<span class="fvs" id="fvAiS"></span><span class="fvch">▾</span>');
  ah.onclick=function(){
   var opening=!aiCard.classList.contains('open');
-  runTr({tag:'AI SETTINGS',title:opening?'Opening AI settings...':'Updating AI settings...',sub:'Preparing provider & API key controls.'},function(){
+  runTr({tag:'AI ENGINE',title:opening?'Opening AI status...':'Updating AI status...',sub:'Checking built-in Gemini AI status.'},function(){
    aiCard.classList.toggle('open');
   });
  };
@@ -13949,20 +13886,15 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
   btn.disabled=true;st.className='st';st.textContent='✨ Generating seasonal stock ideas…';out.innerHTML='';
   try{
    var ideas=[];
+   var t0=Date.now();
    var r=await fetch('/api/ai/seasonal-ideas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({campaign:camp,monthLabel:monthLabel,niche:niche,mediaType:mediaType})});
    var j=await r.json().catch(function(){return{}});
-   if(r.ok&&Array.isArray(j.ideas)){ideas=j.ideas}
-   else{
-    var keys=($('apiKey')?$('apiKey').value:'').split(/[\s,;]+/).map(function(x){return x.trim()}).filter(Boolean);
-    if(!keys.length)throw new Error((j&&j.error)||'Server AI unavailable. Paste a Gemini key in AI Settings.');
-    var gRes=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
-     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':keys[0]},
-     body:JSON.stringify({contents:[{parts:[{text:'Return ONLY JSON {"ideas":[{"title":"...","concept":"...","mediaType":"...","prompt":"...","keywords":["..."]}]} with 4 stock asset ideas for campaign "'+camp+'", month '+monthLabel+', niche '+niche+', format '+mediaType+'.'}]}],generationConfig:{responseMimeType:'application/json'}})
-    });
-    var gj=await gRes.json().catch(function(){return{}});
-    var txt=((((gj.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||''}).join('');
-    var m=txt.match(/\{[\s\S]*\}/);if(m){var pj=JSON.parse(m[0]);if(Array.isArray(pj.ideas))ideas=pj.ideas}
+   if(!r.ok){
+    if(typeof recordAiCall==='function')recordAiCall('server','gemini-helium',false,Date.now()-t0,0,0);
+    throw new Error((j&&j.error)||'Built-in AI is currently unavailable. Please refresh and try again.');
    }
+   if(typeof recordAiCall==='function')recordAiCall('server','gemini-helium',true,Date.now()-t0,0,0);
+   if(Array.isArray(j.ideas)){ideas=j.ideas}
    if(!ideas.length)throw new Error('No ideas returned.');
    out.innerHTML=ideas.map(function(it,idx){
     var kws=Array.isArray(it.keywords)?it.keywords.join(', '):String(it.keywords||'');
@@ -14316,8 +14248,9 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
   var prov=$('prov')?$('prov').value:'gemini';
   var keys=($('apiKey')?$('apiKey').value:'').split(/[\s,;]+/).map(function(x){return x.trim()}).filter(Boolean);
   var st=$('nrAiSt'),tGrid=$('nrTrendGrid'),btn=$('nrAiBtn');
-  if(!keys.length&&!window.__FA_SERVER_AI){
-   if(st){st.className='st er';st.textContent='Paste your Gemini or Claude API key in Metadata → AI Settings to fetch extra live AI trends.'}
+  if(!window.__FA_SERVER_AI&&typeof window.FA_CHECK_SERVER_AI==='function'){await window.FA_CHECK_SERVER_AI()}
+  if(!window.__FA_SERVER_AI){
+   if(st){st.className='st er';st.textContent='Built-in AI is currently unavailable. Please refresh and try again.'}
    return;
   }
   if(btn)btn.disabled=true;
@@ -14325,33 +14258,15 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
   try{
    var prompt='For microstock sites (Adobe Stock, Shutterstock, Freepik), list 4 currently trending stock niches for the month of '+mName+'. '
     +'Return ONLY valid JSON: {"trends":[{"t":"Niche name","v":"Trending vector ideas","i":"Trending illustration ideas","p":"Trending photo ideas","k":"10 comma separated keywords"}]}.';
-   var raw='';
-   if(!keys.length&&window.__FA_SERVER_AI){
-    var sr=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt})});
-    var sj=await sr.json().catch(function(){return{}});
-    if(!sr.ok)throw new Error((sj&&sj.error)||('Server AI error '+sr.status));
-    raw=String((sj&&sj.text)||'');
-   }else{
-    var main=($('model')&&$('model').value.trim())||(prov==='claude'?'claude-sonnet-4-20250514':'gemini-2.5-flash');
-    var key=keys[0];
-    if(prov==='gemini'){
-     var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(main)+':generateContent',{
-      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.5}})
-     });
-     var j=await r.json().catch(function(){return{}});
-     if(!r.ok)throw new Error((j.error&&j.error.message)||('Gemini error '+r.status));
-     raw=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||''}).join('');
-    }else{
-     var cr=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:main,max_tokens:1500,messages:[{role:'user',content:prompt}]})
-     });
-     var cj=await cr.json().catch(function(){return{}});
-     if(!cr.ok)throw new Error((cj.error&&cj.error.message)||('Claude error '+cr.status));
-     raw=(cj.content||[]).map(function(p){return p.text||''}).join('');
-    }
+   var t0=Date.now();
+   var sr=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,jsonMode:true})});
+   var sj=await sr.json().catch(function(){return{}});
+   if(!sr.ok){
+    if(typeof recordAiCall==='function')recordAiCall('server','gemini-helium',false,Date.now()-t0,0,0);
+    throw new Error((sj&&sj.error)||('Server AI error '+sr.status));
    }
+   if(typeof recordAiCall==='function')recordAiCall('server',(sj&&sj.model)||'gemini-helium',true,Date.now()-t0,0,0);
+   var raw=String((sj&&sj.text)||'');
    var m=raw.match(/\{[\s\S]*\}/);
    var parsed=m?JSON.parse(m[0]):{};
    var trends=Array.isArray(parsed.trends)?parsed.trends:[];

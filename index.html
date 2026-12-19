@@ -1495,15 +1495,7 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
  };
  window.FA_RUN_TRANSITION=function(o,fn){
   if(typeof o==='function'){fn=o;o={};}
-  if(!pop){if(typeof fn==='function')fn();return;}
-  if(busy)return;
-  busy=true;
-  var delay=Math.max(260,Number(o&&o.delay)||420);
-  window.FA_SHOW_TRANSITION(Object.assign({},o,{delay:delay,progress:'100%'}));
-  t1=setTimeout(function(){
-   try{if(typeof fn==='function')fn();}
-   finally{window.FA_HIDE_TRANSITION();}
-  },delay);
+  try{if(typeof fn==='function')fn();}finally{if(pop){clearTimeout(t1);clearTimeout(t2);pop.classList.remove('on');pop.hidden=true;busy=false;}}
  };
  window.FA_OPEN_EXT=function(url,sameTab,o){
   var goUrl=function(){
@@ -3082,8 +3074,8 @@ function boxV(src,dst,n,w,r){
 function cleanSource(px,w,h,lvl,eng,prog){
  if(!lvl)return;
  const P=eng==='vector'
-  ?(lvl===1?[[1,12]]:lvl===2?[[1,18],[1,12]]:[[2,24],[1,16]])
-  :(lvl===1?[[1,11]]:lvl===2?[[1,16]]:[[2,22],[1,14]]);
+  ?(lvl===1?[[1,12]]:lvl===2?[[1,18]]:[[1,24],[1,14]])
+  :(lvl===1?[[1,11]]:lvl===2?[[1,16]]:[[1,22],[1,14]]);
  const edgeLo=eng==='vector'?16:14,edgeHi=eng==='vector'?54:46,edgeSpan=edgeHi-edgeLo;
  for(let pi=0;pi<P.length;pi++){
   const r=P[pi][0],sg=P[pi][1],ws=[],lut=new Float32Array(512),sp=2*Math.pow(r*.7+.3,2);
@@ -3215,7 +3207,7 @@ function fillColorTensor(px,ya,yb,w,opaque,isGray,si,C0,C1,T1,Jxx,Jxy,Jyy,preBox
 function straightenBand(px,w,h,K,si,strOn,smOn,eng,opaque,isGray,prog){
  if(!strOn&&!smOn)return;
  if(K<1.5)return;
- const steps=5,step=K/steps,BAND=128,PAD=Math.min(54,Math.ceil(K*1.3)+si+8),maxN=(BAND+2*PAD)*w;
+ const steps=3,step=K/steps,BAND=192,PAD=Math.min(40,Math.ceil(K*1.1)+si+6),maxN=(BAND+2*PAD)*w;
  const C0=new Float32Array(maxN),C1=new Float32Array(maxN),T1=new Float32Array(maxN);
  const Jxx=new Float32Array(maxN),Jxy=new Float32Array(maxN),Jyy=new Float32Array(maxN);
  const tapW=[1,.96,.88,.76,.62,.46],thr=eng==='vector'?6.5:10.5,W1=w-1,H1=h-1;
@@ -5220,11 +5212,11 @@ async function oneCore(x,opt){
  x.err=0;x.msg='Analyzing image & verifying facts…';if(x.el){x.el.className='st';x.el.textContent=x.msg}
  const runPass=async(passOpt)=>{
   let j;
+  const updSt=msg=>{x.msg=msg;if(x.el){x.el.className='st';x.el.textContent=msg}setSt(msg)};
   const useServerMeta=mode==='meta'&&!keysList().length&&window.__FA_SERVER_AI&&typeof askServerMetadata==='function';
   if(useServerMeta){
-   j=await askServerMetadata(x,ctl.signal,passOpt);
+   j=await askServerMetadata(x,ctl.signal,passOpt,updSt);
   }else{
-   const updSt=msg=>{x.msg=msg;if(x.el){x.el.className='st';x.el.textContent=msg}setSt(msg)};
    const out=await ask(buildPrompt(x,passOpt)+(x.video?VIDNOTE:''),x.blob,ctl.signal,updSt);
    j=parseAiJson(out&&out.text);
   }
@@ -5274,8 +5266,7 @@ async function oneCore(x,opt){
   const dupTitle=items.some(it=>it!==x&&it.follow!==x&&x.follow!==it&&it.title&&!it.follow&&(it.title.toLowerCase()===String(x.title||'').toLowerCase()||textOverlap(it.title,x.title)>=0.88));
   const dupKw=items.some(it=>it!==x&&it.follow!==x&&x.follow!==it&&it.kw&&!it.follow&&list(x.kw).length>=6&&textOverlap(it.kw,x.kw)>=0.9);
   const vc=validateMetadata(x),minKw=Math.min(+$('kl').value,vc.mpRule.kwMin);
-  const largeOrBusy=items.length>40||(typeof apiBusyCount!=='undefined'&&apiBusyCount>0);
-  const needRefine=largeOrBusy?(dupTitle||!x.title||!x.kw):(dupTitle||dupKw||vc.uncertainLeaks.length>0||vc.score<76||list(x.kw).length<minKw);
+  const needRefine=!x.title||!x.kw||dupTitle||list(x.kw).length<5;
   if(needRefine){
    x.msg='Refining unique compliant metadata…';if(x.el){x.el.className='st';x.el.textContent=x.msg}
    try{await runPass({optimize:true,_refined:true})}catch(_){}
@@ -5812,14 +5803,14 @@ async function askServer(prompt,blob,signal,jsonMode){
   const d=ab?await b64(ab):'';
   const body={prompt,jsonMode:!!jsonMode};
   if(d){body.imageBase64=d;body.imageMimeType=(ab&&ab.type)||'image/jpeg'}
-  const res=await fetchWithTimeout('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},signal,45000);
+  const res=await fetchWithTimeout('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},signal,60000);
   const j=await res.json().catch(()=>({}));
   if(!res.ok){const er=new Error((j&&j.error)||'Server AI error '+res.status);er.status=res.status;throw er}
   recordAiCall('server',(j&&j.model)||'gemini-helium',true,Date.now()-t0,0,0);
   return {text:String((j&&j.text)||'')};
  }catch(e){recordAiCall('server','gemini-helium',false,Date.now()-t0,0,0);throw e}
 }
-async function askServerMetadata(x,signal,opt){
+async function askServerMetadata(x,signal,opt,onStatus){
  const ab=x.blob?await apiVisionBlob(x.blob):null;
  const d=ab?await b64(ab):'';
  if(!d)throw new Error('Could not read image preview.');
@@ -5846,10 +5837,11 @@ async function askServerMetadata(x,signal,opt){
   existingMeta:opt&&opt.optimize?{title:x.title||'',description:x.desc||'',keywords:x.kw||''}:null
  };
  let lastErr=null;
- for(let r=0;r<4;r++){
+ for(let r=0;r<2;r++){
   const t0=Date.now();
   try{
-   const res=await fetchWithTimeout('/api/ai/metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},signal,45000);
+   if(onStatus)onStatus(r===0?'Analyzing image via built-in AI…':`Retrying analysis (${r}/1)…`);
+   const res=await fetchWithTimeout('/api/ai/metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},signal,60000);
    const j=await res.json().catch(()=>({}));
    if(!res.ok){const er=new Error((j&&j.error)||'Server Metadata AI error '+res.status);er.status=res.status;throw er}
    recordAiCall('server',(j&&j.model)||'gemini-helium',true,Date.now()-t0,0,0);
@@ -5858,7 +5850,7 @@ async function askServerMetadata(x,signal,opt){
    recordAiCall('server','gemini-helium',false,Date.now()-t0,0,0);
    if(signal&&signal.aborted)throw e;
    lastErr=e;
-   if([408,429,500,502,503,504].includes(e.status)||/network|timeout|failed to fetch|load failed/i.test(String(e.message||''))){await sleep(2000*(r+1),signal);continue}
+   if([408,429,500,502,503,504].includes(e.status)||/network|timeout|failed to fetch|load failed/i.test(String(e.message||''))){await sleep(1500*(r+1),signal);continue}
    throw e;
   }
  }

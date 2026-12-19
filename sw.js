@@ -1,4 +1,4 @@
-const SW_VERSION = 'fa-meta-gen-20261219-v10';
+const SW_VERSION = 'fa-meta-gen-20261219-v12';
 const BASE_URL = new URL('./', self.location.href).href;
 const CORE_ASSETS = [
   BASE_URL,

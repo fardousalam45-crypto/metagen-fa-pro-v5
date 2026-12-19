@@ -8,7 +8,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const isProd = process.env.NODE_ENV === 'production';
 
-const DEFAULT_MODEL = 'gemini-helium';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const FALLBACK_MODEL = 'gemini-helium';
 const IMAGE_MODEL = 'gemini-3.1-flash-lite-image';
 
 const STOCK_CATEGORIES = [
@@ -36,32 +37,65 @@ function getErrInfo(err: unknown): { status: number; message: string } {
     : /403|PERMISSION_DENIED/i.test(rawMsg) ? 403
     : /401|API_KEY_INVALID|invalid api key/i.test(rawMsg) ? 401
     : /404|NOT_FOUND/i.test(rawMsg) ? 404
+    : /timeout/i.test(rawMsg) ? 504
     : 500;
   return { status, message: rawMsg };
 }
 
 function extractJsonObject(text: string): Record<string, unknown> {
   const clean = String(text || '').replace(/```json|```/gi, '').trim();
+  const parsedDirect = (() => {
+    try { return JSON.parse(clean); } catch { return null; }
+  })();
+  if (parsedDirect && typeof parsedDirect === 'object' && !Array.isArray(parsedDirect)) {
+    return parsedDirect as Record<string, unknown>;
+  }
   const match = clean.match(/\{[\s\S]*\}/);
   if (!match) throw new Error('Model returned an incomplete JSON response.');
   try {
-    return JSON.parse(match[0]) as Record<string, unknown>;
+    const obj = JSON.parse(match[0]);
+    if (obj && typeof obj === 'object' && !Array.isArray(obj)) return obj as Record<string, unknown>;
   } catch {
-    return JSON.parse(match[0].replace(/,\s*([}\]])/g, '$1')) as Record<string, unknown>;
+    const obj = JSON.parse(match[0].replace(/,\s*([}\]])/g, '$1'));
+    if (obj && typeof obj === 'object' && !Array.isArray(obj)) return obj as Record<string, unknown>;
+  }
+  throw new Error('Model returned an invalid JSON object.');
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`AI request timeout after ${Math.round(ms / 1000)}s`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
-async function runWithRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
-  let lastErr: unknown;
-  for (let i = 0; i <= retries; i++) {
+async function createWithFallback(
+  ai: GoogleGenAI,
+  buildParams: (model: string) => Record<string, unknown>,
+  validate?: (text: string) => boolean,
+  timeoutMs = 22000
+): Promise<{ text: string; model: string }> {
+  const models = [DEFAULT_MODEL, FALLBACK_MODEL];
+  let lastErr: unknown = new Error('No AI model succeeded.');
+  for (const model of models) {
     try {
-      return await fn();
+      const interaction = await withTimeout(
+        ai.interactions.create(buildParams(model) as unknown as Parameters<GoogleGenAI['interactions']['create']>[0]),
+        timeoutMs
+      );
+      const outText = String((interaction as { output_text?: string }).output_text || '').trim();
+      if (!outText) throw new Error('Empty response from Gemini model.');
+      if (validate && !validate(outText)) throw new Error('Model response failed validation.');
+      return { text: outText, model };
     } catch (err) {
       lastErr = err;
-      const { status, message } = getErrInfo(err);
-      const retryable = status === 429 || status === 503 || status === 502 || /timeout|overload|unavailable/i.test(message);
-      if (!retryable || i === retries) throw err;
-      await new Promise((r) => setTimeout(r, 1200 * (i + 1)));
     }
   }
   throw lastErr;
@@ -71,7 +105,7 @@ const app = express();
 app.use(express.json({ limit: '20mb' }));
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, aiReady: Boolean(getGeminiClient()) });
+  res.json({ ok: true, aiReady: Boolean(getGeminiClient()), model: DEFAULT_MODEL });
 });
 
 app.post('/api/ai/generate', async (req, res) => {
@@ -98,27 +132,23 @@ app.post('/api/ai/generate', async (req, res) => {
         ]
       : promptText;
 
-    const params: Record<string, unknown> = {
-      model: DEFAULT_MODEL,
-      input,
-      store: false,
-    };
-    if (jsonMode && !useSearch) {
-      params.response_format = { type: 'text', mime_type: 'application/json' };
-    }
-    if (useSearch) {
-      params.tools = [{ type: 'google_search' }];
-    }
+    const { text, model } = await createWithFallback(ai, (m) => {
+      const params: Record<string, unknown> = {
+        model: m,
+        input,
+        generation_config: { thinking_level: 'minimal' },
+        store: false,
+      };
+      if (jsonMode && !useSearch) {
+        params.response_format = { type: 'text', mime_type: 'application/json' };
+      }
+      if (useSearch) {
+        params.tools = [{ type: 'google_search' }];
+      }
+      return params;
+    }, undefined, useSearch ? 25000 : 20000);
 
-    const interaction = await runWithRetry(() =>
-      ai.interactions.create(params as unknown as Parameters<GoogleGenAI['interactions']['create']>[0])
-    );
-    const outText = String((interaction as { output_text?: string }).output_text || '').trim();
-    if (!outText) {
-      res.status(502).json({ error: 'Empty response from Gemini model.' });
-      return;
-    }
-    res.json({ text: outText, model: DEFAULT_MODEL });
+    res.json({ text, model });
   } catch (err) {
     const info = getErrInfo(err);
     res.status(info.status).json({ error: info.message });
@@ -158,45 +188,210 @@ app.post('/api/ai/metadata', async (req, res) => {
   const existing = b.existingMeta && typeof b.existingMeta === 'object' ? b.existingMeta : null;
 
   const extra = [
-    platform === 'adobe' ? 'Adobe Stock weights the first 10 keywords highest and prefers concise titles under 70 characters.' : '',
-    mediaType ? `Media type: ${mediaType}.` : `Detect asset type from pixels (${isVideo ? 'video' : fileExt || 'image'}).`,
-    singleWord ? 'Every keyword must be a single lowercase word (no spaces).' : '',
-    negTitle ? `Never use these words in the title: ${negTitle}.` : '',
-    negKw ? `Never use these keywords: ${negKw}.` : '',
-    aiGenerated ? 'This asset is AI generated; do not claim it is a real documentary photograph.' : '',
-    customInstruction ? `Contributor instruction: ${customInstruction}` : '',
-    avoidTitles.length ? `Batch uniqueness — avoid reusing or imitating these titles: ${avoidTitles.join(' | ')}` : '',
-    existing ? `Quality optimization pass — refine this draft for accuracy and uniqueness: Title="${String(existing.title || '')}", Desc="${String(existing.description || '')}", Keywords="${String(existing.keywords || '')}".` : '',
+    platform === 'adobe' ? 'Adobe Stock: put top 10 highest buyer-search keywords FIRST; keep title natural & concise (<=70 chars ideal).' : '',
+    platform === 'shutterstock' ? 'Shutterstock: write descriptive natural sentence title; rank high-value buyer keywords first.' : '',
+    platform === 'freepik' ? 'Freepik: include truthful asset format/style terms (vector, icon, isolated, mockup, background) only when literally true.' : '',
+    platform === 'vecteezy' ? 'Vecteezy: clear commercial buyer keywords matching exact visible style and subject.' : '',
+    platform === 'pond5' ? 'Pond5: highlight literal action, camera angle, framing, and mood for video/stock buyers.' : '',
+    mediaType ? `Format: ${mediaType}.` : `Detect format (${isVideo ? 'video' : fileExt || 'image'}).`,
+    singleWord ? 'Every keyword must be ONE single lowercase word (no spaces).' : '',
+    negTitle ? `Forbidden in title: ${negTitle}.` : '',
+    negKw ? `Forbidden keywords: ${negKw}.` : '',
+    aiGenerated ? 'AI-generated asset (never describe as documentary photo).' : '',
+    customInstruction ? `User note: ${customInstruction}` : '',
+    avoidTitles.length ? `Do not reuse titles: ${avoidTitles.slice(-12).join(' | ')}` : '',
+    existing ? `Refine draft: "${String(existing.title || '')}" | "${String(existing.description || '')}".` : '',
   ].filter(Boolean).join(' ');
 
-  const prompt = `You are a senior stock-content metadata editor writing accurate, compliant metadata for ${platform}.
-STRICT ANTI-HALLUCINATION RULES:
-1. Identify ONLY what is literally visible: subject, action, objects, scene, background, dominant colors, composition, orientation, and commercial context.
-2. NEVER invent specific species, breeds, plant varieties, cities, countries, landmarks, brands, logos, celebrity names, dates, or exact ages unless unmistakably visible. Set "species_confidence" to "high", "low", or "none". If "low", DO NOT name the species/breed in title, description, or keywords.
-3. Put ambiguous attributes in "uncertain_attributes" and NEVER include them in title, alt_titles, description, alt_descriptions, or keywords.
-Return ONLY one valid JSON object with these exact keys:
-{"analysis":{"subject":"","action":"","objects":[""],"scene":"","background":"","colors":[""],"composition":"","orientation":"","species_confidence":"none","commercial_context":""},"confirmed_facts":[""],"uncertain_attributes":[""],"observed_subjects":[""],"subject":"","concepts":[""],"title":"","alt_titles":["","",""],"description":"","alt_descriptions":["","",""],"keywords":[""],"category":""}
-TITLE & ALT_TITLES: max ${titleLimit} ${titleUnit}. Provide 3 genuinely distinct natural descriptive English titles in alt_titles. Put the strongest in title. No filler words, no "Photo of"/"Image of", no brands/trademarks, no final period.
-DESCRIPTION & ALT_DESCRIPTIONS: max ${descLimit} ${descUnit}. Natural professional English with 3 varied descriptions in alt_descriptions. No generic AI phrases, no copying title verbatim.
-KEYWORDS: return up to ${kwLimit} relevant unique lowercase keywords. Rank the 10 most important keywords FIRST. Never pad with irrelevant words. No duplicates or singular/plural pairs, no spam words, no brands/trademarks.
-CATEGORY: exactly one of ${STOCK_CATEGORIES.join(', ')}.
+  const prompt = `Senior stock SEO metadata editor for ${platform}. Return ONLY valid JSON:
+{"subject":"","action":"","objects":[""],"background":"","colors":[""],"composition":"","orientation":"","species_confidence":"none","commercial_context":"","confirmed_facts":[""],"uncertain_attributes":[""],"title":"","alt_titles":["","",""],"description":"","alt_descriptions":["",""],"keywords":[""],"category":""}
+QUALITY RULES (aim for 100% factual accuracy & buyer-search usefulness):
+1. LITERAL FACTS ONLY: Never invent species, breeds, plant varieties, cities, countries, landmarks, brands, logos, celebrity names, or dates. If species is uncertain, set species_confidence="low" and omit it from title/description/keywords. Put guesses ONLY in uncertain_attributes.
+2. TITLE & 3 DISTINCT ALT_TITLES: max ${titleLimit} ${titleUnit}. Accurate, natural English phrase describing exact subject + action/style + setting/background. Zero opener fluff ("Photo of", "Image of", "Illustration of"), zero hype words ("beautiful", "amazing", "stunning", "4k", "hd", "best"), zero comma-stuffing, zero brands, zero trailing period.
+3. DESCRIPTION & 2 VARIED ALT_DESCRIPTIONS: max ${descLimit} ${descUnit}. Clear, factual, natural English sentence(s) adding useful detail beyond the title (subject, composition/framing, lighting/dominant colors, background, and 1 realistic commercial use like banner, presentation, editorial layout, or web design). Never repeat the title verbatim. Zero AI cliches ("elevate", "captivating", "seamless blend", "a testament to", "ultra-detailed").
+4. HIGH-SEO-VALUE KEYWORDS: return up to ${kwLimit} unique lowercase terms that REAL STOCK BUYERS actually search.
+   - Positions 1–10 (highest weight): exact main subject, specific action/state, truthful medium/style (e.g. flat vector, photo, 3d render, isolated icon), core visible object, and main setting/background.
+   - Remaining positions: literal composition/angle (close up, top view, copy space, horizontal, vertical), dominant visible colors, lighting/mood, and truthful practical buyer-intent concepts (only if directly supported by the image).
+   - FORBIDDEN: duplicates, singular/plural pairs (e.g. both "flower" and "flowers"), weak filler ("image", "photo", "picture", "nice", "good", "stock", "royalty free", "wallpaper", "high quality", "hd", "4k", "8k"), brands/trademarks, and unrelated padding.
+5. CATEGORY: exactly one of ${STOCK_CATEGORIES.join(', ')}.
 ${extra}`;
 
   try {
-    const interaction = await runWithRetry(() =>
-      ai.interactions.create({
-        model: DEFAULT_MODEL,
+    const { text: outText, model: usedModel } = await createWithFallback(
+      ai,
+      (m) => ({
+        model: m,
         input: [
           { type: 'image', mime_type: imageMimeType, data: imageBase64 },
           { type: 'text', text: prompt },
         ],
         response_format: { type: 'text', mime_type: 'application/json' },
+        generation_config: { thinking_level: 'minimal' },
         store: false,
-      })
+      }),
+      (txt) => {
+        try {
+          const p = extractJsonObject(txt);
+          return Boolean(p.title || (Array.isArray(p.keywords) && p.keywords.length > 0));
+        } catch {
+          return false;
+        }
+      },
+      22000
     );
-    const outText = String(interaction.output_text || '').trim();
-    const parsed = extractJsonObject(outText);
-    res.json(parsed);
+    const raw = extractJsonObject(outText);
+    const str = (v: unknown) => String(v || '').trim();
+    const arr = (v: unknown) => Array.isArray(v) ? v.map((x) => str(x)).filter(Boolean) : [];
+    const WEAK = new Set([
+      'image', 'images', 'photo', 'photos', 'picture', 'pictures', 'photography', 'pic',
+      'nice', 'beautiful', 'amazing', 'awesome', 'stunning', 'gorgeous', 'perfect', 'cool',
+      'best', 'top', 'good', 'great', 'high quality', 'high resolution', 'ultra realistic',
+      'photorealistic', 'hyperrealistic', 'ultra detailed', 'masterpiece', 'award winning',
+      'hd', '4k', '8k', 'uhd', 'wallpaper', 'wallpapers', 'stock', 'stock photo', 'stock image',
+      'royalty free', 'copyright free', 'no watermark', 'midjourney', 'stable diffusion', 'ai art',
+      'cgi', 'octane render', 'best quality', 'thing', 'stuff', 'element', 'object', 'view',
+      'concept', 'concepts', 'idea', 'ideas', 'visual', 'visuals', 'background image', 'shot',
+      'scene', 'pics', 'detailed', 'very', 'pretty', 'cute', 'lovely', 'wonderful', 'fantastic',
+      'epic', 'trending', 'popular', 'viral', 'hq', 'ultra', 'super', 'hd photo', '4k image', 'free',
+    ]);
+    const negKwSet = new Set(negKw.toLowerCase().split(',').map((s) => s.trim()).filter(Boolean));
+    const negTitleList = negTitle.split(',').map((s) => s.trim()).filter(Boolean);
+    const stemOf = (w: string) => {
+      const s = w.toLowerCase().trim();
+      if (s.length <= 3) return s;
+      if (s.endsWith('ies') && s.length > 4) return s.slice(0, -3) + 'y';
+      if (/(?:ches|shes|xes|zes|sses)$/.test(s)) return s.slice(0, -2);
+      if (s.endsWith('s') && !s.endsWith('ss') && !s.endsWith('us') && !s.endsWith('is')) return s.slice(0, -1);
+      return s;
+    };
+    const trimToLimit = (text: string, limit: number, unit: 'words' | 'chars') => {
+      const clean = text.replace(/\s+/g, ' ').trim();
+      if (!clean) return '';
+      if (unit === 'words') {
+        const ws = clean.split(' ');
+        return ws.length <= limit ? clean : ws.slice(0, limit).join(' ').replace(/[,;:\s]+$/, '');
+      }
+      if (clean.length <= limit) return clean;
+      const cut = clean.slice(0, limit);
+      const sp = cut.lastIndexOf(' ');
+      return (sp > limit * 0.6 ? cut.slice(0, sp) : cut).replace(/[,;:\s]+$/, '');
+    };
+    const cleanOneTitle = (t: string) => {
+      let s = str(t)
+        .replace(/^["'\s]+|["'\s.]+$/g, '')
+        .replace(/^(?:a|an|the)\s+(?:stock\s+)?(?:photo|image|picture|illustration|vector|render)\s+(?:of|showing|featuring)\s+/i, '')
+        .replace(/^(?:stunning|breathtaking|amazing|gorgeous|beautiful|ultra-?detailed|masterpiece)\s+/i, '');
+      for (const nw of negTitleList) {
+        const rx = new RegExp('\\b' + nw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+        s = s.replace(rx, '');
+      }
+      const lim = titleUnit === 'words' ? titleLimit : (platform === 'adobe' ? Math.min(titleLimit, 70) : titleLimit);
+      s = trimToLimit(s.replace(/\s+/g, ' ').replace(/[,;:\s]+$/, ''), lim, titleUnit);
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+    };
+    const cleanOneDesc = (d: string, titleRef: string) => {
+      let s = str(d)
+        .replace(/\b(?:elevate your project|captivating visual|seamless blend|a testament to|ultra-detailed|breathtaking visual|stunning image|masterpiece)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (titleRef && s.toLowerCase().replace(/[^a-z0-9]/g, '') === titleRef.toLowerCase().replace(/[^a-z0-9]/g, '')) {
+        s = '';
+      }
+      if (descUnit === 'chars' && s.length > descLimit) {
+        const within = s.slice(0, descLimit);
+        const lastSent = Math.max(within.lastIndexOf('. '), within.lastIndexOf('! '), within.lastIndexOf('? '));
+        const endsWithSent = /[.!?]$/.test(within) ? within.length : -1;
+        if (endsWithSent >= descLimit * 0.45) {
+          s = within.trim();
+        } else if (lastSent >= descLimit * 0.45) {
+          s = within.slice(0, lastSent + 1).trim();
+        } else {
+          s = trimToLimit(s, descLimit, descUnit)
+            .replace(/\s+\b(?:and|or|for|with|of|in|on|at|to|by|the|a|an|such|as|featuring|showing|including)\b$/i, '')
+            .replace(/[,;:\s]+$/, '');
+        }
+      } else {
+        s = trimToLimit(s, descLimit, descUnit);
+      }
+      if (s && !/[.!?]$/.test(s)) s += '.';
+      return s;
+    };
+
+    const title = cleanOneTitle(str(raw.title));
+    const desc = cleanOneDesc(str(raw.description), title);
+    const subject = str(raw.subject);
+    const objects = arr(raw.objects);
+    const colors = arr(raw.colors);
+    const uncertain = arr(raw.uncertain_attributes);
+    const uncertainSet = new Set(uncertain.flatMap((u) => u.toLowerCase().split(/\W+/)).filter((t) => t.length >= 4));
+
+    const coreText = [subject, title, str(raw.action), ...objects, str(raw.background)].join(' ').toLowerCase();
+    const coreTokens = new Set(coreText.split(/[^a-z0-9]+/).filter((t) => t.length >= 3).map(stemOf));
+
+    const seenExact = new Set<string>();
+    const seenStem = new Set<string>();
+    const cleanedKws: string[] = [];
+    for (const k of arr(raw.keywords)) {
+      const kw = k.toLowerCase().replace(/["'.,;:!?()[\]{}]+/g, '').replace(/\s+/g, ' ').trim();
+      if (!kw || kw.length < 2) continue;
+      if (singleWord && kw.includes(' ')) {
+        for (const part of kw.split(' ')) {
+          if (part.length < 2 || WEAK.has(part) || negKwSet.has(part) || uncertainSet.has(part)) continue;
+          const st = stemOf(part);
+          if (seenExact.has(part) || seenStem.has(st)) continue;
+          seenExact.add(part); seenStem.add(st);
+          cleanedKws.push(part);
+        }
+        continue;
+      }
+      if (WEAK.has(kw) || negKwSet.has(kw)) continue;
+      const toks = kw.split(' ').filter(Boolean);
+      if (toks.some((tk) => uncertainSet.has(tk))) continue;
+      const stKey = toks.map(stemOf).join(' ');
+      if (seenExact.has(kw) || seenStem.has(stKey)) continue;
+      seenExact.add(kw);
+      seenStem.add(stKey);
+      cleanedKws.push(kw);
+    }
+    const scored = cleanedKws.map((kw, idx) => {
+      const toks = kw.split(' ').map(stemOf);
+      const hits = toks.reduce((sum, tk) => sum + (coreTokens.has(tk) ? 1 : 0), 0);
+      return { kw, idx, score: hits * 10 - (idx < 10 ? 0 : 1) };
+    });
+    scored.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx));
+    const kw = scored.map((s) => s.kw).slice(0, kwLimit);
+
+    const existingAnalysis = raw.analysis && typeof raw.analysis === 'object' ? (raw.analysis as Record<string, unknown>) : {};
+    const altTitles = [...new Set(arr(raw.alt_titles).map(cleanOneTitle).filter((t) => t && t.toLowerCase() !== title.toLowerCase()))].slice(0, 3);
+    const altDescs = [...new Set(arr(raw.alt_descriptions).map((d) => cleanOneDesc(d, title)).filter((d) => d && d.toLowerCase() !== desc.toLowerCase()))].slice(0, 3);
+    const normalized = {
+      ...raw,
+      subject,
+      title: title || altTitles[0] || '',
+      description: desc || altDescs[0] || '',
+      alt_titles: altTitles,
+      alt_descriptions: altDescs,
+      confirmed_facts: arr(raw.confirmed_facts),
+      uncertain_attributes: uncertain,
+      observed_subjects: arr(raw.observed_subjects).length ? arr(raw.observed_subjects) : [subject, ...objects.slice(0, 4)].filter(Boolean),
+      concepts: arr(raw.concepts).length ? arr(raw.concepts) : kw.slice(0, 6),
+      keywords: kw,
+      category: str(raw.category),
+      analysis: {
+        subject: str(existingAnalysis.subject) || subject,
+        action: str(existingAnalysis.action) || str(raw.action),
+        objects: arr(existingAnalysis.objects).length ? arr(existingAnalysis.objects) : objects,
+        scene: str(existingAnalysis.scene) || str(raw.scene) || str(raw.background),
+        background: str(existingAnalysis.background) || str(raw.background),
+        colors: arr(existingAnalysis.colors).length ? arr(existingAnalysis.colors) : colors,
+        composition: str(existingAnalysis.composition) || str(raw.composition),
+        orientation: str(existingAnalysis.orientation) || str(raw.orientation),
+        species_confidence: str(existingAnalysis.species_confidence) || str(raw.species_confidence) || 'none',
+        commercial_context: str(existingAnalysis.commercial_context) || str(raw.commercial_context),
+      },
+      model: usedModel,
+    };
+    res.json(normalized);
   } catch (err) {
     const info = getErrInfo(err);
     res.status(info.status).json({ error: info.message });
@@ -216,18 +411,22 @@ app.post('/api/ai/detect-defects', async (req, res) => {
   }
   const prompt = `Inspect this image for unwanted defects (${String(target || 'all')}): gibberish AI text, watermarks, stray logos, or obvious visual artifacts. Return ONLY JSON: {"defects":[{"label":"short label","box":[ymin,xmin,ymax,xmax]}]} where box coordinates are normalized 0 to 1000. Return {"defects":[]} if clean.`;
   try {
-    const interaction = await runWithRetry(() =>
-      ai.interactions.create({
-        model: DEFAULT_MODEL,
+    const { text: outText } = await createWithFallback(
+      ai,
+      (m) => ({
+        model: m,
         input: [
           { type: 'image', mime_type: String(imageMimeType || 'image/jpeg'), data: String(imageBase64) },
           { type: 'text', text: prompt },
         ],
         response_format: { type: 'text', mime_type: 'application/json' },
+        generation_config: { thinking_level: 'minimal' },
         store: false,
-      })
+      }),
+      undefined,
+      20000
     );
-    const parsed = extractJsonObject(String(interaction.output_text || ''));
+    const parsed = extractJsonObject(outText);
     const defects = Array.isArray(parsed.defects) ? parsed.defects : [];
     res.json({ defects });
   } catch (err) {
@@ -245,15 +444,19 @@ app.post('/api/ai/seasonal-ideas', async (req, res) => {
   const { campaign, monthLabel, niche, mediaType } = req.body ?? {};
   const prompt = `Generate 4 practical commercial stock asset ideas for campaign "${String(campaign || 'Seasonal')}", month ${String(monthLabel || 'Upcoming')}, niche "${String(niche || 'Commercial')}", format "${String(mediaType || 'Isolated PNG')}". Return ONLY JSON: {"ideas":[{"title":"","concept":"","mediaType":"","prompt":"","keywords":["",""]}]}`;
   try {
-    const interaction = await runWithRetry(() =>
-      ai.interactions.create({
-        model: DEFAULT_MODEL,
+    const { text: outText } = await createWithFallback(
+      ai,
+      (m) => ({
+        model: m,
         input: prompt,
         response_format: { type: 'text', mime_type: 'application/json' },
+        generation_config: { thinking_level: 'minimal' },
         store: false,
-      })
+      }),
+      undefined,
+      20000
     );
-    const parsed = extractJsonObject(String(interaction.output_text || ''));
+    const parsed = extractJsonObject(outText);
     const ideas = Array.isArray(parsed.ideas) ? parsed.ideas : [];
     res.json({ ideas });
   } catch (err) {

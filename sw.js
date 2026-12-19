@@ -1,4 +1,4 @@
-const SW_VERSION = 'fa-meta-gen-20261219-v12';
+const SW_VERSION = 'fa-meta-gen-20261219-v13';
 const BASE_URL = new URL('./', self.location.href).href;
 const CORE_ASSETS = [
   BASE_URL,
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/version.json')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/version.json')) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(

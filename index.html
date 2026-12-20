@@ -4270,10 +4270,17 @@ html:root:root:root:root:root:root input[type=range]:not(.ivr)::-moz-range-track
 html:root:root:root:root:root:root input[type=range]:not(.ivr)::-moz-range-progress{height:6px;border-radius:9px;background:linear-gradient(90deg,#6d28d9,#a78bfa)}
 html:root:root:root:root:root:root input[type=range]:not(.ivr)::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #7c5cf0;box-shadow:0 0 12px rgba(139,92,246,.8)}
 
-/* Select Platform cells: Violet base, selected = Emerald + tick */
-html:root:root:root:root:root:root .plat button{background:#1a1236!important;border:1.5px solid #2e2563!important;color:#d6d1f5!important;box-shadow:none!important;text-shadow:none!important}
-html:root:root:root:root:root:root .plat button.on,html:root:root:root:root:root:root .plat button.on.on{background:linear-gradient(180deg,#34d399,#059669)!important;border-color:#6ee7b7!important;color:#fff!important;font-weight:800!important;box-shadow:0 0 14px rgba(16,185,129,.6)!important;text-shadow:none!important}
-html:root:root:root:root:root:root .plat button.on::after,html:root:root:root:root:root:root .plat button.on.on::after{content:"\2713"!important;display:inline-block!important;font-weight:900;font-size:15px;margin-left:2px;color:#fff!important;background:none!important;position:static!important;opacity:1!important;transform:none!important;width:auto!important;height:auto!important;border:0!important}
+/* Select Platform cells: Tool-card theme (navy base + gradient border, selected = green glow + tick) */
+html:root:root:root:root:root:root .plat button{--g1:#6a7bff;--g2:#b36bff;--g3:#ff7a9c;background:linear-gradient(#14142b,#14142b) padding-box,linear-gradient(135deg,var(--g1),var(--g2),var(--g3)) border-box!important;border:2px solid transparent!important;color:#fff!important;font-weight:600!important;box-shadow:0 0 10px rgba(0,0,0,.35)!important;text-shadow:none!important}
+html:root:root:root:root:root:root .plat button:nth-child(6n+1){--g1:#6a7bff;--g2:#b36bff;--g3:#ff7a9c}
+html:root:root:root:root:root:root .plat button:nth-child(6n+2){--g1:#ff5a5a;--g2:#ff8a3d;--g3:#ffd23d}
+html:root:root:root:root:root:root .plat button:nth-child(6n+3){--g1:#ff6a3d;--g2:#ff4fa3;--g3:#b36bff}
+html:root:root:root:root:root:root .plat button:nth-child(6n+4){--g1:#2de0ff;--g2:#6a7bff;--g3:#b36bff}
+html:root:root:root:root:root:root .plat button:nth-child(6n+5){--g1:#2bff9a;--g2:#2de0ff;--g3:#ff4fa3}
+html:root:root:root:root:root:root .plat button:nth-child(6n){--g1:#ffd23d;--g2:#ff8a3d;--g3:#ff4fa3}
+html:root:root:root:root:root:root .plat button.on,html:root:root:root:root:root:root .plat button.on.on{--g1:#2bff9a;--g2:#2de0ff;--g3:#6a7bff;background:linear-gradient(#17302b,#17302b) padding-box,linear-gradient(135deg,var(--g1),var(--g2),var(--g3)) border-box!important;border:2px solid transparent!important;color:#fff!important;font-weight:700!important;box-shadow:0 0 14px rgba(43,255,154,.4)!important;text-shadow:none!important}
+html:root:root:root:root:root:root .plat button.on::before,html:root:root:root:root:root:root .plat button.on.on::before{content:""!important;position:absolute!important;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#2bff4f!important;box-shadow:0 0 6px #2bff4f!important}
+html:root:root:root:root:root:root .plat button.on::after,html:root:root:root:root:root:root .plat button.on.on::after{content:"\2713"!important;display:inline-block!important;font-weight:900;font-size:15px;margin-left:2px;color:#2bff9a!important;background:none!important;position:static!important;opacity:1!important;transform:none!important;width:auto!important;height:auto!important;border:0!important}
 </style>
 </head>
 <body>

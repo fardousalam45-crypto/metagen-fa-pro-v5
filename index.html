@@ -7344,45 +7344,73 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
 </div>
 <div id="seoTool" style="display:none">
 <style>
-#seoTool .seo-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-#seoTool .seo-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
-#seoTool .seo-th{position:relative;flex:0 0 76px;height:76px;border-radius:12px;overflow:hidden;border:2px solid var(--line);cursor:pointer;background:var(--in)}
+#seoTool{padding-bottom:112px!important}
+html:root:root:root:root:root:root #seoTool .p{padding:7px 8px!important;border-radius:11px!important;margin-bottom:6px!important}
+html:root:root:root:root:root:root #seoTool .p h2{font-size:10px!important;margin:0 0 5px!important;line-height:1.25!important}
+html:root:root:root:root:root:root #seoTool .st{font-size:8px!important;line-height:1.3!important;margin-top:4px!important}
+html:root:root:root:root:root:root #seoTool label.f{font-size:8px!important;margin:0 0 3px!important;line-height:1.2!important}
+html:root:root:root:root:root:root #seoTool label.f[style*="margin-top"]{margin-top:8px!important}
+html:root:root:root:root:root:root #seoTool .drop{padding:10px 8px!important;border-radius:11px!important;margin-top:6px!important}
+html:root:root:root:root:root:root #seoTool .drop strong{font-size:10px!important}
+html:root:root:root:root:root:root #seoTool .drop span{font-size:7.5px!important}
+#seoTool .seo-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:8.5px}
+#seoTool .seo-strip{display:flex;gap:5px;overflow-x:auto;padding:2px 1px 6px;-webkit-overflow-scrolling:touch}
+#seoTool .seo-th{position:relative;flex:0 0 46px;height:46px;border-radius:7px;overflow:hidden;border:1.5px solid var(--line);cursor:pointer;background:var(--in)}
 #seoTool .seo-th img{width:100%;height:100%;object-fit:cover;display:block}
-#seoTool .seo-th.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-bg)}
-#seoTool .seo-th .n{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
-#seoTool .seo-th .ck{position:absolute;right:3px;bottom:3px;background:var(--ok);color:#052;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px}
-#seoTool .seo-th .x{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
-#seoTool .seo-main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:4px}
-@media(min-width:900px){#seoTool .seo-main{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr)}}
-#seoTool .seo-stage{width:100%;max-width:640px;margin:0 auto;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#1b1830 0 25%,#141225 0 50%) 0 0/18px 18px;border:1px solid var(--line)}
+#seoTool .seo-th.on{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok-bg)}
+#seoTool .seo-th .n{position:absolute;left:2px;bottom:2px;background:rgba(0,0,0,.65);color:#fff;font-size:6.5px;font-weight:700;border-radius:4px;padding:1px 3px}
+#seoTool .seo-th .ck{position:absolute;right:2px;bottom:2px;background:var(--ok);color:#052;font-size:6.5px;font-weight:800;border-radius:4px;padding:1px 3px}
+#seoTool .seo-th .x{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:8px;line-height:13px;padding:0;cursor:pointer}
+#seoTool .seo-main{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:2px}
+@media(min-width:900px){#seoTool .seo-main{grid-template-columns:minmax(0,1.45fr) minmax(200px,1fr)}}
+#seoTool .seo-stage{width:100%;max-width:384px;margin:0 auto;border-radius:9px;overflow:hidden;background:repeating-conic-gradient(#1b1830 0 25%,#141225 0 50%) 0 0/12px 12px;border:1px solid var(--line)}
 #seoStage{display:block;width:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#seoTool .seo-tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px auto 0;max-width:640px}
-#seoTool .seo-tb .btn{padding:8px 12px;min-width:42px}
-#seoTool .seo-tb span{min-width:48px;text-align:center;font-weight:700;font-size:13px}
-#seoTool .seo-ratios{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
-#seoTool .seo-rc{border:1.5px solid var(--line);border-radius:14px;background:var(--in);padding:10px 4px 9px;text-align:center;cursor:pointer;color:var(--txt);font:inherit;line-height:1.25}
-#seoTool .seo-rc svg{display:block;margin:0 auto 4px;opacity:.85}
-#seoTool .seo-rc b{display:block;font-size:15px}
-#seoTool .seo-rc small{display:block;color:var(--mut);font-size:11px}
-#seoTool .seo-rc.on{border:2px solid var(--ok);box-shadow:0 0 0 3px var(--ok-bg);padding:9px 3px 8px}
+#seoTool .seo-tb{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;justify-content:center;margin:6px auto 0;max-width:384px}
+html:root:root:root:root:root:root #seoTool .seo-tb .btn{padding:4px 7px!important;min-width:26px!important;font-size:9px!important;border-radius:7px!important;white-space:nowrap!important}
+#seoTool .seo-tb span{min-width:28px;text-align:center;font-weight:700;font-size:8.5px;flex:none}
+#seoTool .seo-ratios{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#seoTool .seo-rc{border:1px solid var(--line);border-radius:8px;background:var(--in);padding:5px 2px 4.5px;text-align:center;cursor:pointer;color:var(--txt);font:inherit;line-height:1.15;min-width:0}
+#seoTool .seo-rc svg{display:block;width:13px;height:13px;margin:0 auto 2px;opacity:.85}
+#seoTool .seo-rc b{display:block;font-size:9px;line-height:1.15}
+#seoTool .seo-rc small{display:block;color:var(--mut);font-size:6.8px;line-height:1.15;overflow-wrap:break-word}
+#seoTool .seo-rc.on{border:1.5px solid var(--ok);box-shadow:0 0 0 2px var(--ok-bg);padding:4.5px 1.5px 4px}
 #seoTool .seo-rc.on svg{color:var(--ok);opacity:1}
-#seoTool .seo-cust{display:flex;gap:8px;align-items:center;margin-top:10px}
+#seoTool .seo-cust{display:flex;gap:5px;align-items:center;margin-top:6px;font-size:9px}
 #seoTool .seo-cust input{flex:1;min-width:0}
-#seoTool .seo-seg{display:flex;gap:6px;flex-wrap:wrap}
-#seoTool .seo-seg button{flex:1;min-width:84px;border:1.5px solid var(--line);border-radius:12px;background:var(--in);color:var(--txt);font:inherit;font-weight:700;padding:9px 8px;cursor:pointer}
+#seoTool .seo-seg{display:flex;gap:4px;flex-wrap:nowrap}
+#seoTool .seo-seg button{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;background:var(--in);color:var(--txt);font:inherit;font-size:8.5px;font-weight:700;padding:5px 4px;line-height:1.2;cursor:pointer}
 #seoTool .seo-seg button.on{border-color:var(--ok);background:var(--ok-bg)}
-#seoTool .seo-ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
-#seoTool .seo-ba>div{background:repeating-conic-gradient(#1b1830 0 25%,#141225 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-#seoTool .seo-ba img,#seoTool .seo-ba canvas{max-width:100%;max-height:260px;width:auto;height:auto;border-radius:6px;display:block}
-#seoTool .seo-ba small{color:var(--mut);font-weight:700}
-#seoTool .seo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#seoTool .sl{margin:6px 0!important}
+#seoTool .sl div{font-size:8.5px!important;margin-bottom:2px!important}
+#seoTool .sl b{font-size:8.5px!important}
+#seoTool .sl span{font-size:8px!important}
+html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr){height:13px!important}
+html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-webkit-slider-runnable-track{height:3.5px!important;border-radius:6px!important}
+html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-webkit-slider-thumb{width:13px!important;height:13px!important;margin-top:-4.75px!important;border-width:2px!important;box-shadow:0 0 7px rgba(139,92,246,.8)!important}
+html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-moz-range-track{height:3.5px!important;border-radius:6px!important}
+html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-moz-range-progress{height:3.5px!important;border-radius:6px!important}
+html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-moz-range-thumb{width:10px!important;height:10px!important;border-width:2px!important;box-shadow:0 0 7px rgba(139,92,246,.8)!important}
+#seoTool .seo-ba{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+#seoTool .seo-ba>div{background:repeating-conic-gradient(#1b1830 0 25%,#141225 0 50%) 0 0/10px 10px;border:1px solid var(--line);border-radius:7px;padding:5px;text-align:center;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#seoTool .seo-ba img,#seoTool .seo-ba canvas{max-width:100%;max-height:156px;width:auto;height:auto;border-radius:4px;display:block}
+#seoTool .seo-ba small{color:var(--mut);font-weight:700;font-size:8px}
+#seoTool .seo-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media(max-width:560px){#seoTool .seo-row{grid-template-columns:1fr}}
-#seoTool .seo-prog{height:10px;border-radius:99px;background:var(--in);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+#seoTool .seo-prog{height:6px;border-radius:99px;background:var(--in);border:1px solid var(--line);overflow:hidden;margin-top:7px}
 #seoTool .seo-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1fcf9a,#17b6b0);transition:width .15s}
-#seoTool .seo-nm{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#seoTool .seo-nm input{flex:1 1 220px;min-width:0}
-#seoTool .seo-fin{font-size:12px;color:var(--mut);margin-top:6px;word-break:break-all}
+#seoTool .seo-nm{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#seoTool .seo-nm input{flex:1 1 130px;min-width:0}
+#seoTool .seo-fin{font-size:7.5px;color:var(--mut);margin-top:4px;word-break:break-all}
 #seoTool .seo-fin b{color:var(--ok)}
+html:root:root:root:root:root:root #seoTool .btn,html:root:root:root:root:root:root #seoTool .btn.g,html:root:root:root:root:root:root #seoTool .btn.c,html:root:root:root:root:root:root #seoTool .btn.r,html:root:root:root:root:root:root #seoTool .btn.y{padding:4.5px 8px!important;font-size:8.5px!important;border-radius:7px!important;line-height:1.2!important}
+html:root:root:root:root:root:root #seoTool .p input[type=text],html:root:root:root:root:root:root #seoTool .p select{padding:4.5px 7px!important;font-size:8.5px!important;border-radius:7px!important}
+html:root:root:root:root:root:root #seoTool #seoBg{height:25px!important;border-radius:6px!important;padding:2px!important}
+#seoTool .act{gap:5px!important;margin-top:6px!important}
+#seoTool .seo-mp{display:inline-block;padding:1px 5px;border-radius:4px;font-weight:700;font-size:7.5px;margin-left:3px;vertical-align:middle}
+#seoTool .seo-mp.ok{background:rgba(16,185,129,.18);color:#34d399}
+#seoTool .seo-mp.warn{background:rgba(245,158,11,.18);color:#fbbf24}
+#seoTool .seo-mp.bad{background:rgba(239,68,68,.2);color:#f87171}
+#seoTool .seo-mpbar{margin-top:6px}
 </style>
  <div class="p">
   <h2>🖼️ AI Image SEO &amp; Resize</h2>
@@ -7436,9 +7464,13 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
    <div><label class="f" for="seoNameSrc">File name</label><select id="seoNameSrc"><option value="seo">SEO filename</option><option value="orig">Keep original name</option></select></div>
   </div>
   <div class="sl"><div><b>Quality (JPG / WEBP)</b><span id="seoQv">95%</span></div><input type="range" id="seoQ" min="50" max="100" value="95"></div>
-  <div class="seo-row">
-   <div><label class="f" for="seoOW">Custom output width (px, optional)</label><input type="text" inputmode="numeric" id="seoOW" placeholder="Auto = original resolution"></div>
+  <div class="seo-row seo-mpbar">
+   <div><label class="f" for="seoMinMP">Stock Minimum MP (auto-upscale if smaller)</label><select id="seoMinMP"><option value="0">Off (keep original size)</option><option value="3.2" selected>Dreamstime Safe (Min 3.2 MP)</option><option value="4.2">Adobe / Shutter Safe (Min 4.2 MP)</option><option value="6">High Res (Min 6 MP)</option><option value="8">Ultra HD (Min 8 MP)</option><option value="12">Print Ready (Min 12 MP)</option></select></div>
+   <div><label class="f" for="seoOW">Custom output width (px, optional)</label><input type="text" inputmode="numeric" id="seoOW" placeholder="Auto = Stock MP / original"></div>
+  </div>
+  <div class="seo-row" style="margin-top:5px">
    <div><label class="f" for="seoBg">JPG background (empty areas)</label><input type="color" id="seoBg" value="#ffffff" style="width:100%;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--in);padding:3px"></div>
+   <div style="display:flex;align-items:flex-end"><div class="st" id="seoMpHint" style="margin:0!important"></div></div>
   </div>
   <div class="act" style="margin-top:14px">
    <button type="button" class="btn g" id="seoExp">⬇ Download this image</button>
@@ -13202,7 +13234,7 @@ if($('clear'))$('clear').addEventListener('click',()=>setTimeout(()=>{if(!items.
 
 // ===== Tools switch: Metadata / Upscale =====
 function tool(k){if(k==='ivbw'||k==='ivcol')window.FA_IV_SET_MODE&&window.FA_IV_SET_MODE(k==='ivbw'?'bw':'color');['meta','up','at','ivbw','ivcol'].forEach(t=>{const p={meta:'metaTool',up:'upTool',at:'atTool',ivbw:'ivTool',ivcol:'ivTool'}[t],b={meta:'tMeta',up:'tUp',at:'tAt',ivbw:'tIvBw',ivcol:'tIvCol'}[t];if($(p))$(p).style.display=(k===t||(k==='ivbw'&&t==='ivcol')||(k==='ivcol'&&t==='ivbw'))?(t===k?'':'none'):($(p).style.display);if($(b))$(b).classList.toggle('on',k===t)});if(k!=='ivbw'&&k!=='ivcol'&&$('ivTool'))$('ivTool').style.display='none';window.scrollTo(0,0)}
-$('tMeta').onclick=()=>tool('meta');$('tUp').onclick=()=>tool('up');$('tAt').onclick=()=>tool('at');$('tIvBw').onclick=()=>tool('ivbw');$('tIvCol').onclick=()=>tool('ivcol');
+$('tMeta').onclick=()=>tool('meta');$('tUp').onclick=()=>tool('up');$('tAt').onclick=()=>{if(typeof window.FA_SHOW_SOON==='function'){window.FA_SHOW_SOON({t:'Adobe Tracker',c:'215,105,5'});return}tool('at')};$('tIvBw').onclick=()=>tool('ivbw');$('tIvCol').onclick=()=>tool('ivcol');
 // ---- Adobe Tracker ----
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function atParseUrl(raw){
@@ -15091,6 +15123,13 @@ async function upBuildBlob(u,f){
   function release(it){it.img=null;it.proxy=null}
 
   /* ---------- output ---------- */
+  function mpFmt(w,h){return ((w*h)/1e6).toFixed(2)+' MP'}
+  function mpBadge(w,h){
+   var mp=(w*h)/1e6;
+   if(mp<3)return '<span class="seo-mp bad">⚠ Under 3 MP (Dreamstime/Adobe reject)</span>';
+   if(mp<4)return '<span class="seo-mp warn">✓ Dreamstime OK · Under 4 MP</span>';
+   return '<span class="seo-mp ok">✓ Stock Ready (≥ 4 MP)</span>'}
+  function minMpVal(){var e=$('seoMinMP');return e?Math.max(0,parseFloat(e.value)||0):0}
   function outSize(it){
    var f=frame(it),t=tf(it),r=f.w/f.h,w,h,ow=parseInt($('seoOW').value,10);
    if(it.ratio==='custom'&&it.cw>0&&it.ch>0){w=it.cw;h=it.ch}
@@ -15098,14 +15137,29 @@ async function upBuildBlob(u,f){
    else if(it.mode==='stretch'){var b=rbox(it);w=Math.round(Math.max(b.w,b.h*r));h=Math.round(w/r)}
    else{w=Math.round(f.w/t.sx);h=Math.round(f.h/t.sy)}
    w=Math.max(1,Math.min(w,16000));h=Math.max(1,Math.min(h,16000));
+   var upscaled=false,minMP=minMpVal();
+   if(!ow&&it.ratio!=='custom'&&minMP>0&&w*h<minMP*1e6){
+    var uk=Math.sqrt((minMP*1e6)/(w*h));
+    w=Math.ceil(w*uk);h=Math.ceil(h*uk);
+    if(w*h<Math.ceil(minMP*1e6))h=Math.ceil((minMP*1e6)/w);
+    w=Math.min(w,16000);h=Math.min(h,16000);
+    upscaled=true}
    var capped=false;
    if(w*h>36e6){var k=Math.sqrt(36e6/(w*h));w=Math.max(1,Math.floor(w*k));h=Math.max(1,Math.floor(h*k));capped=true}
-   return{w:w,h:h,capped:capped}}
-  function renderTo(it,w,h,fmt,src){
+   return{w:w,h:h,capped:capped,upscaled:upscaled,mp:(w*h)/1e6}}
+  function renderTo(it,w,h,fmt,src,noStep){
    var c=document.createElement('canvas');c.width=w;c.height=h;
    var x=c.getContext('2d');
    if(fmt==='jpg'){x.fillStyle=$('seoBg').value||'#ffffff';x.fillRect(0,0,w,h)}
    var f=frame(it),t=tf(it),kx=w/f.w,ky=h/f.h;
+   var srcW=f.w/t.sx,scale=srcW>0?w/srcW:1;
+   if(!noStep&&src===it.img&&scale>1.75&&w*h<=20e6){
+    var mw=Math.round((srcW+w)/2),mh=Math.round(mw*(h/w));
+    var mid=renderTo(it,mw,mh,fmt,src,true);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.drawImage(mid,0,0,w,h);
+    mid.width=mid.height=1;
+    return c}
    x.setTransform(kx,0,0,ky,-f.x*kx,-f.y*ky);
    x.translate(t.cx,t.cy);x.scale(t.sx,t.sy);x.rotate(t.rot);
    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
@@ -15152,16 +15206,20 @@ async function upBuildBlob(u,f){
     [[f.x,f.y],[f.x+f.w,f.y],[f.x,f.y+f.h],[f.x+f.w,f.y+f.h]].forEach(function(p){X.beginPath();X.rect(p[0]-7,p[1]-7,14,14);X.fill();X.stroke()})}}
   function preview(){
    var it=cur();if(!it||!it.proxy)return;
-   var fmt=$('seoFmt').value,A=$('seoAfter'),info=$('seoInfo'),b4=fmtSize(it.file.size);
+   var fmt=$('seoFmt').value,A=$('seoAfter'),info=$('seoInfo'),b4=fmtSize(it.file.size),mh=$('seoMpHint');
    sizeStage();ensureInit(it);
    if(fmt==='orig'){
     var k0=Math.min(1,440/Math.max(it.nw,it.nh));A.width=Math.max(1,Math.round(it.nw*k0));A.height=Math.max(1,Math.round(it.nh*k0));
     var a0=A.getContext('2d');a0.clearRect(0,0,A.width,A.height);a0.drawImage(it.proxy,0,0,A.width,A.height);
-    info.textContent='Before '+it.nw+'×'+it.nh+' · '+b4+'  →  Original file kept as-is (only the file name changes).';return}
+    info.innerHTML='Before '+it.nw+'×'+it.nh+' ('+mpFmt(it.nw,it.nh)+') · '+b4+' → Original file kept as-is (switch to JPG/PNG/WEBP to upscale).'+(mpBadge(it.nw,it.nh));
+    if(mh)mh.textContent='Format is "Original" — no resizing applied.';return}
    var sz=outSize(it),p=Math.min(1,440/Math.max(sz.w,sz.h)),w=Math.max(1,Math.round(sz.w*p)),h=Math.max(1,Math.round(sz.h*p));
    var c=renderTo(it,w,h,fmt,it.proxy);
    A.width=w;A.height=h;A.getContext('2d').drawImage(c,0,0);
-   info.textContent='Before '+it.nw+'×'+it.nh+' · '+b4+'  →  After '+sz.w+'×'+sz.h+' · '+fmt.toUpperCase()+(sz.capped?' (reduced to fit device limits)':'')}
+   info.innerHTML='Before '+it.nw+'×'+it.nh+' ('+mpFmt(it.nw,it.nh)+') · '+b4+' → After '+sz.w+'×'+sz.h+' ('+mpFmt(sz.w,sz.h)+') · '+fmt.toUpperCase()+(sz.upscaled?' · auto-upscaled':'')+(sz.capped?' (reduced to fit device limits)':'')+' '+mpBadge(sz.w,sz.h);
+   if(mh){
+    var mval=minMpVal();
+    mh.textContent=sz.upscaled?'Auto-upscaled to '+mpFmt(sz.w,sz.h)+' so Dreamstime/stock accepts it (no cropping).':(mval>0?'Images already ≥ '+mval+' MP keep full original resolution.':'Min MP auto-upscale is off.')}}
   function req(){if(S.raf)return;S.raf=requestAnimationFrame(function(){S.raf=0;draw();preview()})}
 
   /* ---------- UI sync ---------- */
@@ -15277,6 +15335,9 @@ async function upBuildBlob(u,f){
   $('seoNameSrc').onchange=syncName;
   $('seoQ').oninput=function(){if(syn)return;$('seoQv').textContent=this.value+'%';req()};
   $('seoOW').oninput=req;$('seoBg').oninput=req;
+  if($('seoMinMP')){
+   try{var sm=localStorage.getItem('fa_seo_minmp');if(sm!==null&&$('seoMinMP').querySelector('option[value="'+sm+'"]'))$('seoMinMP').value=sm}catch(_){}
+   $('seoMinMP').onchange=function(){try{localStorage.setItem('fa_seo_minmp',this.value)}catch(_){}req()}}
 
   /* ---------- pointer interaction on the cropper ---------- */
   function pt(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*SW/r.width,y:(e.clientY-r.top)*SH/r.height}}
@@ -15377,7 +15438,7 @@ async function upBuildBlob(u,f){
     var r=await exportItem(it,{});
     var ok=typeof save==='function'?await save(r.name,r.blob):false;
     prog(1,'');$('seoBar').style.width='0';
-    if(ok!==false){st('✅ Saved '+r.name+(r.w?' ('+r.w+'×'+r.h+', '+fmtSize(r.blob.size)+')':'')+(r.capped?' — reduced to fit device limits.':''));try{window.FA_STATS&&window.FA_STATS.inc('exportsDone',1)}catch(_){}}}
+    if(ok!==false){st('✅ Saved '+r.name+(r.w?' ('+r.w+'×'+r.h+', '+mpFmt(r.w,r.h)+', '+fmtSize(r.blob.size)+')':'')+(r.capped?' — reduced to fit device limits.':''));try{window.FA_STATS&&window.FA_STATS.inc('exportsDone',1)}catch(_){}}}
    catch(e){prog(0,'');st('Export failed: '+((e&&e.message)||'error'),1)}
    finally{S.busy=false;setBusy()}};
   $('seoZip').onclick=async function(){
@@ -15886,7 +15947,7 @@ function copy(t){try{return navigator.clipboard.writeText(t)}catch(e){}
 
 var h1=document.querySelector('body>.w>h1'),ft=document.querySelector('body>.w>footer');
 
-var SOON_KEYS=['pti','ptv','ptc','qa','rel','season','tops'];
+var SOON_KEYS=['at','pti','ptv','ptc','qa','rel','season','tops'];
 var _lastGridW=0,_fitRaf=0;
 function fitTileTitles(force){
  var g=q('fvGrid');if(!g||g.hidden)return;
@@ -15926,8 +15987,6 @@ function renderGrid(){
  var activeTools=TOOLS.filter(function(t){return SOON_KEYS.indexOf(t.k)===-1});
  var soonTools=TOOLS.filter(function(t){return SOON_KEYS.indexOf(t.k)>-1});
  var ordered=activeTools.concat(soonTools);
- var _si=ordered.findIndex(function(t){return t.k==='seo'}),_ri=ordered.findIndex(function(t){return t.k==='rel'});
- if(_si>-1&&_ri>-1){var _st=ordered.splice(_si,1)[0];_ri=ordered.findIndex(function(t){return t.k==='rel'});ordered.splice(_ri,0,_st)}
  var locked=!hasKey();
  q('fvGrid').innerHTML=ordered.map(function(t){
   var lock=PRO_ONLY.indexOf(t.k)>-1,soon=SOON_KEYS.indexOf(t.k)>-1;
@@ -16035,6 +16094,7 @@ function showComingSoon(t){
  if(q('fvSoonTxt'))q('fvSoonTxt').textContent=((t&&t.t&&t.t!=='Coming Soon')?t.t:'This feature')+' is coming soon. Stay tuned!';
  soonModal.classList.add('on');
 }
+window.FA_SHOW_SOON=showComingSoon;
 q('fvSoonMX').onclick=closeSoon;
 q('fvSoonBack').onclick=closeSoon;
 soonModal.onclick=function(e){if(e.target===soonModal)closeSoon()};

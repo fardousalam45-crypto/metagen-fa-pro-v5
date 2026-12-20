@@ -2070,6 +2070,7 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .fvcr-tx{margin:9px 0 0;font-size:13px;line-height:1.55;color:var(--txt);white-space:pre-wrap;word-break:break-word}
 .fvcr-ft{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);flex-wrap:wrap}
 .fvcr-bd{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-weight:800;color:#22c55e;border:1px solid rgba(34,197,94,.5);background:rgba(34,197,94,.1)}
+.fvcr-bd.fvcr-free{color:#9aa4d6;border-color:rgba(154,164,214,.45);background:rgba(154,164,214,.1)}
 .fvcr-dt{margin-left:auto}
 .fvcr-ct{margin-top:10px;font-size:11px;color:var(--mut)}
 .fvpol-foot{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11px;line-height:1.4;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -4281,6 +4282,9 @@ html:root:root:root:root:root:root .plat button:nth-child(6n){--g1:#ffd23d;--g2:
 html:root:root:root:root:root:root .plat button.on,html:root:root:root:root:root:root .plat button.on.on{--g1:#2bff9a;--g2:#2de0ff;--g3:#6a7bff;background:linear-gradient(#17302b,#17302b) padding-box,linear-gradient(135deg,var(--g1),var(--g2),var(--g3)) border-box!important;border:2px solid transparent!important;color:#fff!important;font-weight:700!important;box-shadow:0 0 14px rgba(43,255,154,.4)!important;text-shadow:none!important}
 html:root:root:root:root:root:root .plat button.on::before,html:root:root:root:root:root:root .plat button.on.on::before{content:""!important;position:absolute!important;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#2bff4f!important;box-shadow:0 0 6px #2bff4f!important}
 html:root:root:root:root:root:root .plat button.on::after,html:root:root:root:root:root:root .plat button.on.on::after{content:"\2713"!important;display:inline-block!important;font-weight:900;font-size:15px;margin-left:2px;color:#2bff9a!important;background:none!important;position:static!important;opacity:1!important;transform:none!important;width:auto!important;height:auto!important;border:0!important}
+/* Custom Metadata Instruction: hide the long scrollbar line (text still scrolls) */
+#cu{scrollbar-width:none!important;-ms-overflow-style:none!important}
+#cu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 </style>
 </head>
 <body>
@@ -13868,7 +13872,7 @@ function renderHelp(){
   var av=x.pic&&/^https:\/\//.test(x.pic)?'<span class="fvcr-av"><img src="'+esc(x.pic)+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()"></span>':'<span class="fvcr-av">'+ini+'</span>';
   return '<div class="fvcr-card"><div class="fvcr-top">'+av+'<span class="fvcr-nm">'+esc(nm)+'</span>'+starsHtml(x.rating)+'</div>'
    +(x.text?'<p class="fvcr-tx">'+esc(x.text)+'</p>':'')
-   +'<div class="fvcr-ft">'+(x.pro?'<span class="fvcr-bd">💎 Verified PRO</span>':'')+'<span class="fvcr-dt">'+esc(crDate(x.ts))+'</span></div></div>';
+   +'<div class="fvcr-ft">'+(x.pro?'<span class="fvcr-bd">💎 Pro</span>':'<span class="fvcr-bd fvcr-free">Free</span>')+'<span class="fvcr-dt">'+esc(crDate(x.ts))+'</span></div></div>';
  }
  window.FA_CUST_REVIEWS=async function(){
   var box=q('fvCrList'),ct=q('fvCrCt');if(!box)return;

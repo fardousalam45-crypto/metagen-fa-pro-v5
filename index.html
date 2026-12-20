@@ -8,10 +8,10 @@
 (function(){
 var origFetch=window.fetch.bind(window);
 var GM='https://generativelanguage.googleapis.com/v1beta/models/';
-var TEXT_MODELS=['gemini-3.5-flash-lite','gemini-helium','gemini-flash-lite-latest','gemini-flash-latest'];
+var TEXT_MODELS=['gemini-3.5-flash-lite','gemini-helium','gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];
 var VISION_MODELS=TEXT_MODELS;
-var IMG_OK={'gemini-3.1-flash-lite-image':1,'gemini-3-pro-image':1,'gemini-nano-banana-3':1};
-var IMG_LBL={'gemini-3.1-flash-lite-image':'Nano Banana 2 Lite','gemini-3-pro-image':'Nano Banana 2.1','gemini-nano-banana-3':'Nano Banana 3'};
+var IMG_OK={'gemini-3.1-flash-lite-image':1,'gemini-3-pro-image':1,'gemini-nano-banana-3':1,'gemini-2.5-flash-image':1};
+var IMG_LBL={'gemini-3.1-flash-lite-image':'Nano Banana 2 Lite','gemini-3-pro-image':'Nano Banana 2.1','gemini-nano-banana-3':'Nano Banana 3','gemini-2.5-flash-image':'Gemini 2.5 Flash Image'};
 var RATIOS={'1:1':1,'2:3':1,'3:2':1,'3:4':1,'4:3':1,'4:5':1,'5:4':1,'9:16':1,'16:9':1,'21:9':1};
 function jres(o,s){return new Response(JSON.stringify(o),{status:s||200,headers:{'Content-Type':'application/json'}})}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -47,11 +47,22 @@ function retryable(err){
  var st=statusOf(err);if([408,429,500,502,503,504].indexOf(st)>=0)return true;
  return /high demand|spike|overload|unavailable|timeout|temporarily/i.test(String((err&&err.message)||''));
 }
-function gemPost(model,body,key){
- return origFetch(GM+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})
- .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
-  if(!r.ok)throw httpErr(r.status,(j.error&&j.error.message)||('Gemini error '+r.status));
-  return j})});
+function gemPost(model,body,key,timeoutMs){
+ var ctl=typeof AbortController==='function'?new AbortController():null;
+ var ms=Math.max(10000,Number(timeoutMs)||45000);
+ var tm=ctl?setTimeout(function(){try{ctl.abort()}catch(_){}},ms):null;
+ return origFetch(GM+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+ .then(function(r){
+  if(tm)clearTimeout(tm);
+  return r.json().catch(function(){return{}}).then(function(j){
+   if(!r.ok)throw httpErr(r.status,(j.error&&j.error.message)||('Gemini error '+r.status));
+   return j;
+  });
+ },function(err){
+  if(tm)clearTimeout(tm);
+  if(err&&err.name==='AbortError')throw httpErr(408,'AI request timed out. Please check your connection and try again.');
+  throw err;
+ });
 }
 function candText(j){
  var p=(((j.candidates||[])[0]||{}).content||{}).parts||[];
@@ -102,12 +113,29 @@ function parseArr(raw){
 }
 function imgPart(b64,mime){return {inline_data:{mime_type:mimeOk(mime),data:String(b64).replace(/^data:[^;]+;base64,/,'').trim()}}}
 
-/* ---------- Admin (local, replaces server passcode) ---------- */
-var admFail={count:0,lockUntil:0};
+/* ---------- Admin (local hardened PBKDF2, replaces server passcode) ---------- */
+function admFailGet(){try{var o=JSON.parse(sessionStorage.getItem('fa_adm_fail')||'null');return o&&typeof o==='object'?o:{count:0,lockUntil:0,strikes:0}}catch(e){return{count:0,lockUntil:0,strikes:0}}}
+function admFailSet(o){try{sessionStorage.setItem('fa_adm_fail',JSON.stringify(o))}catch(e){}}
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+function safeEq(a,b){
+ a=String(a||'');b=String(b||'');
+ var len=Math.max(a.length,b.length),diff=a.length^b.length;
+ for(var i=0;i<len;i++)diff|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);
+ return diff===0;
+}
 async function sha(s){
  try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
  catch(e){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'x'+(h>>>0).toString(16)}
+}
+async function pbkdf2Hash(pw,salt,iter){
+ var it=iter||100000;
+ try{
+  if(!crypto||!crypto.subtle||!crypto.subtle.importKey)return await sha(salt+':'+pw);
+  var enc=new TextEncoder();
+  var km=await crypto.subtle.importKey('raw',enc.encode(String(pw||'')),{name:'PBKDF2'},false,['deriveBits']);
+  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(String(salt||'')),iterations:it,hash:'SHA-256'},km,256);
+  return Array.prototype.map.call(new Uint8Array(bits),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+ }catch(e){return await sha(salt+':'+pw)}
 }
 function admGet(){try{return JSON.parse(localStorage.getItem('fa_adm_h')||'null')}catch(e){return null}}
 function sessGet(){try{return JSON.parse(localStorage.getItem('fa_adm_sess')||'[]')||[]}catch(e){return[]}}
@@ -116,7 +144,14 @@ function bearer(init){
  var h=(init&&init.headers)||{};var v=h.Authorization||h.authorization||(h.get&&h.get('authorization'))||'';
  var m=String(v).match(/^Bearer\s+([a-f0-9]{64})$/i);return m?m[1]:'';
 }
-function readBody(init){try{return init&&init.body?JSON.parse(init.body):{}}catch(e){return{}}}
+function readBody(init){
+ try{
+  if(!init||init.body==null)return{};
+  if(typeof init.body==='string')return JSON.parse(init.body||'{}');
+  if(typeof init.body==='object'&&!(init.body instanceof FormData)&&!(init.body instanceof Blob))return init.body;
+  return{};
+ }catch(e){return{}}
+}
 
 async function route(path,init){
  var method=((init&&init.method)||'GET').toUpperCase(),b=readBody(init);
@@ -127,15 +162,40 @@ async function route(path,init){
   if(admGet())return jres({ok:false,error:'Admin password is already configured.'},409);
   var pw=String(b.password||'').trim();
   if(pw.length<6)return jres({ok:false,error:'Choose a password of at least 6 characters.'},400);
-  var salt=rnd(16);localStorage.setItem('fa_adm_h',JSON.stringify({salt:salt,hash:await sha(salt+pw)}));
+  var salt=rnd(16),iter=100000;
+  localStorage.setItem('fa_adm_h',JSON.stringify({v:2,iter:iter,salt:salt,hash:await pbkdf2Hash(pw,salt,iter)}));
   var tk=rnd(32),ss=sessGet();ss.push(tk);sessSet(ss);return jres({ok:true,token:tk});
  }
  if(path==='admin/login'){
-  if(admFail.lockUntil>Date.now())return jres({ok:false,error:'Too many attempts. Wait a minute and try again.'},429);
+  var af=admFailGet();
+  if(af.lockUntil>Date.now()){
+   var waitS=Math.max(1,Math.ceil((af.lockUntil-Date.now())/1000));
+   return jres({ok:false,error:'Too many attempts. Locked for '+waitS+'s.'},429);
+  }
   var hh=admGet();if(!hh)return jres({ok:false,error:'Admin password not set yet. Complete first-run setup.'},409);
-  var okp=(await sha(hh.salt+String(b.password||'')))===hh.hash;
-  if(!okp){admFail.count++;if(admFail.count>=5){admFail.lockUntil=Date.now()+60000;admFail.count=0}return jres({ok:false,error:'Wrong password. Try again.'},401)}
-  admFail.count=0;var t2=rnd(32),s2=sessGet();s2.push(t2);sessSet(s2);return jres({ok:true,token:t2});
+  var rawPw=String(b.password||'');
+  var okp=false;
+  if(hh.v===2){
+   okp=safeEq(await pbkdf2Hash(rawPw,hh.salt,hh.iter||100000),hh.hash);
+  }else{
+   okp=safeEq(await sha(hh.salt+rawPw),hh.hash);
+   if(okp){
+    var ns=rnd(16),ni=100000;
+    try{localStorage.setItem('fa_adm_h',JSON.stringify({v:2,iter:ni,salt:ns,hash:await pbkdf2Hash(rawPw,ns,ni)}))}catch(_){}
+   }
+  }
+  if(!okp){
+   af.count=(af.count||0)+1;
+   if(af.count>=5){
+    af.strikes=(af.strikes||0)+1;
+    var dur=af.strikes===1?60000:(af.strikes===2?120000:300000);
+    af.lockUntil=Date.now()+dur;af.count=0;
+   }
+   admFailSet(af);
+   return jres({ok:false,error:'Wrong password. Try again.'},401);
+  }
+  admFailSet({count:0,lockUntil:0,strikes:0});
+  var t2=rnd(32),s2=sessGet();s2.push(t2);sessSet(s2);return jres({ok:true,token:t2});
  }
  if(path==='admin/verify'){var t3=bearer(init);return jres({ok:!!(t3&&sessGet().indexOf(t3)>=0)})}
  if(path==='admin/logout'){var t4=bearer(init);if(t4)sessSet(sessGet().filter(function(x){return x!==t4}));return jres({ok:true})}
@@ -236,9 +296,10 @@ async function route(path,init){
   if(model==='gemini-3-pro-image'||model==='gemini-nano-banana-3')imageCfg.imageSize='1K';
   for(var c=0;c<count;c++){
    var j;
-   try{j=await gemPost(model,{contents:[{parts:ip}],generationConfig:{responseModalities:['IMAGE'],imageConfig:imageCfg}},key)}
+   try{j=await gemPost(model,{contents:[{parts:ip}],generationConfig:{responseModalities:['IMAGE'],imageConfig:imageCfg}},key,90000)}
    catch(e){
-    if(e.status===400)j=await gemPost(model,{contents:[{parts:ip}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:ar}}},key);
+    if(e.status===400)j=await gemPost(model,{contents:[{parts:ip}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:ar}}},key,90000);
+    else if(e.status===404&&model!=='gemini-2.5-flash-image')j=await gemPost('gemini-2.5-flash-image',{contents:[{parts:ip}],generationConfig:{responseModalities:['IMAGE'],imageConfig:{aspectRatio:ar}}},key,90000);
     else throw e;
    }
    var pp=(((j.candidates||[])[0]||{}).content||{}).parts||[];
@@ -261,6 +322,13 @@ window.fetch=function(input,init){
  }
  return origFetch.apply(this,arguments);
 };
+/* Non-fatal runtime guard so stray network/third-party errors never stall UI */
+window.addEventListener('unhandledrejection',function(ev){
+ try{
+  var m=String((ev&&ev.reason&&ev.reason.message)||(ev&&ev.reason)||'');
+  if(/Failed to fetch|NetworkError|AbortError|ResizeObserver/i.test(m)&&ev&&ev.preventDefault)ev.preventDefault();
+ }catch(_){}
+});
 })();
 </script>
 
@@ -409,6 +477,27 @@ function exportBackup(){
  dl(name,JSON.stringify({app:'MetaGen FA Pro',type:'backup',version:1,created:d.toISOString(),includesKeys:inc,data:data}));
  toast('⬇ Backup downloaded ('+n+' items'+(inc?', with API keys':'')+')');
 }
+function askConfirm(msg,okLabel){
+ return new Promise(function(resolve){
+  var old=document.getElementById('faConfirmBox');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='faConfirmBox';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(7,6,17,.84);display:flex;align-items:center;justify-content:center;padding:18px;';
+  ov.innerHTML='<div style="width:100%;max-width:340px;background:#151326;border:1px solid rgba(168,85,247,.55);border-radius:16px;padding:16px;color:#f6f7ff;box-shadow:0 16px 40px rgba(0,0,0,.6);font:inherit">'
+   +'<div style="font-size:13.5px;line-height:1.45;margin-bottom:14px">'+esc(msg)+'</div>'
+   +'<div style="display:flex;gap:8px;justify-content:flex-end">'
+   +'<button type="button" class="btn" data-fc="0" style="padding:7px 14px">Cancel</button>'
+   +'<button type="button" class="btn r" data-fc="1" style="padding:7px 14px">'+esc(okLabel||'Confirm')+'</button>'
+   +'</div></div>';
+  var done=function(v){ov.remove();resolve(!!v)};
+  ov.addEventListener('click',function(e){
+   if(e.target===ov){done(false);return}
+   var b=e.target.closest&&e.target.closest('[data-fc]');
+   if(b)done(b.getAttribute('data-fc')==='1');
+  });
+  document.body.appendChild(ov);
+ });
+}
+window.FA_CONFIRM=askConfirm;
 function importBackup(file){
  if(!file)return;
  var fr=new FileReader();
@@ -418,10 +507,12 @@ function importBackup(file){
   if(!j||j.app!=='MetaGen FA Pro'||j.type!=='backup'||!j.data||typeof j.data!=='object'){toast('❌ This is not a valid MetaGen FA Pro backup file.');return}
   var keys=Object.keys(j.data).filter(function(k){return okKey(k,true)&&typeof j.data[k]==='string'});
   if(!keys.length){toast('Backup file has no restorable data.');return}
-  if(!confirm('Restore '+keys.length+' item(s)? This overwrites your current settings, library and drafts on this device.'))return;
-  var done=0;keys.forEach(function(k){try{localStorage.setItem(k,j.data[k]);done++}catch(e){}});
-  toast('✅ Restored '+done+' item(s). Reloading…');
-  setTimeout(function(){location.reload()},1100);
+  askConfirm('Restore '+keys.length+' item(s)? This overwrites your current settings, library and drafts on this device.','Restore').then(function(ok){
+   if(!ok)return;
+   var done=0;keys.forEach(function(k){try{localStorage.setItem(k,j.data[k]);done++}catch(e){}});
+   toast('✅ Restored '+done+' item(s). Reloading…');
+   setTimeout(function(){location.reload()},1100);
+  });
  };
  fr.readAsText(file);
 }
@@ -560,10 +651,10 @@ document.addEventListener('click',function(e){
  else if(k==='bkExp')exportBackup();
  else if(k==='bkImp'){var f=$('fxBkFile');if(f)f.click()}
  else if(k==='cl'){
-  if(v==='lib'){if(confirm('Clear the metadata library on this device?')){try{localStorage.removeItem('fam_meta_lib')}catch(x){}toast('🧹 Library cleared');refresh()}}
-  else if(v==='dr'){if(confirm('Clear all saved drafts on this device?')){try{localStorage.removeItem('fam_meta_drafts')}catch(x){}toast('🧹 Drafts cleared');refresh()}}
-  else if(v==='us'){if(confirm('Reset the AI usage history?')){try{localStorage.removeItem('fam_prov_usage')}catch(x){}toast('🧹 Usage history reset');refresh()}}
-  else if(v==='wk'){if(confirm('Clear auto-saved files and results? The app will reload.'))idbClear().then(function(){toast('🧹 Saved work cleared. Reloading…');setTimeout(function(){location.reload()},900)}).catch(function(){toast('Could not clear saved work.')})}
+  if(v==='lib'){askConfirm('Clear the metadata library on this device?','Clear').then(function(ok){if(!ok)return;try{localStorage.removeItem('fam_meta_lib')}catch(x){}toast('🧹 Library cleared');refresh()})}
+  else if(v==='dr'){askConfirm('Clear all saved drafts on this device?','Clear').then(function(ok){if(!ok)return;try{localStorage.removeItem('fam_meta_drafts')}catch(x){}toast('🧹 Drafts cleared');refresh()})}
+  else if(v==='us'){askConfirm('Reset the AI usage history?','Reset').then(function(ok){if(!ok)return;try{localStorage.removeItem('fam_prov_usage')}catch(x){}toast('🧹 Usage history reset');refresh()})}
+  else if(v==='wk'){askConfirm('Clear auto-saved files and results? The app will reload.','Clear & Reload').then(function(ok){if(!ok)return;idbClear().then(function(){toast('🧹 Saved work cleared. Reloading…');setTimeout(function(){location.reload()},900)}).catch(function(){toast('Could not clear saved work.')})})}
  }
  else if(k==='syncNow')syncNow(true);
  else if(k==='inst'){if(typeof window.FA_INSTALL==='function')window.FA_INSTALL();else toast('Install is not available in this browser.')}
@@ -4286,6 +4377,125 @@ html:root:root:root:root:root:root .plat button.on::after,html:root:root:root:ro
 #cu{scrollbar-width:none!important;-ms-overflow-style:none!important;box-sizing:border-box!important;height:42px!important;min-height:42px!important;resize:none!important;font-size:10px!important;line-height:1.15!important;padding:6px 9px!important}
 #cu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 </style>
+<style id="faPerfSmooth">
+/* Smooth 60fps scrolling & low-lag mobile GPU optimizations */
+html,body{
+  background-attachment:scroll!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+}
+:root[data-theme=light] body,
+:root[data-skin=fur] body,
+:root[data-skin=fur][data-theme=light] body{
+  background-attachment:scroll!important;
+}
+/* Remove expensive GPU blur readbacks while scrolling */
+.nav{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background-color:rgba(11,10,23,.97)!important;
+  transform:translateZ(0);
+  backface-visibility:hidden;
+}
+#fvNav,#fvNav .bar,:root[data-skin=fur] #fvNav .bar{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  transform:translateZ(0);
+  backface-visibility:hidden;
+}
+.p,.btn,.btn.g,.btn.c,.btn.r,.btn.y,.fvtile,#fvGrid .fvtile,.fvcr-card,.fvpol-item,.fvadm-card,.at-card,.sn-card,.fx-card{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.fvmod,.pti-popback,#fvKey,#fvSwitchPop,#acc{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background:rgba(7,6,17,.84)!important;
+}
+/* Stop heavy non-composited infinite animations (conic-gradient --fva & box-shadow pulses) */
+#inst,
+.fvpro-grid .fvpro-tier,
+.fvpro-grid .fvpro-tier::before,
+#fvPlanCard,
+#fvPlanCard::before,
+.nav b,
+.nav b::before,
+.ver,
+.ver::before,
+#fvGrid .fvtile .fvdot.on,
+#fvGrid .fvtile .fvdot.soon,
+#login::before,
+#login::after,
+.lgring::before,
+.pti-gcard{
+  animation:none!important;
+}
+/* Clean static glow borders instead of 60fps software-repainted shadows */
+.fvpro-grid .fvpro-tier::before,
+#fvPlanCard::before,
+.nav b::before,
+.ver::before{
+  opacity:.55;
+}
+/* Containment keeps scroll frames isolated and skips offscreen paints */
+.p,.fvadm-card,.at-card,.sn-card,.fx-card{
+  contain:layout style;
+}
+.fvcr-card,.fvpol-item{
+  contain:layout style paint;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 110px;
+}
+.fvmod .mb,#fvAdmModal .mb,#fvAdmModal .mc,.ivsheet{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+#fvPop,#fvRvPop,.fvcr-list{
+  contain:layout style;
+}
+.fvadm-ulbl{min-width:0}
+.fvadm-uname{line-height:1.25}
+.fvadm-umail{
+  word-break:normal!important;
+  overflow-wrap:break-word!important;
+  white-space:normal!important;
+  line-height:1.25!important;
+}
+.fvadm-utags{flex-shrink:0}
+@media(max-width:440px){
+  .fvadm-urow{flex-wrap:wrap;gap:6px}
+  .fvadm-urow .fvadm-acctbtn{flex:1 1 100%;width:100%}
+  .fvadm-uacts{display:flex;gap:6px;width:100%}
+  .fvadm-uacts .btn{flex:1 1 0%;justify-content:center}
+  .fvadm-utags{max-width:none}
+}
+</style>
+<style id="faShieldCss">
+html,body{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+input,textarea,[contenteditable="true"],.copyable,.fvadm-trxbox .trxid,.sn-prompt,.sn-kws,[data-allow-copy]{
+  -webkit-user-select:text;
+  user-select:text;
+  -webkit-touch-callout:default;
+}
+#fvAdmPinIn,#apiKey{
+  -webkit-user-select:none;
+  user-select:none;
+}
+img{-webkit-user-drag:none}
+#faBlockMsg{
+  position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(12px);
+  z-index:2147483647;padding:9px 15px;border-radius:999px;
+  background:rgba(28,12,24,.96);border:1.5px solid rgba(255,75,110,.78);
+  color:#ffe6ec;font:700 12.5px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  box-shadow:0 10px 28px rgba(0,0,0,.6);pointer-events:none;opacity:0;
+  transition:opacity .18s ease,transform .18s ease;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+}
+#faBlockMsg.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
 </head>
 <body>
 <div id="fvSwitchPop" hidden role="status" aria-live="polite" aria-label="Loading">
@@ -7667,19 +7877,24 @@ function embedEps(b,x){
  const hb=new Uint8Array(head.length);for(let i=0;i<head.length;i++)hb[i]=head.charCodeAt(i)&255;
  return new Blob([b.subarray(0,q),new TextEncoder().encode(L.length?L.join(eol)+eol:''),hb,b.subarray(q+cut)],{type:'application/postscript'})}
 // list
+let __faCntSig='';
 function faCnt(){
  if(!$('facU'))return;
  const n=items.length;let b=0,ok=0,bad=0,retryable=0;
- items.forEach(x=>{
-  if(x.busy){b++;return}
-  if(x.queued)return;
+ for(let i=0;i<n;i++){
+  const x=items[i];
+  if(x.busy){b++;continue}
+  if(x.queued)continue;
   if(x.err){bad++;if(!x.noPrev&&!x.follow)retryable++}
   else if(x.title||x.desc||x.kw||x.prompt)ok++;
- });
+ }
+ const sig=n+'|'+b+'|'+ok+'|'+bad+'|'+retryable+'|'+mode+'|'+(genBusy?1:0);
+ if(sig===__faCntSig)return;
+ __faCntSig=sig;
  $('facU').textContent=n;$('facP').textContent=b;$('facD').textContent='('+(ok+bad)+'/'+n+')';$('facS').textContent=ok;$('facR').textContent=bad;
  if($('retryFailedBtn')){$('retryFailedBtn').textContent=`🔄 Retry Failed (${retryable})`;$('retryFailedBtn').classList.toggle('sx',mode!=='meta'||!retryable);$('retryFailedBtn').disabled=genBusy||!retryable}
 }
-setInterval(()=>{if(!document.hidden)faCnt()},1000);
+setInterval(()=>{if(!document.hidden&&(items.length||genBusy))faCnt()},1500);
 let genBusy=false,genProg='';
 function genLock(){const b=$('gen');b.disabled=genBusy||!items.length;b.textContent=genBusy?'⏳ Generating…'+genProg:mode==='meta'?'Generate Metadata':'Generate All Prompts';if($('retryFailedBtn'))$('retryFailedBtn').disabled=genBusy||!items.some(x=>x.err&&!x.noPrev&&!x.follow)}
 function stats(){
@@ -9280,6 +9495,11 @@ const sig=(t,v,id)=>h53(`${t}|${v}|${id}|${CFG.SECRET}`).toString(36).toUpperCas
 window.FA_REDEEM=raw=>{
  roll();const c=String(raw||'').trim().toUpperCase(),p=c.split('-');
  if(p.length!==4||!['PRO','PTS'].includes(p[0])||!(+p[1]>0)||sig(p[0],p[1],p[2])!==p[3])return{ok:false,msg:'Invalid code. Check and try again.'};
+ /* Security hardening: reject forged client-side codes signed with the default placeholder secret when Cloud mode is active */
+ try{
+  const isCloud=Boolean(window.FA_ADMIN_CLOUD&&typeof window.FA_ADMIN_CLOUD.isReady==='function'&&window.FA_ADMIN_CLOUD.isReady());
+  if(isCloud&&CFG.SECRET==='CHANGE-THIS-SECRET')return{ok:false,msg:'This code is not valid in Cloud mode. Please use an official Admin promo code.'};
+ }catch(_){}
  if(!Array.isArray(W.codes))W.codes=[];
  if(W.codes.includes(c))return{ok:false,msg:'This code was already used on this device.'};
  const v=+p[1];W.codes.push(c);
@@ -9487,10 +9707,23 @@ window.addEventListener('fa-cloud-user-synced',e=>{
    W.proStart=Math.min(Date.now(),W.pro-snap*864e5);
   }
   W.proDays=Math.max(1,Math.round((W.pro-W.proStart)/864e5));
- }else if(d.plan==='free'&&W.pro>0&&(d.proTill===0||adminChanged)){
+ }else if(W.pro>0&&(d.plan==='free'||!(Number(d.proTill)>Date.now()))){
   W.pro=0;W.left=0;W.proStart=0;W.proDays=0;
  }
  wRender();
+ try{
+  const cloudIsPro=(d.plan==='pro'&&Number(d.proTill)>Date.now());
+  const curUid=(window.FA_ADMIN_CLOUD&&window.FA_ADMIN_CLOUD.getUser&&window.FA_ADMIN_CLOUD.getUser()&&window.FA_ADMIN_CLOUD.getUser().uid)||'';
+  const rvKey=curUid+':'+(cloudIsPro?'1':'0');
+  if(curUid&&(wasPro!==proOn()||adminChanged||window.__faLastRvPlanKey!==rvKey)){
+   window.__faLastRvPlanKey=rvKey;
+   if(typeof window.FA_REVIEW_PRO_SYNC==='function'){
+    Promise.resolve(window.FA_REVIEW_PRO_SYNC(true,cloudIsPro)).then(()=>{
+     if(typeof window.FA_CUST_REVIEWS==='function')window.FA_CUST_REVIEWS();
+    }).catch(()=>{});
+   }
+  }
+ }catch(_){}
  if((d._fromLive||adminChanged)&&typeof window.FA_TOAST==='function'){
   if(!wasPro&&proOn())window.FA_TOAST('🎉 Pro Plan activated on your account!');
   else if((W.pts||0)>prevPts)window.FA_TOAST('✨ +'+((W.pts||0)-prevPts)+' points added to your account!');
@@ -9882,8 +10115,8 @@ useAcct();
  async function push(){const f=await activeFB(),c=f&&f.auth&&f.auth.currentUser;if(!c||!ready||c.email!==ready)return;
   const data=snapshot(ready),n=JSON.stringify(data);if(n===sig)return;
   await f.fs.setDoc(ref(f),data,{merge:true});sig=n}
- const tick=()=>{if(U&&U.email===ready)push().catch(()=>{})};
- setInterval(tick,3000);document.addEventListener('visibilitychange',tick);
+ const tick=()=>{if(!document.hidden&&U&&U.email===ready)push().catch(()=>{})};
+ setInterval(tick,5000);document.addEventListener('visibilitychange',tick);
  async function pushAs(em,data){const f=await activeFB(),c=f&&f.auth&&f.auth.currentUser;if(!c||!em||cleanE(c.email)!==cleanE(em))return;const n=JSON.stringify(data);if(n===sig)return;await f.fs.setDoc(ref(f),data,{merge:true});sig=n}
  $('so').addEventListener('click',()=>{const em0=ready,pre=em0?snapshot(em0):null;const done=(pre?pushAs(em0,pre):Promise.resolve()).catch(()=>{});ready='';
   localStorage.removeItem('fcg');localStorage.removeItem('fcg_keys');localStorage.removeItem('fa-plan');if($('apiKey'))$('apiKey').value='';
@@ -11418,6 +11651,9 @@ async function upBuildBlob(u,f){
    }
   });
   addEventListener('load',function(){
+   var host=(location.hostname||'').toLowerCase();
+   var inFrame=false;try{inFrame=window.self!==window.top}catch(_){inFrame=true}
+   if(inFrame||location.protocol==='file:'||/^ais-dev-/.test(host)){checkVersionJson(false);return;}
    var regP=window.__FA_SW_REG_P||navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
    Promise.resolve(regP).then(function(reg){
     if(!reg){checkVersionJson(false);return;}
@@ -13775,6 +14011,20 @@ function renderHelp(){
   var db=gcfg.firestoreDatabaseId?mods[2].getFirestore(app,gcfg.firestoreDatabaseId):mods[2].getFirestore(app);
   return {fs:mods[2],db:db,user:auth.currentUser};
  };
+ async function resolveLivePro(ctx,uid,fallbackToLocal){
+  if(!uid)return false;
+  try{
+   var uSnap=await ctx.fs.getDoc(ctx.fs.doc(ctx.db,'users',uid));
+   if(uSnap&&uSnap.exists()){
+    var ud=uSnap.data()||{};
+    return ud.plan==='pro'&&Number(ud.proTill)>Date.now();
+   }
+  }catch(_){}
+  if(fallbackToLocal&&ctx.user&&uid===ctx.user.uid){
+   return (typeof isProActive==='function')&&isProActive()?true:false;
+  }
+  return null;
+ }
  async function cloudSend(r){
   var ctx=await window.FA_FB_CTX();
   var c=ctx.user;if(!c)return 'nouser';
@@ -13782,30 +14032,40 @@ function renderHelp(){
   var rawNm=String(c.displayName||(typeof U!=='undefined'&&U&&U.name)||'').replace(/@.*/,'').trim();
   var pubNm=(rawNm||'Member').slice(0,60);
   var revTxt=String(r.text||'').slice(0,600);
+  var livePro=await resolveLivePro(ctx,c.uid,true);
+  var isPro=livePro===true;
+  var pubDoc={ownerId:c.uid,name:pubNm,rating:r.rating,review:revTxt,pro:isPro,updatedAt:ctx.fs.serverTimestamp()};
   await Promise.all([
    ctx.fs.setDoc(ctx.fs.doc(ctx.db,'appReviews',c.uid),{ownerId:c.uid,email:String(c.email||'').slice(0,160),name:pubNm.slice(0,80),rating:r.rating,review:revTxt,updatedAt:ctx.fs.serverTimestamp()},{merge:true}),
-   ctx.fs.setDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),{ownerId:c.uid,name:pubNm,rating:r.rating,review:revTxt,pro:((typeof isProActive==='function')&&isProActive())?true:false,updatedAt:ctx.fs.serverTimestamp()},{merge:true})
+   ctx.fs.setDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),pubDoc,{merge:true})
   ]);
   /* extra display info for the public Customer Reviews list (non-fatal if rules reject it) */
   try{
-   var isPro=(typeof isProActive==='function')&&isProActive();
-   ctx.fs.setDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),{pic:String(c.photoURL||'').slice(0,500),pro:!!isPro},{merge:true}).catch(function(){});
+   ctx.fs.setDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),{pic:String(c.photoURL||'').slice(0,500),pro:isPro},{merge:true}).catch(function(){});
   }catch(e){}
+  try{sessionStorage.setItem('fa_rv_pro_'+c.uid,String(isPro))}catch(_){}
   return 'ok';
  }
- window.FA_REVIEW_PRO_SYNC=async function(){
+ window.FA_REVIEW_PRO_SYNC=async function(force,explicitPro){
   try{
    var ctx=await window.FA_FB_CTX();var c=ctx.user;
-   if(!c||!c.emailVerified)return;
-   var isPro=(typeof isProActive==='function')&&isProActive()?true:false;
+   if(!c||!c.emailVerified)return null;
+   var isPro=(typeof explicitPro==='boolean')?explicitPro:await resolveLivePro(ctx,c.uid,true);
+   if(typeof isPro!=='boolean')return null;
    var gk='fa_rv_pro_'+c.uid;
-   if(sessionStorage.getItem(gk)===String(isPro))return;
-   await ctx.fs.updateDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),{pro:isPro});
-   sessionStorage.setItem(gk,String(isPro));
-  }catch(e){}
+   if(!force&&sessionStorage.getItem(gk)===String(isPro))return isPro;
+   try{
+    await ctx.fs.updateDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),{pro:isPro});
+    sessionStorage.setItem(gk,String(isPro));
+   }catch(err){
+    var msg=String((err&&err.code)||(err&&err.message)||'');
+    if(/not-found/i.test(msg))sessionStorage.setItem(gk,String(isPro));
+   }
+   return isPro;
+  }catch(e){return null}
  };
  window.FA_REVIEW_SYNC=function(){
-  var r=load();if(!r||r.synced){try{window.FA_REVIEW_PRO_SYNC()}catch(e){}return Promise.resolve('none')}
+  var r=load();if(!r||r.synced){try{window.FA_REVIEW_PRO_SYNC(false)}catch(e){}return Promise.resolve('none')}
   return cloudSend(r).then(function(st){if(st==='ok'){r.synced=true;save(r)}return st}).catch(function(){return 'error'});
  };
  window.FA_OPEN_REVIEW=function(focus,pre){
@@ -13852,9 +14112,9 @@ function renderHelp(){
   /* reviews pop up two at a time, one pair after another */
   var pop=q('fvRvPop'),all=list.slice(0,30),idx=0,mh=0;
   if(!pop||!all.length)return;
-  function show(){pop.innerHTML=all.slice(idx,idx+2).map(cardHtml).join('');mh=Math.max(mh,pop.offsetHeight);pop.style.minHeight=mh+'px'}
+  function show(){pop.innerHTML=all.slice(idx,idx+2).map(cardHtml).join('');if(!mh){mh=pop.offsetHeight;if(mh)pop.style.minHeight=mh+'px'}}
   show();
-  if(all.length>2)popTimer=setInterval(function(){idx+=2;if(idx>=all.length)idx=0;show()},4500);
+  if(all.length>2)popTimer=setInterval(function(){if(document.hidden||!board||board.hidden)return;idx+=2;if(idx>=all.length)idx=0;show()},4500);
  }
  window.FA_RV_BOARD=async function(){
   var list=[],own=load(),cloudOk=false;
@@ -13901,22 +14161,64 @@ function renderHelp(){
    +(x.text?'<p class="fvcr-tx">'+esc(x.text)+'</p>':'')
    +'<div class="fvcr-ft">'+(x.pro?'<span class="fvcr-bd">💎 Pro</span>':'<span class="fvcr-bd fvcr-free">Free</span>')+'<span class="fvcr-dt">'+esc(crDate(x.ts))+'</span></div></div>';
  }
+ var rvPlanCache={};
  window.FA_CUST_REVIEWS=async function(){
   var box=q('fvCrList'),ct=q('fvCrCt');if(!box)return;
   try{
    var c=await window.FA_FB_CTX();
-   try{window.FA_REVIEW_PRO_SYNC()}catch(e){}
-    var snap=await c.fs.getDocs(c.fs.query(c.fs.collection(c.db,'publicReviews'),c.fs.orderBy('updatedAt','desc'),c.fs.limit(50)));
+   var ownLivePro=null;
+   if(c.user&&c.user.emailVerified){
+    ownLivePro=await window.FA_REVIEW_PRO_SYNC(false);
+   }
+   var snap=await c.fs.getDocs(c.fs.query(c.fs.collection(c.db,'publicReviews'),c.fs.orderBy('updatedAt','desc'),c.fs.limit(50)));
    var list=[];
-   snap.docs.forEach(function(d){var x=d.data()||{};var r=Number(x.rating);if(!(r>=1&&r<=5))return;
-    list.push({rating:r,text:String(x.review||'').trim(),name:String(x.name||'Member').replace(/@.*/,'').trim()||'Member',pic:String(x.pic||''),pro:x.pro===true,ts:(x.updatedAt&&x.updatedAt.toMillis)?x.updatedAt.toMillis():0})});
+   var nowMs=Date.now();
+   var isAdm=Boolean(window.FA_ADMIN_CLOUD&&window.FA_ADMIN_CLOUD.getUser&&window.FA_ADMIN_CLOUD.getUser()&&window.FA_ADMIN_CLOUD.getUser().admin);
+   snap.docs.forEach(function(d){
+    var x=d.data()||{};var r=Number(x.rating);if(!(r>=1&&r<=5))return;
+    var isOwn=Boolean(c.user&&d.id===c.user.uid);
+    list.push({
+     uid:d.id,
+     isOwn:isOwn,
+     rating:r,
+     text:String(x.review||'').trim(),
+     name:String(x.name||'Member').replace(/@.*/,'').trim()||'Member',
+     pic:String(x.pic||''),
+     storedPro:x.pro===true,
+     pro:(isOwn&&typeof ownLivePro==='boolean')?ownLivePro:(x.pro===true),
+     ts:(x.updatedAt&&x.updatedAt.toMillis)?x.updatedAt.toMillis():0
+    });
+   });
+   /* Cross-check each reviewer's current real plan from users/{uid} so Free/Pro badges always match the live profile */
+   await Promise.allSettled(list.map(async function(it){
+    var cached=rvPlanCache[it.uid];
+    var live=null;
+    if(cached&&(nowMs-cached.ts<15000)){
+     live=cached.val;
+    }else if(it.isOwn&&typeof ownLivePro==='boolean'){
+     live=ownLivePro;
+     rvPlanCache[it.uid]={val:live,ts:nowMs};
+    }else{
+     live=await resolveLivePro(c,it.uid,false);
+     if(typeof live==='boolean')rvPlanCache[it.uid]={val:live,ts:nowMs};
+    }
+    if(typeof live==='boolean'){
+     it.pro=live;
+     if(live!==it.storedPro&&(it.isOwn||isAdm)){
+      c.fs.updateDoc(c.fs.doc(c.db,'publicReviews',it.uid),{pro:live}).then(function(){
+       if(it.isOwn){try{sessionStorage.setItem('fa_rv_pro_'+it.uid,String(live))}catch(_){}}
+      }).catch(function(){});
+     }
+    }
+   }));
    box.innerHTML=list.length?list.map(crCard).join(''):'<div class="st">No reviews yet.</div>';
    if(ct)ct.textContent=list.length?'⭐ Real feedback from verified subscribers':'';
   }catch(e){box.innerHTML='<div class="st">Could not load reviews. Check your connection and try again.</div>'}
  };
+ window.FA_CLEAR_RV_PLAN_CACHE=function(){rvPlanCache={}};
  setTimeout(window.FA_CUST_REVIEWS,1500);
  var _rvb=window.FA_RV_BOARD;
- window.FA_RV_BOARD=async function(){try{await _rvb()}finally{window.FA_CUST_REVIEWS()}};
+ window.FA_RV_BOARD=async function(){try{await _rvb()}finally{await window.FA_CUST_REVIEWS()}};
 })();
 
 /* ---- Complaint ---- */
@@ -14897,7 +15199,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       } else if (privSnap && privSnap.exists() && cleanEmail && String((privSnap.data() || {}).email || '').trim().toLowerCase() !== cleanEmail) {
         await updateDoc(privRef, { email: cleanEmail, updatedAt: serverTimestamp() }).catch(() => {});
       }
-      if ((!lastCloudDoc.name || lastCloudDoc.name === 'Member') && localSnap.name && localSnap.name !== 'Member' && !lastCloudDoc.blocked) {
+      if ((!lastCloudDoc.name || lastCloudDoc.name === 'Member' || lastCloudDoc.name === 'User') && localSnap.name && localSnap.name !== 'Member' && !lastCloudDoc.blocked) {
         await updateDoc(ref, { name: localSnap.name, updatedAt: serverTimestamp() }).then(() => {
           lastCloudDoc.name = localSnap.name;
         }).catch(() => {});
@@ -15791,7 +16093,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         }
       });
     } catch (_) {}
-    if (localStorage.getItem('fam1') !== null) {
+    if (localStorage.getItem('fam1') !== null && !list.length) {
       pushAcct('fam1', 'Guest / Current Device', '', 'device');
     }
     return list;
@@ -16034,7 +16336,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       '<div class="fvadm-card">' +
         '<b id="fvAdmGateTitle" style="display:block;margin-bottom:4px">🔐 Admin Login</b>' +
         '<div class="st" id="fvAdmGateDesc" style="margin:0 0 6px!important">Checking server status…</div>' +
-        '<div class="fvadm-pw"><input type="password" id="fvAdmPinIn" autocomplete="current-password" placeholder="Admin Password"><button type="button" class="fvadm-eye" id="fvAdmEye" aria-label="Show password">👁</button></div>' +
+        '<div class="fvadm-pw"><input type="password" id="fvAdmPinIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" placeholder="Admin Password"><button type="button" class="fvadm-eye" id="fvAdmEye" aria-label="Show password">👁</button></div>' +
         '<button type="button" class="btn g" id="fvAdmLoginBtn" style="width:100%;margin-top:4px">🔓 Login to Admin Panel</button>' +
         '<div class="fvadm-err" id="fvAdmErr"></div>' +
       '</div>';
@@ -16046,7 +16348,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       if (st && st.mode === 'setup') {
         gateMode = 'setup';
         if (tEl) tEl.textContent = '🔐 First-Run Admin Setup';
-        if (dEl) dEl.textContent = 'Create an Admin password (min 6 characters). Stored securely on the server.';
+        if (dEl) dEl.textContent = 'Create an Admin password (min 6 characters). Stored as a salted PBKDF2 hash.';
         if (bEl) bEl.textContent = '✅ Set Admin Password';
         if (pEl) { pEl.placeholder = 'New Admin Password (min 6 chars)'; pEl.autocomplete = 'new-password'; }
       } else {
@@ -16057,10 +16359,21 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       }
     });
 
+    let eyeTimer = null;
     $('fvAdmEye').onclick = () => {
       const inp = $('fvAdmPinIn');
-      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (eyeTimer) clearTimeout(eyeTimer);
+      if (show) eyeTimer = setTimeout(() => { if (inp && inp.isConnected) inp.type = 'password'; }, 3000);
     };
+    const pinEl = $('fvAdmPinIn');
+    if (pinEl) {
+      ['copy', 'cut', 'contextmenu', 'dragstart'].forEach((ev) => {
+        pinEl.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); if (window.FA_BLOCK_NOTICE) window.FA_BLOCK_NOTICE('🔒 Copying Admin password is blocked.'); });
+      });
+    }
     const submitLogin = async () => {
       const pw = String($('fvAdmPinIn').value || '');
       if (!pw) { $('fvAdmErr').textContent = 'Enter your Admin password.'; return; }
@@ -16076,9 +16389,10 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       if (btn) btn.disabled = false;
       if (!res.ok) {
         $('fvAdmErr').textContent = res.error || 'Wrong password. Try again.';
-        $('fvAdmPinIn').select();
+        if ($('fvAdmPinIn')) $('fvAdmPinIn').value = '';
         return;
       }
+      if ($('fvAdmPinIn')) { $('fvAdmPinIn').value = ''; $('fvAdmPinIn').type = 'password'; }
       admUnlocked = true;
       notify(gateMode === 'setup' ? 'Admin password set and unlocked!' : 'Admin unlocked!');
       renderAdminModal();
@@ -16490,17 +16804,19 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
 
       const fetchAccountInfo = async (uid) => {
         if (!isAdminCloud || !uid || uid === 'local' || String(uid).startsWith('local::')) return null;
-        if (uiSt.userCache[uid]) return uiSt.userCache[uid];
+        if (uiSt.userCache[uid] && uiSt.userCache[uid]._email) return uiSt.userCache[uid];
         try {
           const [uSnap, pSnap] = await Promise.all([
             getDoc(doc(db, 'users', uid)),
             getDoc(doc(db, 'users', uid, 'private', 'info')).catch(() => null)
           ]);
           const data = uSnap.exists() ? { id: uSnap.id, ...uSnap.data() } : null;
-          if (data && pSnap && pSnap.exists()) {
-            data._email = (pSnap.data() || {}).email || '';
+          if (data) {
+            const pEm = (pSnap && pSnap.exists()) ? String((pSnap.data() || {}).email || '').trim().toLowerCase() : '';
+            const selfEm = (fbUser && uid === fbUser.uid && fbUser.email) ? String(fbUser.email).trim().toLowerCase() : '';
+            data._email = pEm || String(data.email || '').trim().toLowerCase() || selfEm || '';
+            uiSt.userCache[uid] = data;
           }
-          if (data) uiSt.userCache[uid] = data;
           return data;
         } catch (_) { return null; }
       };
@@ -16702,7 +17018,16 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
           await batch.commit();
           delete uiSt.userCache[uid];
           if (patch.plan === 'pro' || patch.plan === 'free') {
-            updateDoc(doc(db, 'publicReviews', uid), { pro: patch.plan === 'pro' }).catch(() => {});
+            const nextPlanPro = patch.plan === 'pro' && Number(patch.proTill !== undefined ? patch.proTill : uData.proTill) > Date.now();
+            window.__faRvProDone = window.__faRvProDone || {};
+            delete window.__faRvProDone[uid + ':true'];
+            delete window.__faRvProDone[uid + ':false'];
+            if (typeof window.FA_CLEAR_RV_PLAN_CACHE === 'function') window.FA_CLEAR_RV_PLAN_CACHE();
+            try { if (fbUser && uid === fbUser.uid) sessionStorage.setItem('fa_rv_pro_' + uid, String(nextPlanPro)); } catch (_) {}
+            updateDoc(doc(db, 'publicReviews', uid), { pro: nextPlanPro }).then(() => {
+              window.__faRvProDone[uid + ':' + nextPlanPro] = 1;
+              if (typeof window.FA_CUST_REVIEWS === 'function') window.FA_CUST_REVIEWS();
+            }).catch(() => {});
           }
           try {
             ledgerNote(uid, {
@@ -17142,10 +17467,19 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       if (admTab === 'users') {
         body.innerHTML = '<div class="st" style="padding:14px 4px">Loading users…</div>';
         let cloudUsers = [];
+        const toMs = (v) => {
+          if (!v) return 0;
+          if (typeof v.toMillis === 'function') return v.toMillis();
+          if (typeof v.seconds === 'number') return v.seconds * 1000;
+          const n = Number(v);
+          return Number.isFinite(n) ? n : 0;
+        };
         if (isAdminCloud) {
           try {
-            const qSnap = await getDocs(query(collection(db, 'users'), orderBy('updatedAt', 'desc'), limit(100)));
-            cloudUsers = qSnap.docs.map((d) => ({ id: d.id, ...d.data(), _cloud: true }));
+            const qSnap = await getDocs(query(collection(db, 'users'), limit(100)));
+            cloudUsers = qSnap.docs
+              .map((d) => ({ id: d.id, ...d.data(), _cloud: true }))
+              .sort((a, b) => toMs(b.updatedAt || b.createdAt) - toMs(a.updatedAt || a.createdAt));
           } catch (err) {
             handleFirestoreError(err, OperationType.LIST, 'users');
             return;
@@ -17157,16 +17491,23 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
               const isP = (u.plan === 'pro' && Number(u.proTill) > __nowPro);
               const key = u.id + ':' + isP;
               if (window.__faRvProDone[key]) return;
-              window.__faRvProDone[key] = 1;
-              updateDoc(doc(db, 'publicReviews', u.id), { pro: isP }).catch(() => {});
+              delete window.__faRvProDone[u.id + ':' + (!isP)];
+              updateDoc(doc(db, 'publicReviews', u.id), { pro: isP }).then(() => {
+                window.__faRvProDone[key] = 1;
+              }).catch((err) => {
+                const code = String((err && err.code) || (err && err.message) || '');
+                if (/not-found/i.test(code)) window.__faRvProDone[key] = 1;
+              });
             });
           } catch (_) {}
-          const missing = cloudUsers.filter((u) => !uiSt.userCache[u.id]);
+          const missing = cloudUsers.filter((u) => !uiSt.userCache[u.id] || !uiSt.userCache[u.id]._email);
           if (missing.length) {
             await Promise.allSettled(missing.map(async (u) => {
               const pSnap = await getDoc(doc(db, 'users', u.id, 'private', 'info')).catch(() => null);
-              const em = (pSnap && pSnap.exists()) ? ((pSnap.data() || {}).email || '') : '';
-              uiSt.userCache[u.id] = { ...u, _email: em };
+              const pEm = (pSnap && pSnap.exists()) ? String((pSnap.data() || {}).email || '').trim().toLowerCase() : '';
+              const selfEm = (fbUser && u.id === fbUser.uid && fbUser.email) ? String(fbUser.email).trim().toLowerCase() : '';
+              const em = pEm || String(u.email || '').trim().toLowerCase() || selfEm || '';
+              uiSt.userCache[u.id] = { ...(uiSt.userCache[u.id] || {}), ...u, _email: em };
             }));
           }
         }
@@ -17174,24 +17515,24 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         const cloudByEmail = new Map();
         cloudUsers.forEach((u) => {
           const cached = uiSt.userCache[u.id];
-          const em = normEmail((cached && cached._email) || u._email || '');
+          const em = normEmail((cached && cached._email) || u._email || u.email || (fbUser && u.id === fbUser.uid ? fbUser.email : ''));
           if (em) {
             u._email = em;
             if (!cloudByEmail.has(em)) cloudByEmail.set(em, u);
           }
         });
         const localAccts = getLocalAccounts();
-        const extraLocal = [];
-        localAccts.forEach((l) => {
-          const em = normEmail(l._email || '');
-          if (isAdminCloud && em && cloudByEmail.has(em)) {
-            const cu = cloudByEmail.get(em);
-            if (cu && !cu._localKey && l._localKey) cu._localKey = l._localKey;
-            return;
-          }
-          extraLocal.push(l);
-        });
-        const users = isAdminCloud ? [...cloudUsers, ...extraLocal] : localAccts;
+        if (isAdminCloud) {
+          // Link matching local storage keys to cloud users, but never inject anonymous Guest/Device entries into Cloud Admin users or totals.
+          localAccts.forEach((l) => {
+            const em = normEmail(l._email || '');
+            if (em && cloudByEmail.has(em)) {
+              const cu = cloudByEmail.get(em);
+              if (cu && !cu._localKey && l._localKey) cu._localKey = l._localKey;
+            }
+          });
+        }
+        const users = isAdminCloud ? cloudUsers : localAccts;
         const now = Date.now();
         const proCnt = users.filter((u) => u.plan === 'pro' && Number(u.proTill) > now).length;
         const freeCnt = users.filter((u) => !(u.plan === 'pro' && Number(u.proTill) > now)).length;
@@ -17237,9 +17578,11 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             const isExp = uiSt.expUsers.has(u.id);
             const isFocused = uiSt.focusUid && uiSt.focusUid === u.id;
             const cached = uiSt.userCache[u.id];
-            const emailVal = String((cached && cached._email) || u._email || '').trim();
+            const emailVal = String((cached && cached._email) || u._email || u.email || (fbUser && u.id === fbUser.uid ? fbUser.email : '') || '').trim();
             const rawName = String(u.name || '').trim();
-            const dispName = (rawName && rawName !== emailVal) ? rawName : (emailVal ? emailVal.split('@')[0] : 'User');
+            const dispName = (rawName && rawName !== emailVal && rawName.toLowerCase() !== 'guest / current device')
+              ? rawName
+              : (emailVal ? emailVal.split('@')[0] : 'User');
             const isRmConfirm = uiSt.confirmRemoveUid === u.id;
             const proActive = u.plan === 'pro' && Number(u.proTill) > Date.now();
             const proTillStr = (proActive && Number(u.proTill) > 0) ? (' · Till ' + new Date(u.proTill).toLocaleDateString('en-GB')) : '';
@@ -17281,7 +17624,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
                 '<button type="button" class="fvadm-acctbtn' + (isExp ? ' open' : '') + '" data-uact="utog" aria-expanded="' + (isExp ? 'true' : 'false') + '">' +
                   '<span class="fvadm-ulbl">' +
                     '<span class="fvadm-uname">👤 <b>' + esc(dispName) + '</b></span>' +
-                    (emailVal ? ('<span class="fvadm-umail">📧 ' + esc(emailVal) + '</span>') : '') +
+                    '<span class="fvadm-umail"' + (emailVal ? '' : ' style="opacity:.65;color:var(--mut)"') + '>📧 ' + esc(emailVal || 'No email saved') + '</span>' +
                   '</span>' +
                   '<span class="fvadm-utags">' + srcTag + blkTag + '<span class="fvadm-tag ' + (proActive ? 'ok' : 'pend') + '">' + esc((proActive ? 'pro' : 'free').toUpperCase()) + '</span><span class="fvadm-caret">' + (isExp ? '▲' : '▼') + '</span></span>' +
                 '</button>' +
@@ -18841,6 +19184,7 @@ function start(){
  obs=new MutationObserver(function(ms){
   if(busy)return;
   var l=lang(),li=LI[l];
+  if(li===undefined){obs.takeRecords();return}
   busy=true;
   try{
    ms.forEach(function(m){
@@ -18859,8 +19203,82 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('load',function(){run(document.body)});
 })();
 </script>
-<script id="faRangeFill">(function(){function u(r){var mn=+r.min||0,mx=+r.max||100,v=+r.value;r.style.setProperty('--p',(mx>mn?(v-mn)/(mx-mn)*100:0)+'%')}
+<script id="faRangeFill">(function(){function u(r){var mn=+r.min||0,mx=+r.max||100,v=+r.value,p=(mx>mn?(v-mn)/(mx-mn)*100:0)+'%';if(r.__faP!==p){r.__faP=p;r.style.setProperty('--p',p)}}
 function all(){document.querySelectorAll('input[type=range]:not(.ivr)').forEach(u)}
-document.addEventListener('input',function(e){var t=e.target;if(t&&t.type==='range')u(t)},true);
-setInterval(all,300);all()})();</script>
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.type==='range')u(t)},{capture:true,passive:true});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.type==='range')u(t)},{capture:true,passive:true});
+document.addEventListener('DOMContentLoaded',all);
+window.addEventListener('load',all);
+all()})();</script>
+<script id="faShield">
+(function(){
+ 'use strict';
+ var msgEl=null,tm=null;
+ function showBlock(txt){
+  try{
+   if(!msgEl){
+    msgEl=document.createElement('div');
+    msgEl.id='faBlockMsg';
+    msgEl.setAttribute('role','alert');
+    msgEl.setAttribute('aria-live','assertive');
+    document.body.appendChild(msgEl);
+   }
+   msgEl.textContent=txt||'⛔ Blocked: Code & content copying is disabled.';
+   msgEl.classList.add('on');
+   if(tm)clearTimeout(tm);
+   tm=setTimeout(function(){if(msgEl)msgEl.classList.remove('on')},2200);
+  }catch(_){}
+ }
+ window.FA_BLOCK_NOTICE=showBlock;
+ function isSecretInput(el){
+  if(!el||!el.id)return false;
+  return el.id==='fvAdmPinIn'||el.id==='apiKey';
+ }
+ function isEditableOrAllowed(el){
+  if(!el||!el.closest)return false;
+  if(isSecretInput(el))return false;
+  return !!el.closest('input:not(#fvAdmPinIn):not(#apiKey),textarea,[contenteditable="true"],.copyable,.fvadm-trxbox,.sn-prompt,.sn-kws,[data-allow-copy]');
+ }
+ document.addEventListener('contextmenu',function(e){
+  if(isEditableOrAllowed(e.target))return;
+  e.preventDefault();
+  showBlock('⛔ Blocked: Right-click & code inspection are disabled.');
+ },true);
+ document.addEventListener('copy',function(e){
+  if(isEditableOrAllowed(e.target)||isEditableOrAllowed(document.activeElement))return;
+  e.preventDefault();
+  try{if(e.clipboardData)e.clipboardData.setData('text/plain','Protected by MetaGen FA Pro')}catch(_){}
+  showBlock('⛔ Blocked: Copying app code or UI is disabled.');
+ },true);
+ document.addEventListener('cut',function(e){
+  if(isEditableOrAllowed(e.target)||isEditableOrAllowed(document.activeElement))return;
+  e.preventDefault();
+  showBlock('⛔ Blocked: Cutting protected content is disabled.');
+ },true);
+ document.addEventListener('dragstart',function(e){
+  if(isEditableOrAllowed(e.target))return;
+  e.preventDefault();
+ },true);
+ document.addEventListener('selectstart',function(e){
+  if(isEditableOrAllowed(e.target))return;
+  e.preventDefault();
+ },true);
+ document.addEventListener('keydown',function(e){
+  var k=String(e.key||'').toLowerCase();
+  var mod=e.ctrlKey||e.metaKey;
+  var block=false;
+  if(e.key==='F12'||e.keyCode===123)block=true;
+  else if(mod&&e.shiftKey&&(k==='i'||k==='j'||k==='c'||k==='k'))block=true;
+  else if(e.metaKey&&e.altKey&&(k==='i'||k==='j'||k==='c'||k==='u'))block=true;
+  else if(mod&&(k==='u'||k==='s'||k==='p'))block=true;
+  else if(mod&&(k==='a'||k==='c'||k==='x')&&!isEditableOrAllowed(e.target)&&!isEditableOrAllowed(document.activeElement))block=true;
+  if(block){
+   e.preventDefault();
+   e.stopPropagation();
+   showBlock('⛔ Blocked: Source code view & copying are disabled.');
+   return false;
+  }
+ },true);
+})();
+</script>
 </body></html>

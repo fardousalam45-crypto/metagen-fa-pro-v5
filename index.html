@@ -2135,8 +2135,6 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .fa-stat-c{padding:8px 9px;border-radius:10px;border:1px solid var(--line);background:var(--surf-soft,rgba(255,255,255,.04));text-align:center}
 .fa-stat-c b{display:block;font-size:16px;color:var(--txt);line-height:1.2}
 .fa-stat-c span{display:block;font-size:10px;color:var(--mut);margin-top:2px}
-.fa-notif-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--txt)}
-.fa-notif-row:last-child{border-bottom:0}
 :root[data-skin=fur] .risk-box,:root[data-skin=fur] .ai-usage,:root[data-skin=fur] .draft-box,:root[data-skin=fur] .draft-it,:root[data-skin=fur] .fa-stat-c{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.36);color:#fff}
 :root[data-skin=fur] .risk-it,:root[data-skin=fur] .cp-b{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.42);color:#fff}
 :root[data-skin=fur] .risk-note,:root[data-skin=fur] .risk-it small,:root[data-skin=fur] .draft-it small,:root[data-skin=fur] .fa-stat-c span{color:rgba(255,255,255,.86)}
@@ -7353,14 +7351,6 @@ html:root:root:root:root:root:root #seoTool label.f[style*="margin-top"]{margin-
 html:root:root:root:root:root:root #seoTool .drop{padding:10px 8px!important;border-radius:11px!important;margin-top:6px!important}
 html:root:root:root:root:root:root #seoTool .drop strong{font-size:10px!important}
 html:root:root:root:root:root:root #seoTool .drop span{font-size:7.5px!important}
-#seoTool .seo-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:8.5px}
-#seoTool .seo-strip{display:flex;gap:5px;overflow-x:auto;padding:2px 1px 6px;-webkit-overflow-scrolling:touch}
-#seoTool .seo-th{position:relative;flex:0 0 46px;height:46px;border-radius:7px;overflow:hidden;border:1.5px solid var(--line);cursor:pointer;background:var(--in)}
-#seoTool .seo-th img{width:100%;height:100%;object-fit:cover;display:block}
-#seoTool .seo-th.on{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok-bg)}
-#seoTool .seo-th .n{position:absolute;left:2px;bottom:2px;background:rgba(0,0,0,.65);color:#fff;font-size:6.5px;font-weight:700;border-radius:4px;padding:1px 3px}
-#seoTool .seo-th .ck{position:absolute;right:2px;bottom:2px;background:var(--ok);color:#052;font-size:6.5px;font-weight:800;border-radius:4px;padding:1px 3px}
-#seoTool .seo-th .x{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:8px;line-height:13px;padding:0;cursor:pointer}
 #seoTool .seo-main{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:2px}
 @media(min-width:900px){#seoTool .seo-main{grid-template-columns:minmax(0,1.45fr) minmax(200px,1fr)}}
 #seoTool .seo-stage{width:100%;max-width:192px;margin:0 auto;border-radius:8px;overflow:hidden;background:repeating-conic-gradient(#1b1830 0 25%,#141225 0 50%) 0 0/10px 10px;border:1px solid var(--line)}
@@ -7390,18 +7380,10 @@ html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-webkit
 html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-moz-range-track{height:3.5px!important;border-radius:6px!important}
 html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-moz-range-progress{height:3.5px!important;border-radius:6px!important}
 html:root:root:root:root:root:root #seoTool input[type=range]:not(.ivr)::-moz-range-thumb{width:10px!important;height:10px!important;border-width:2px!important;box-shadow:0 0 7px rgba(139,92,246,.8)!important}
-#seoTool .seo-ba{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
-#seoTool .seo-ba>div{background:repeating-conic-gradient(#1b1830 0 25%,#141225 0 50%) 0 0/10px 10px;border:1px solid var(--line);border-radius:7px;padding:5px;text-align:center;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-#seoTool .seo-ba img,#seoTool .seo-ba canvas{max-width:100%;max-height:156px;width:auto;height:auto;border-radius:4px;display:block}
-#seoTool .seo-ba small{color:var(--mut);font-weight:700;font-size:8px}
 #seoTool .seo-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media(max-width:560px){#seoTool .seo-row{grid-template-columns:1fr}}
 #seoTool .seo-prog{height:6px;border-radius:99px;background:var(--in);border:1px solid var(--line);overflow:hidden;margin-top:7px}
 #seoTool .seo-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1fcf9a,#17b6b0);transition:width .15s}
-#seoTool .seo-nm{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-#seoTool .seo-nm input{flex:1 1 130px;min-width:0}
-#seoTool .seo-fin{font-size:7.5px;color:var(--mut);margin-top:4px;word-break:break-all}
-#seoTool .seo-fin b{color:var(--ok)}
 html:root:root:root:root:root:root #seoTool .btn,html:root:root:root:root:root:root #seoTool .btn.g,html:root:root:root:root:root:root #seoTool .btn.c,html:root:root:root:root:root:root #seoTool .btn.r,html:root:root:root:root:root:root #seoTool .btn.y{padding:4.5px 8px!important;font-size:8.5px!important;border-radius:7px!important;line-height:1.2!important}
 html:root:root:root:root:root:root #seoTool .p input[type=text],html:root:root:root:root:root:root #seoTool .p select{padding:4.5px 7px!important;font-size:8.5px!important;border-radius:7px!important}
 html:root:root:root:root:root:root #seoTool #seoBg{height:25px!important;border-radius:6px!important;padding:2px!important}
@@ -7436,13 +7418,18 @@ html:root:root:root:root:root:root #seoTool .seo-fmtpill select{width:auto!impor
 #seoTool .seo-qb.run{background:#fef3c7;color:#b45309}
 #seoTool .seo-qb.ok{background:#d1fae5;color:#047857}
 #seoTool .seo-qb.err{background:#fee2e2;color:#b91c1c}
-#seoTool .seo-qinfo{flex:1;min-width:0}
+#seoTool .seo-qinfo{flex:0 1 auto;min-width:68px;max-width:34%}
 #seoTool .seo-qn{font-size:9px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #seoTool .seo-qs{font-size:7.5px;color:var(--mut);display:flex;align-items:center;gap:4px;margin-top:1px}
 #seoTool .seo-qs::before{content:"";width:5px;height:5px;border-radius:50%;background:#64748b;flex:none}
 #seoTool .seo-qs.run{color:#fbbf24}#seoTool .seo-qs.run::before{background:#fbbf24}
 #seoTool .seo-qs.ok{color:#34d399}#seoTool .seo-qs.ok::before{background:#34d399}
 #seoTool .seo-qs.err{color:#f87171}#seoTool .seo-qs.err::before{background:#f87171}
+#seoTool .seo-qseo{flex:1;min-width:0;min-height:28px;padding:4px 7px;border-radius:7px;border:1px dashed rgba(139,92,246,.3);background:rgba(139,92,246,.05);display:flex;align-items:center;font-size:8.5px;line-height:1.25;color:rgba(148,163,184,.58);overflow:hidden}
+#seoTool .seo-qseo span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#seoTool .seo-qseo.has{border-style:solid;border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.08);color:#34d399;font-weight:700}
+#seoTool .seo-qseo.run{border-style:solid;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.07);color:#fbbf24}
+#seoTool .seo-qseo.err{border-style:solid;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.07);color:#f87171}
 #seoTool .seo-qx{width:30px;height:24px;border-radius:99px;border:1px solid #8b5cf6;background:rgba(20,16,42,.9);color:#f8fafc;font-size:11px;line-height:1;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
 </style>
  <div class="p">
@@ -7452,8 +7439,6 @@ html:root:root:root:root:root:root #seoTool .seo-fmtpill select{width:auto!impor
   <div class="st" id="seoSt"></div>
  </div>
  <div class="p" id="seoWork" style="display:none">
-  <div class="seo-hd"><b id="seoCnt">0 / 100 images</b><button type="button" class="btn r" id="seoClr" style="padding:6px 12px;font-size:13px">Clear all</button></div>
-  <div class="seo-strip" id="seoStrip"></div>
   <div class="seo-main">
    <div>
     <div class="seo-stage"><canvas id="seoStage"></canvas></div>
@@ -7472,44 +7457,7 @@ html:root:root:root:root:root:root #seoTool .seo-fmtpill select{width:auto!impor
     <div class="seo-seg" id="seoMode"><button type="button" data-m="crop">✂ Crop</button><button type="button" data-m="fit">⛶ Fit</button><button type="button" data-m="stretch">↔ Stretch</button></div>
     <div class="st" id="seoModeHint" style="margin-top:6px"></div>
     <div class="sl"><div><b>Zoom</b><span id="seoZv">100%</span></div><input type="range" id="seoZoom" min="20" max="400" value="100"></div>
-    <div class="sl"><div><b>Rotation</b><span id="seoRv">0°</span></div><input type="range" id="seoRot" min="-180" max="180" value="0"></div>
    </div>
-  </div>
- </div>
- <div class="p" id="seoPrev" style="display:none">
-  <h2>👁️ Before &amp; After Preview</h2>
-  <div class="seo-ba"><div><img id="seoBefore" alt="Before"><small>Before</small></div><div><canvas id="seoAfter"></canvas><small>After (live)</small></div></div>
-  <div class="st" id="seoInfo"></div>
- </div>
- <div class="p" id="seoNmBox" style="display:none">
-  <h2>🏷️ SEO Filename</h2>
-  <div class="seo-nm"><input type="text" id="seoName" maxlength="100" placeholder="ai-generated-seo-filename" autocomplete="off" spellcheck="false">
-   <button type="button" class="btn g" id="seoGen">✨ AI Generate</button>
-   <button type="button" class="btn c" id="seoCopy">📋 Copy</button>
-   <button type="button" class="btn y" id="seoRen">✏️ Rename</button></div>
-  <div class="seo-fin" id="seoFin"></div>
-  <div class="seo-mctrl">
-   <div class="seo-mrow">
-    <label class="seo-fmtpill" for="seoCsvFmt">CSV EXPORT AS: <select id="seoCsvFmt"><option value="orig">Original</option><option value="comma">Comma</option><option value="semi">Semicolon</option></select></label>
-    <button type="button" class="btn y" id="seoMetaClean">🧹 Clean All</button>
-   </div>
-   <div class="seo-mrow">
-    <button type="button" class="btn y" id="seoStop" disabled>Stop</button>
-    <button type="button" class="btn g" id="seoGenAll">Generate</button>
-    <button type="button" class="seo-tgbtn on" id="seoAutoToggle" aria-pressed="true">SEO <i></i></button>
-   </div>
-   <div class="seo-mrow">
-    <span class="seo-fac u">📁 Uploaded <b id="seoFacU">0</b></span>
-    <span class="seo-fac p">⏳ Processing <b id="seoFacP">0</b> <i id="seoFacD">(0/0)</i></span>
-    <span class="seo-fac s">✅ Success <b id="seoFacS">0</b></span>
-    <span class="seo-fac r">❌ Rejected <b id="seoFacR">0</b></span>
-   </div>
-   <div class="seo-mrow">
-    <button type="button" class="btn" id="seoCsvDl" disabled>Download CSV</button>
-    <button type="button" class="btn c" id="seoEmbDl" disabled>Download Embedded File</button>
-   </div>
-   <div class="seo-qst" id="seoQueueSt">No images uploaded yet.</div>
-   <div class="seo-qlist" id="seoQueue"></div>
   </div>
  </div>
  <div class="p" id="seoExpBox" style="display:none">
@@ -7528,12 +7476,35 @@ html:root:root:root:root:root:root #seoTool .seo-fmtpill select{width:auto!impor
    <div style="display:flex;align-items:flex-end"><div class="st" id="seoMpHint" style="margin:0!important"></div></div>
   </div>
   <div class="act" style="margin-top:14px">
-   <button type="button" class="btn g" id="seoExp">⬇ Download this image</button>
    <button type="button" class="btn c" id="seoApply">Apply ratio &amp; mode to all</button>
-   <button type="button" class="btn y" id="seoZip">📦 Export all as ZIP</button>
   </div>
   <div class="seo-prog"><i id="seoBar"></i></div>
   <div class="st" id="seoPt"></div>
+ </div>
+ <div class="p" id="seoNmBox" style="display:none">
+  <h2>🏷️ SEO Filename</h2>
+  <div class="seo-mctrl">
+   <div class="seo-mrow">
+    <label class="seo-fmtpill" for="seoCsvFmt">CSV EXPORT AS: <select id="seoCsvFmt"><option value="orig">Original</option><option value="comma">Comma</option><option value="semi">Semicolon</option></select></label>
+    <button type="button" class="btn y" id="seoMetaClean">🧹 Clean All</button>
+   </div>
+   <div class="seo-mrow">
+    <button type="button" class="btn y" id="seoStop" disabled>Stop</button>
+    <button type="button" class="btn g" id="seoGenAll">Generate</button>
+    <button type="button" class="seo-tgbtn on" id="seoAutoToggle" aria-pressed="true">SEO <i></i></button>
+   </div>
+   <div class="seo-mrow">
+    <span class="seo-fac u">📁 Uploaded <b id="seoFacU">0</b></span>
+    <span class="seo-fac p">⏳ Processing <b id="seoFacP">0</b> <i id="seoFacD">(0/0)</i></span>
+    <span class="seo-fac s">✅ Success <b id="seoFacS">0</b></span>
+    <span class="seo-fac r">❌ Rejected <b id="seoFacR">0</b></span>
+   </div>
+   <div class="seo-mrow">
+    <button type="button" class="btn c" id="seoEmbDl" disabled>Download Embedded File</button>
+   </div>
+   <div class="seo-qst" id="seoQueueSt">No images uploaded yet.</div>
+   <div class="seo-qlist" id="seoQueue"></div>
+  </div>
  </div>
 </div>
 <div id="relTool" style="display:none">
@@ -15261,28 +15232,17 @@ async function upBuildBlob(u,f){
     [[f.x,f.y],[f.x+f.w,f.y],[f.x,f.y+f.h],[f.x+f.w,f.y+f.h]].forEach(function(p){X.beginPath();X.rect(p[0]-5,p[1]-5,10,10);X.fill();X.stroke()})}}
   function preview(){
    var it=cur();if(!it||!it.proxy)return;
-   var fmt=$('seoFmt').value,A=$('seoAfter'),info=$('seoInfo'),b4=fmtSize(it.file.size),mh=$('seoMpHint');
+   var fmt=$('seoFmt').value,mh=$('seoMpHint');
    sizeStage();ensureInit(it);
-   if(fmt==='orig'){
-    var k0=Math.min(1,440/Math.max(it.nw,it.nh));A.width=Math.max(1,Math.round(it.nw*k0));A.height=Math.max(1,Math.round(it.nh*k0));
-    var a0=A.getContext('2d');a0.clearRect(0,0,A.width,A.height);a0.drawImage(it.proxy,0,0,A.width,A.height);
-    info.innerHTML='Before '+it.nw+'×'+it.nh+' ('+mpFmt(it.nw,it.nh)+') · '+b4+' → Original file kept as-is (switch to JPG/PNG/WEBP to upscale).'+(mpBadge(it.nw,it.nh));
-    if(mh)mh.textContent='Format is "Original" — no resizing applied.';return}
-   var sz=outSize(it),p=Math.min(1,440/Math.max(sz.w,sz.h)),w=Math.max(1,Math.round(sz.w*p)),h=Math.max(1,Math.round(sz.h*p));
-   var c=renderTo(it,w,h,fmt,it.proxy);
-   A.width=w;A.height=h;A.getContext('2d').drawImage(c,0,0);
-   info.innerHTML='Before '+it.nw+'×'+it.nh+' ('+mpFmt(it.nw,it.nh)+') · '+b4+' → After '+sz.w+'×'+sz.h+' ('+mpFmt(sz.w,sz.h)+') · '+fmt.toUpperCase()+(sz.upscaled?' · auto-upscaled':'')+(sz.capped?' (reduced to fit device limits)':'')+' '+mpBadge(sz.w,sz.h);
-   if(mh){
-    var mval=minMpVal();
-    mh.textContent=sz.upscaled?'Auto-upscaled to '+mpFmt(sz.w,sz.h)+' so Dreamstime/stock accepts it (no cropping).':(mval>0?'Images already ≥ '+mval+' MP keep full original resolution.':'Min MP auto-upscale is off.')}}
+   if(!mh)return;
+   if(fmt==='orig'){mh.textContent='Format is "Original" — no resizing applied.';return}
+   var sz=outSize(it),mval=minMpVal();
+   mh.textContent=sz.upscaled?'Auto-upscaled to '+mpFmt(sz.w,sz.h)+' so Dreamstime/stock accepts it (no cropping).':(mval>0?'Images already ≥ '+mval+' MP keep full original resolution.':'Min MP auto-upscale is off.')}
   function req(){if(S.raf)return;S.raf=requestAnimationFrame(function(){S.raf=0;draw();preview()})}
 
   /* ---------- UI sync ---------- */
   var HINTS={crop:'Drag the green box to move it, drag a corner to resize. Drag outside the box to move the image. Mouse wheel zooms.',fit:'Fit mode: the whole image stays visible. Empty areas stay transparent (PNG/WEBP) or use the background colour (JPG).',stretch:'Stretch mode forces the image into the ratio and can distort it. Use only when you need it.'};
-  function syncName(){
-   var it=cur();if(!it)return;
-   if(document.activeElement!==$('seoName'))$('seoName').value=it.seo||'';
-   $('seoFin').innerHTML='File will be saved as: <b>'+nameBase(it).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'.'+extNow(it)+'</b>'}
+  function syncName(){}
   function syncUi(){
    var it=cur();if(!it)return;
    [].forEach.call($('seoRatios').children,function(b){b.classList.toggle('on',b.getAttribute('data-r')===it.ratio)});
@@ -15293,11 +15253,9 @@ async function upBuildBlob(u,f){
    $('seoModeHint').textContent=it.mode==='stretch'?HINTS.stretch:(it.mode==='fit'?HINTS.fit:'');
    $('seoHint').textContent=it.mode==='crop'?HINTS.crop:'';
    var z=Math.round(it.zoom*100);$('seoZoom').value=z;$('seoZv').textContent=z+'%';$('seoZl').textContent=z+'%';
-   $('seoRot').value=Math.round(it.rot);$('seoRv').textContent=Math.round(it.rot)+'°';
-   if($('seoBefore').getAttribute('data-u')!==it.url){$('seoBefore').setAttribute('data-u',it.url);$('seoBefore').src=it.url}
    syncName();
-   $('seoZoom').disabled=it.mode==='stretch';$('seoRot').disabled=false;
-   syn=1;['seoZoom','seoRot','seoQ'].forEach(function(id){var r=$(id);if(r)r.dispatchEvent(new Event('input'))});syn=0}
+   $('seoZoom').disabled=it.mode==='stretch';
+   syn=1;['seoZoom','seoQ'].forEach(function(id){var r=$(id);if(r)r.dispatchEvent(new Event('input'))});syn=0}
   function syncCounters(){
    var tot=S.items.length,ok=0,err=0;
    S.items.forEach(function(x){if(x.metaStatus==='ok'||x.seo)ok++;else if(x.metaStatus==='err')err++});
@@ -15306,7 +15264,6 @@ async function upBuildBlob(u,f){
    if($('seoFacD'))$('seoFacD').textContent='('+S.procDone+'/'+S.procTot+')';
    if($('seoFacS'))$('seoFacS').textContent=ok;
    if($('seoFacR'))$('seoFacR').textContent=err;
-   if($('seoCsvDl'))$('seoCsvDl').disabled=S.busy||!tot;
    if($('seoEmbDl'))$('seoEmbDl').disabled=S.busy||!tot}
   function escQ(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function renderQueue(){
@@ -15319,18 +15276,15 @@ async function upBuildBlob(u,f){
     var stKey=it.metaStatus==='run'?'run':((it.metaStatus==='ok'||it.seo)?'ok':(it.metaStatus==='err'?'err':''));
     var badge=stKey==='run'?'…':(stKey==='ok'?'✓':(stKey==='err'?'!':'−'));
     var label=stKey==='run'?'Processing…':(stKey==='ok'?'Done':(stKey==='err'?'Failed':'Waiting'));
-    var name=(it.seo&&$('seoNameSrc')&&$('seoNameSrc').value==='seo')?(it.seo+'.'+extNow(it)):it.file.name;
-    return '<div class="seo-qi'+(i===S.cur?' on':'')+'" data-qi="'+i+'"><img src="'+it.url+'" alt="" loading="lazy"><span class="seo-qb '+stKey+'">'+badge+'</span><div class="seo-qinfo"><div class="seo-qn">'+escQ(name)+'</div><div class="seo-qs '+stKey+'">'+label+'</div></div><button type="button" class="seo-qx" data-qx="'+i+'" aria-label="Remove">×</button></div>'}).join('')}
-  function renderStrip(){
-   var s=$('seoStrip');
-   s.innerHTML=S.items.map(function(it,i){
-    return '<div class="seo-th'+(i===S.cur?' on':'')+'" data-i="'+i+'" title="'+it.file.name.replace(/"/g,'')+'"><img src="'+it.url+'" alt="" loading="lazy"><span class="n">'+(i+1)+(it.ratio!=='orig'?' · '+(it.ratio==='custom'?it.cw+'×'+it.ch:it.ratio):'')+'</span>'+(it.seo?'<span class="ck">SEO</span>':'')+'<button type="button" class="x" data-x="'+i+'" aria-label="Remove">×</button></div>'}).join('');
-   $('seoCnt').textContent=S.items.length+' / '+MAX+' images';
-   syncCounters();renderQueue()}
-  function showPanels(on){['seoWork','seoPrev','seoNmBox','seoExpBox'].forEach(function(id){$(id).style.display=on?'':'none'})}
+    var origName=it.file.name;
+    var seoTxt=it.seo?(it.seo+'.'+extNow(it)):(stKey==='run'?'Generating SEO name…':(stKey==='err'?'Failed':'SEO name will appear here'));
+    var seoCls=it.seo?'has':(stKey==='run'?'run':(stKey==='err'?'err':''));
+    return '<div class="seo-qi'+(i===S.cur?' on':'')+'" data-qi="'+i+'"><img src="'+it.url+'" alt="" loading="lazy"><span class="seo-qb '+stKey+'">'+badge+'</span><div class="seo-qinfo"><div class="seo-qn" title="'+escQ(origName)+'">'+escQ(origName)+'</div><div class="seo-qs '+stKey+'">'+label+'</div></div><div class="seo-qseo '+seoCls+'" title="'+escQ(seoTxt)+'"><span>'+escQ(seoTxt)+'</span></div><button type="button" class="seo-qx" data-qx="'+i+'" aria-label="Remove">×</button></div>'}).join('')}
+  function renderStrip(){syncCounters();renderQueue()}
+  function showPanels(on){['seoWork','seoNmBox','seoExpBox'].forEach(function(id){$(id).style.display=on?'':'none'})}
   function setBusy(){
    var b=S.busy;
-   ['seoExp','seoApply','seoZip','seoGen','seoClr','seoRen','seoMetaClean','seoCsvDl','seoEmbDl'].forEach(function(id){if($(id))$(id).disabled=b||(id==='seoCsvDl'||id==='seoEmbDl'?!S.items.length:false)});
+   ['seoApply','seoMetaClean','seoEmbDl'].forEach(function(id){if($(id))$(id).disabled=b||(id==='seoEmbDl'?!S.items.length:false)});
    if($('seoStop'))$('seoStop').disabled=!b;
    if($('seoGenAll'))$('seoGenAll').disabled=b;
    $('seoFiles').disabled=b;
@@ -15373,15 +15327,6 @@ async function upBuildBlob(u,f){
   ['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.style.borderColor=''})});
   dz.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files)});
 
-  $('seoStrip').onclick=function(e){
-   var x=e.target.closest('[data-x]');
-   if(x){
-    if(S.busy)return;
-    var i=+x.getAttribute('data-x'),it=S.items[i];if(!it)return;
-    URL.revokeObjectURL(it.url);S.items.splice(i,1);
-    if(!S.items.length){S.cur=-1;showPanels(false);renderStrip();st('');return}
-    select(Math.min(i,S.items.length-1));return}
-   var t=e.target.closest('[data-i]');if(t&&!S.busy)select(+t.getAttribute('data-i'))};
   if($('seoQueue'))$('seoQueue').onclick=function(e){
    var x=e.target.closest('[data-qx]');
    if(x){
@@ -15391,10 +15336,6 @@ async function upBuildBlob(u,f){
     if(!S.items.length){S.cur=-1;showPanels(false);renderStrip();st('');return}
     select(Math.min(i,S.items.length-1));return}
    var r=e.target.closest('[data-qi]');if(r&&!S.busy)select(+r.getAttribute('data-qi'))};
-  $('seoClr').onclick=function(){
-   if(S.busy)return;
-   S.items.forEach(function(x){URL.revokeObjectURL(x.url)});S.items=[];S.cur=-1;
-   showPanels(false);renderStrip();st('');prog(0,'')};
 
   /* ---------- ratio cards & controls ---------- */
   $('seoRatios').innerHTML=RATIOS.map(function(r){return '<button type="button" class="seo-rc" data-r="'+r[0]+'">'+ICON+'<b>'+r[1]+'</b><small>'+r[2]+'</small></button>'}).join('');
@@ -15417,11 +15358,10 @@ async function upBuildBlob(u,f){
   $('seoZm').onclick=function(){var it=cur();if(it)setZoom(it.zoom/1.15)};
   $('seoZp').onclick=function(){var it=cur();if(it)setZoom(it.zoom*1.15)};
   function setRot(d){var it=cur();if(!it)return;d=((d+180)%360+360)%360-180;it.rot=d;if(it.ratio==='orig')resetBox(it);syncUi();req()}
-  $('seoRot').oninput=function(){var it=cur();if(!it||syn)return;it.rot=+this.value;$('seoRv').textContent=this.value+'°';if(it.ratio==='orig')resetBox(it);req()};
   $('seoRl').onclick=function(){var it=cur();if(it)setRot(it.rot-90)};
   $('seoRr').onclick=function(){var it=cur();if(it)setRot(it.rot+90)};
   $('seoRst').onclick=function(){var it=cur();if(!it)return;it.zoom=1;it.rot=0;it.px=it.py=0;resetBox(it);syncUi();req()};
-  $('seoFmt').onchange=function(){syncName();req()};
+  $('seoFmt').onchange=function(){syncName();renderQueue();req()};
   $('seoNameSrc').onchange=syncName;
   $('seoQ').oninput=function(){if(syn)return;$('seoQv').textContent=this.value+'%';req()};
   $('seoOW').oninput=req;$('seoBg').oninput=req;
@@ -15462,19 +15402,6 @@ async function upBuildBlob(u,f){
   window.addEventListener('resize',function(){if(cur()&&$('seoTool').style.display!=='none')req()},{passive:true});
 
   /* ---------- SEO filename ---------- */
-  $('seoName').oninput=function(){var it=cur();if(!it)return;it.seo=slug(this.value,90);renderStrip();$('seoFin').innerHTML='File will be saved as: <b>'+(nameBase(it)).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'.'+extNow(it)+'</b>'};
-  $('seoName').onchange=function(){var it=cur();if(it){this.value=it.seo;syncName()}};
-  $('seoRen').onclick=function(){
-   var it=cur();if(!it)return;
-   var s=slug($('seoName').value,90);
-   if(!s){st('Type a filename first (letters and numbers).',1);return}
-   it.seo=s;$('seoName').value=s;syncName();renderStrip();
-   st('✏️ Renamed to '+s+'.'+extNow(it)+' (your original file is not changed).')};
-  $('seoCopy').onclick=async function(){
-   var it=cur();if(!it)return;
-   var t=nameBase(it)+'.'+extNow(it);
-   try{await navigator.clipboard.writeText(t)}catch(e){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
-   if(typeof window.FA_TOAST==='function')window.FA_TOAST('Copied: '+t);else st('Copied: '+t)};
   function syncSeoToggle(on){
    var b=$('seoAutoToggle');
    if(b){b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',on?'true':'false')}
@@ -15487,7 +15414,6 @@ async function upBuildBlob(u,f){
    if(S.busy||!S.items.length)return;
    S.items.forEach(function(x){x.seo='';x.title='';x.kw='';x.metaStatus=''});
    S.procN=0;S.procDone=0;S.procTot=0;
-   if($('seoName'))$('seoName').value='';
    renderStrip();syncName();
    st('🧹 Cleared all generated SEO filenames & metadata (uploaded images kept).')};
   if($('seoStop'))$('seoStop').onclick=function(){
@@ -15511,13 +15437,6 @@ async function upBuildBlob(u,f){
     if(typeof window.FA_ASK_KEY==='function')window.FA_ASK_KEY(fn);else st('Please set your own API key first.',1);
     return true}
    return false}
-  $('seoGen').onclick=async function(){
-   var it=cur();if(!it||S.busy)return;
-   if(needKey(function(){$('seoGen').onclick()}))return;
-   it.metaStatus='run';S.busy=true;S.procN=1;S.procDone=0;S.procTot=1;setBusy();renderQueue();st('🤖 AI is reading the image…');
-   try{var r=await genOne(it);if(r==='ok'){S.procDone=1;syncName();renderStrip();st('✅ SEO filename ready: '+it.seo)}else if(it.metaStatus==='run')it.metaStatus=''}
-   catch(e){it.metaStatus='err';renderStrip();st('AI failed: '+((e&&e.message)||'error'),1)}
-   finally{S.busy=false;S.procN=0;setBusy();renderQueue()}};
   $('seoGenAll').onclick=async function(){
    if(S.busy||!S.items.length)return;
    if(needKey(function(){$('seoGenAll').onclick()}))return;
@@ -15538,19 +15457,6 @@ async function upBuildBlob(u,f){
     prog(1,'');$('seoBar').style.width='0';
     st((S.stop?'Stopped. ':'✅ ')+done+' SEO filename(s) generated'+(fail?', '+fail+' failed':'')+'.',!!fail&&!done)}
    finally{S.busy=false;S.stop=false;S.procN=0;if($('seoStop'))$('seoStop').textContent='Stop';setBusy();syncName();renderQueue()}};
-  function csvCell(v){var s=String(v==null?'':v).replace(/\r?\n/g,' ');return '"'+s.replace(/"/g,'""')+'"'}
-  if($('seoCsvDl'))$('seoCsvDl').onclick=async function(){
-   if(!S.items.length)return;
-   var f=$('seoCsvFmt')?$('seoCsvFmt').value:'orig';
-   var sep=f==='semi'?';':',';
-   var used={},rows=[['Filename','Title','Keywords','Width','Height','MP']];
-   S.items.forEach(function(it){
-    var ext=extNow(it),nm=uniq(nameBase(it),ext,used);
-    var sz=outSize(it);
-    rows.push([nm,it.title||it.seo.replace(/-/g,' ')||baseName(it.file.name),it.kw||'',sz.w,sz.h,((sz.w*sz.h)/1e6).toFixed(2)])});
-   var csv='\uFEFF'+rows.map(function(r){return r.map(csvCell).join(sep)}).join('\r\n');
-   var ok=typeof save==='function'?await save('metagen-seo-metadata-'+S.items.length+'.csv',new Blob([csv],{type:'text/csv;charset=utf-8'})):false;
-   if(ok!==false){st('✅ CSV downloaded ('+S.items.length+' row(s), '+(sep===';'?'semicolon':'comma')+' separated).');try{window.FA_STATS&&window.FA_STATS.inc('exportsDone',1)}catch(_){}}};
   if($('seoEmbDl'))$('seoEmbDl').onclick=async function(){
    if(S.busy||!S.items.length)return;
    if(S.items.length>1&&!window.JSZip){st('ZIP library not loaded. Reload the page.',1);return}
@@ -15589,39 +15495,6 @@ async function upBuildBlob(u,f){
    var it=cur();if(!it)return;
    S.items.forEach(function(x){if(x===it)return;x.ratio=it.ratio;x.cw=it.cw;x.ch=it.ch;x.mode=it.mode;x.zoom=1;x.rot=0;x.px=x.py=0;x.fx=undefined});
    renderStrip();st('✅ Ratio '+(it.ratio==='custom'?it.cw+'×'+it.ch:it.ratio)+' and '+it.mode+' mode applied to all '+S.items.length+' image(s). Pick any image to fine-tune it.')};
-  $('seoExp').onclick=async function(){
-   var it=cur();if(!it||S.busy)return;
-   S.busy=true;setBusy();prog(.3,'Rendering full quality…');
-   try{
-    var r=await exportItem(it,{});
-    var ok=typeof save==='function'?await save(r.name,r.blob):false;
-    prog(1,'');$('seoBar').style.width='0';
-    if(ok!==false){st('✅ Saved '+r.name+(r.w?' ('+r.w+'×'+r.h+', '+mpFmt(r.w,r.h)+', '+fmtSize(r.blob.size)+')':'')+(r.capped?' — reduced to fit device limits.':''));try{window.FA_STATS&&window.FA_STATS.inc('exportsDone',1)}catch(_){}}}
-   catch(e){prog(0,'');st('Export failed: '+((e&&e.message)||'error'),1)}
-   finally{S.busy=false;setBusy()}};
-  $('seoZip').onclick=async function(){
-   if(S.busy||!S.items.length)return;
-   if(S.items.length>1&&!window.JSZip){st('ZIP library not loaded. Reload the page.',1);return}
-   S.busy=true;setBusy();
-   var used={},z=window.JSZip?new JSZip():null,n=S.items.length,last=null,capped=0;
-   try{
-    for(var i=0;i<n;i++){
-     prog(i/n,'Processing '+(i+1)+' of '+n+'… '+S.items[i].file.name);
-     await tick();
-     var r=await exportItem(S.items[i],used);
-     if(r.capped)capped++;
-     if(n===1)last=r;else z.file(r.name,r.blob)}
-    var ok;
-    if(n===1){ok=await save(last.name,last.blob)}
-    else{
-     prog(.98,'Packing ZIP…');
-     var zb=await z.generateAsync({type:'blob',compression:'STORE'},function(m){prog(.98+m.percent/5000,'Packing ZIP… '+Math.round(m.percent)+'%')});
-     ok=await save('metagen-seo-images-'+n+'.zip',zb)}
-    prog(1,'');
-    if(ok!==false){st('✅ '+n+' image(s) exported'+(n>1?' as ZIP':'')+'.'+(capped?' '+capped+' reduced to fit device limits.':''));try{window.FA_STATS&&window.FA_STATS.inc('exportsDone',1)}catch(_){}}
-    setTimeout(function(){$('seoBar').style.width='0'},1200)}
-   catch(e){prog(0,'');st('Batch export failed: '+((e&&e.message)||'error'),1)}
-   finally{S.busy=false;setBusy()}};
  })();
 
  // 5) Model & Property Release PDF Generator (Pure Client-Side PDF 1.4 + E-Signature)
@@ -16767,12 +16640,6 @@ function getShareApkUrl(){
  +'<div id="fvStatProvUsage"></div>'
  +'<div class="fa-day-wrap"><div class="fa-day-hd"><b>Daily breakdown</b><span id="fvStatDayMeta"></span></div><div id="fvStatDays"></div></div>'
  +'</div>'
- +'<div class="p" id="fvNotifCard" style="--cn:255,180,60"><h2>🔔 Notification Preferences</h2>'
- +'<div class="fa-notif-row"><span>Batch complete alert</span><input type="checkbox" class="sw" id="nfBatchDone"></div>'
- +'<div class="fa-notif-row"><span>Failed task alert</span><input type="checkbox" class="sw" id="nfTaskFail"></div>'
- +'<div class="fa-notif-row"><span>Low points alert</span><input type="checkbox" class="sw" id="nfLowPts"></div>'
- +'<div class="fa-notif-row"><span>Pro expiry reminder</span><input type="checkbox" class="sw" id="nfProRem"></div>'
- +'</div>'
  +'<div class="p" style="--cn:30,195,255"><h2>📤 Share APK</h2>'
  +'<div class="st fvapk-desc">Share MetaGen FA Pro easily so anyone can open, install &amp; use the app on any social media.</div>'
  +'<button type="button" class="btn g fvapk-btn" id="fvShareApkBtn">📤 Share APK (All Social Media)</button>'
@@ -16909,14 +16776,6 @@ function getShareApkUrl(){
   toast('Clearing cache & loading latest version…');
   setTimeout(function(){window.FA_CLEAR_CACHE_REFRESH&&window.FA_CLEAR_CACHE_REFRESH()},250);
  };
- (function(){
-  if(!window.FA_NOTIF_PREFS)return;
-  var np=window.FA_NOTIF_PREFS.get();
-  [['nfBatchDone','batchDone'],['nfTaskFail','taskFailed'],['nfLowPts','lowPts'],['nfProRem','proRemind']].forEach(function(pair){
-   var el=q(pair[0]);if(!el)return;el.checked=np[pair[1]]!==false;
-   el.onchange=function(){var p={};p[pair[1]]=!!el.checked;window.FA_NOTIF_PREFS.set(p)};
-  });
- })();
  q('fvDelOpen').onclick=function(){
   runTr({tag:'DATA & PRIVACY',title:'Opening privacy controls...',sub:'Preparing account & data deletion.'},function(){delBox.classList.add('on')});
  };

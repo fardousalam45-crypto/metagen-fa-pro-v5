@@ -13784,7 +13784,7 @@ function renderHelp(){
   var revTxt=String(r.text||'').slice(0,600);
   await Promise.all([
    ctx.fs.setDoc(ctx.fs.doc(ctx.db,'appReviews',c.uid),{ownerId:c.uid,email:String(c.email||'').slice(0,160),name:pubNm.slice(0,80),rating:r.rating,review:revTxt,updatedAt:ctx.fs.serverTimestamp()},{merge:true}),
-   ctx.fs.setDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),{ownerId:c.uid,name:pubNm,rating:r.rating,review:revTxt,updatedAt:ctx.fs.serverTimestamp()},{merge:true})
+   ctx.fs.setDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),{ownerId:c.uid,name:pubNm,rating:r.rating,review:revTxt,pro:((typeof isProActive==='function')&&isProActive())?true:false,updatedAt:ctx.fs.serverTimestamp()},{merge:true})
   ]);
   /* extra display info for the public Customer Reviews list (non-fatal if rules reject it) */
   try{
@@ -13793,8 +13793,19 @@ function renderHelp(){
   }catch(e){}
   return 'ok';
  }
+ window.FA_REVIEW_PRO_SYNC=async function(){
+  try{
+   var ctx=await window.FA_FB_CTX();var c=ctx.user;
+   if(!c||!c.emailVerified)return;
+   var isPro=(typeof isProActive==='function')&&isProActive()?true:false;
+   var gk='fa_rv_pro_'+c.uid;
+   if(sessionStorage.getItem(gk)===String(isPro))return;
+   await ctx.fs.updateDoc(ctx.fs.doc(ctx.db,'publicReviews',c.uid),{pro:isPro});
+   sessionStorage.setItem(gk,String(isPro));
+  }catch(e){}
+ };
  window.FA_REVIEW_SYNC=function(){
-  var r=load();if(!r||r.synced)return Promise.resolve('none');
+  var r=load();if(!r||r.synced){try{window.FA_REVIEW_PRO_SYNC()}catch(e){}return Promise.resolve('none')}
   return cloudSend(r).then(function(st){if(st==='ok'){r.synced=true;save(r)}return st}).catch(function(){return 'error'});
  };
  window.FA_OPEN_REVIEW=function(focus,pre){
@@ -13894,7 +13905,8 @@ function renderHelp(){
   var box=q('fvCrList'),ct=q('fvCrCt');if(!box)return;
   try{
    var c=await window.FA_FB_CTX();
-   var snap=await c.fs.getDocs(c.fs.query(c.fs.collection(c.db,'publicReviews'),c.fs.orderBy('updatedAt','desc'),c.fs.limit(50)));
+   try{window.FA_REVIEW_PRO_SYNC()}catch(e){}
+    var snap=await c.fs.getDocs(c.fs.query(c.fs.collection(c.db,'publicReviews'),c.fs.orderBy('updatedAt','desc'),c.fs.limit(50)));
    var list=[];
    snap.docs.forEach(function(d){var x=d.data()||{};var r=Number(x.rating);if(!(r>=1&&r<=5))return;
     list.push({rating:r,text:String(x.review||'').trim(),name:String(x.name||'Member').replace(/@.*/,'').trim()||'Member',pic:String(x.pic||''),pro:x.pro===true,ts:(x.updatedAt&&x.updatedAt.toMillis)?x.updatedAt.toMillis():0})});
@@ -16689,6 +16701,9 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
           }
           await batch.commit();
           delete uiSt.userCache[uid];
+          if (patch.plan === 'pro' || patch.plan === 'free') {
+            updateDoc(doc(db, 'publicReviews', uid), { pro: patch.plan === 'pro' }).catch(() => {});
+          }
           try {
             ledgerNote(uid, {
               newPts: typeof patch.pts === 'number' ? patch.pts : undefined,
@@ -17135,6 +17150,17 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
             handleFirestoreError(err, OperationType.LIST, 'users');
             return;
           }
+          try {
+            const __nowPro = Date.now();
+            window.__faRvProDone = window.__faRvProDone || {};
+            cloudUsers.forEach((u) => {
+              const isP = (u.plan === 'pro' && Number(u.proTill) > __nowPro);
+              const key = u.id + ':' + isP;
+              if (window.__faRvProDone[key]) return;
+              window.__faRvProDone[key] = 1;
+              updateDoc(doc(db, 'publicReviews', u.id), { pro: isP }).catch(() => {});
+            });
+          } catch (_) {}
           const missing = cloudUsers.filter((u) => !uiSt.userCache[u.id]);
           if (missing.length) {
             await Promise.allSettled(missing.map(async (u) => {

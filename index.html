@@ -2042,6 +2042,60 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .cp-lbl{font-size:10.5px;color:var(--mut);font-weight:700;margin-right:2px}
 .cp-b{padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3}
 .cp-b:hover{border-color:var(--cy)}
+/* ===== Advanced Metadata System Upgrade Styles ===== */
+.adv-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+@media(max-width:480px){.adv-scores{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adv-sc{padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:3px;min-width:0}
+.adv-sc-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10.5px;color:var(--mut);font-weight:700;line-height:1.2}
+.adv-sc-top b{font-size:12px;color:var(--txt);font-variant-numeric:tabular-nums}
+.adv-sc-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+.adv-sc-bar i{display:block;height:100%;border-radius:999px}
+.adv-sc.ok .adv-sc-bar i{background:var(--ok,#22e58c)}
+.adv-sc.warn .adv-sc-bar i{background:var(--warn,#ffb454)}
+.adv-sc.bad .adv-sc-bar i{background:var(--bad,#ff6b81)}
+.adv-sc.ok .adv-sc-top b{color:var(--ok,#22e58c)}
+.adv-sc.warn .adv-sc-top b{color:var(--warn,#ffb454)}
+.adv-sc.bad .adv-sc-top b{color:var(--bad,#ff6b81)}
+.adv-sc-note{font-size:10px;color:var(--mut);margin:0 0 8px;line-height:1.35}
+.adv-fld-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.adv-fld-hd .f{margin:0!important;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.adv-fld-hd .adv-mini-cp{padding:2px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;line-height:1.35}
+.adv-fld-hd .adv-mini-cp:hover{border-color:var(--cy)}
+.adv-sec{margin:6px 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--surf-soft,rgba(255,255,255,.03));overflow:hidden}
+.adv-sec>summary{list-style:none;cursor:pointer;padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--txt);display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
+.adv-sec>summary::-webkit-details-marker{display:none}
+.adv-sec>summary::after{content:"▾";color:var(--mut);font-size:11px;transition:transform .15s}
+.adv-sec[open]>summary::after{transform:rotate(180deg)}
+.adv-sec-bd{padding:7px 10px 9px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--mut);display:grid;gap:6px}
+.adv-kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:5px 8px}
+.adv-kv{padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:var(--card);min-width:0;word-break:break-word}
+.adv-kv b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);margin-bottom:1px}
+.adv-kv span{font-size:11.5px;color:var(--txt);line-height:1.3}
+.adv-chip-grp{display:grid;gap:3px}
+.adv-chip-grp>b{font-size:10.5px;color:var(--txt)}
+.adv-chips{display:flex;flex-wrap:wrap;gap:4px}
+.adv-kw-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:10.5px;cursor:pointer;line-height:1.35}
+.adv-kw-chip:hover{border-color:var(--cy)}
+.adv-kw-chip i{font-style:normal;font-size:9.5px;font-weight:800;color:var(--teal,#3de0c5)}
+.adv-kw-chip.low i{color:var(--warn,#ffb454)}
+.adv-iss-list{display:grid;gap:4px}
+.adv-iss{display:flex;align-items:flex-start;gap:6px;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-size:11px;line-height:1.35}
+.adv-iss.error,.adv-iss.bad{border-color:var(--bad-bd,var(--line));background:var(--bad-bg,rgba(255,107,129,.08))}
+.adv-iss.warning,.adv-iss.warn{border-color:var(--warn-bd,var(--line));background:var(--warn-bg,rgba(255,180,84,.08))}
+.adv-iss b{color:var(--txt)}
+.adv-iss small{display:block;color:var(--mut);font-size:10.5px;margin-top:1px}
+.adv-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.adv-acts .alt-b{padding:4px 9px;font-size:11px}
+.adv-cnt-badge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;margin-left:5px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--mut)}
+.adv-cnt-badge.high{color:var(--ok,#22e58c);border-color:var(--ok-bd,rgba(34,229,140,.4))}
+.adv-cnt-badge.medium{color:var(--teal,#3de0c5);border-color:var(--teal-bd,rgba(61,224,197,.4))}
+.adv-cnt-badge.low{color:var(--warn,#ffb454);border-color:var(--warn-bd,rgba(255,180,84,.4))}
+.adv-color-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.adv-color-pill{padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:10.5px;color:var(--txt)}
+.adv-fix-box{padding:6px 8px;border-radius:8px;border:1px solid var(--teal-bd,var(--line));background:var(--teal-bg,rgba(61,224,197,.08));font-size:11px;color:var(--txt);line-height:1.4}
+.adv-opt-box{margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surf-soft,rgba(255,255,255,.03));display:grid;gap:4px}
+.adv-opt-box .tg{margin:0!important}
+.adv-opt-box .st{margin:0!important;font-size:11px}
 .ai-usage{margin-top:10px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surf-soft,rgba(255,255,255,.04));font-size:11px;color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .ai-usage b{color:var(--txt)}
 .draft-box{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf-soft,rgba(255,255,255,.03));overflow:hidden}
@@ -4759,6 +4813,11 @@ img{-webkit-user-drag:none}
   <div class="tg"><span>Negative Words for Title</span><input type="checkbox" class="sw" id="ntOn"></div><div class="sx" id="ntB"><input type="text" id="nt" placeholder="Comma separated words to avoid"></div>
   <div class="tg"><span>Negative Keywords</span><input type="checkbox" class="sw" id="nkOn"></div><div class="sx" id="nkB"><input type="text" id="nk" placeholder="Comma separated keywords to avoid"></div>
   <div class="tg"><span>AI Generated ✔ (auto-add to all files)</span><input type="checkbox" class="sw" id="aiOn"></div>
+  <div class="adv-opt-box">
+   <div class="tg"><span>AI Self-Verification Pass (2-Stage Accuracy Check)</span><input type="checkbox" class="sw" id="faVerifyOn" checked></div>
+   <div class="tg"><span>Detailed Description Mode (Objects, Count &amp; Style)</span><input type="checkbox" class="sw" id="faDetDescOn" checked></div>
+   <div class="st">Stage 2 re-inspects the original image to check objects, counts, colors, style, and consistency — auto-correcting confident errors and flagging uncertain details.</div>
+  </div>
   <label class="f" style="margin-top:10px">Custom Metadata Instruction</label><textarea id="cu" placeholder="Example: Titles must start with 'AI Generated'. Use short SEO titles. Keywords must be simple and popular."></textarea>
  </div>
 </div>
@@ -7499,7 +7558,8 @@ html:root:root:root:root #fvGrid .fvtile[data-k="tops"]::after{
 }
 #topsTool .fats-qico{
   position:absolute;
-  left:11px;
+  left:12px;
+  z-index:2;
   width:16px;
   height:16px;
   color:var(--mut);
@@ -7511,7 +7571,7 @@ html:root:root:root:root #fvGrid .fvtile[data-k="tops"]::after{
   width:100%;
   min-width:0;
   height:44px;
-  padding:0 12px 0 34px;
+  padding:0 12px 0 38px!important;
   border-radius:12px;
   border:1.5px solid var(--fats-bd);
   background:var(--fats-elev);
@@ -7617,19 +7677,20 @@ html:root:root:root:root #fvGrid .fvtile[data-k="tops"]::after{
 #topsTool .fats-sel{
   width:100%;
   height:40px;
-  padding:0 28px 0 12px;
+  padding:0 28px 0 12px!important;
   border-radius:12px!important;
   border:1.5px solid var(--fats-bd);
-  background:var(--fats-elev);
+  background-color:var(--fats-elev);
   color:var(--txt);
   font:inherit;
   font-size:calc(12.5px * var(--fa-ts,1));
   font-weight:600;
   appearance:none;
   -webkit-appearance:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b4aed0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;
-  background-position:right 10px center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b4aed0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 10px center!important;
+  background-size:12px 12px!important;
 }
 
 /* Primary gradient CTA button */
@@ -8016,7 +8077,7 @@ html:root:root:root:root #fvGrid .fvtile[data-k="tops"]::after{
 }
 @media (max-width:420px){
   .fats-fmt-btn{padding:0 9px;font-size:calc(12.5px * var(--fa-ts,1))}
-  #topsTool .fats-q{font-size:calc(13px * var(--fa-ts,1));padding-left:31px}
+  #topsTool .fats-q{font-size:calc(13px * var(--fa-ts,1))!important;padding-left:36px!important}
 }
 </style>
 <div id="topsTool" style="display:none">
@@ -8262,7 +8323,9 @@ html:root:root:root:root #fvGrid .fvtile[data-k="tops"]::after{
   }catch(e){return ''}
  }
  function fatsParseKeys(raw){
-  return String(raw||'').split(/[\r\n,;]+/).map(function(s){return s.trim()}).filter(Boolean);
+  return String(raw||'').split(/[\r\n,;]+/).map(function(s){
+   return s.trim().replace(/^Bearer\s+/i,'').replace(/^["']+|["']+$/g,'').trim();
+  }).filter(Boolean);
  }
  function fatsGetKeys(){
   try{return fatsParseKeys(localStorage.getItem(KEYS_LS)||'')}catch(e){return[]}
@@ -8704,13 +8767,25 @@ html:root:root:root:root #fvGrid .fvtile[data-k="tops"]::after{
     if(tm)clearTimeout(tm);
     if(!res.ok){
      var errTxt='';try{errTxt=await res.text()}catch(e){}
+     var apiMsg='';
+     try{var ej=JSON.parse(errTxt);apiMsg=String((ej&&ej.error&&ej.error.message)||(ej&&ej.message)||'').trim()}catch(e){}
      if(fatsIsQuotaErr(res.status,errTxt)){
       quotaFail=true;
-      lastErr='Key '+(i+1)+' failed (HTTP '+res.status+': credit/quota/auth limit).';
+      if(res.status===401){
+       lastErr='Key '+(i+1)+' is invalid or expired (HTTP 401).'+(apiMsg?' '+apiMsg:' Check your Apify API token (starts with apify_api_) in Settings below.');
+      }else if(res.status===402){
+       lastErr='Key '+(i+1)+' has no Apify credits left (HTTP 402).'+(apiMsg?' '+apiMsg:'');
+      }else if(res.status===403){
+       lastErr='Key '+(i+1)+' does not have permission for this Actor (HTTP 403).'+(apiMsg?' '+apiMsg:'');
+      }else if(res.status===429){
+       lastErr='Key '+(i+1)+' hit the Apify rate limit (HTTP 429). Wait a moment and try again.';
+      }else{
+       lastErr='Key '+(i+1)+' failed (HTTP '+res.status+': credit/quota/auth limit).'+(apiMsg?' '+apiMsg:'');
+      }
       if(i<keys.length-1)continue;
       break;
      }
-     lastErr='Apify request failed (HTTP '+res.status+'). Check the Actor ID and try again.';
+     lastErr='Apify request failed (HTTP '+res.status+').'+(apiMsg?' '+apiMsg:' Check the Actor ID and try again.');
      break;
     }
     var data=await res.json();
@@ -8727,9 +8802,10 @@ html:root:root:root:root #fvGrid .fvtile[data-k="tops"]::after{
   fatsSetBusy(false);
   if(items===null){
    var sumBox=fatsEl('fatsSumBox');if(sumBox)sumBox.hidden=true;
-   var msg=quotaFail&&keys.length>1?'All '+keys.length+' Apify keys ran out of credit or failed authorization.':(lastErr||'Unable to fetch results.');
+   var msg=quotaFail&&keys.length>1?'All '+keys.length+' Apify keys ran out of credit or failed authorization.'+(lastErr?' ('+lastErr+')':''):(lastErr||'Unable to fetch results.');
    fatsSetStatus(msg,'er');
    fatsRenderMsg(msg,'er');
+   if(quotaFail&&keys.length===1){var sd=fatsEl('fatsSettings');if(sd)sd.open=true}
    return;
   }
 
@@ -9341,6 +9417,352 @@ function validateMetadata(x){
  return{score,grade,passed,checks,risks,tmHits,dupCount:det.removedDup,weakCount:det.removedWeak,uncertainLeaks,genericHits,stuffedTitle,dupTitleBatch,dupKwBatch,mpRule:rule,top10};
 }
 function scoreMetadata(x){return validateMetadata(x)}
+/* ===== Advanced Metadata System Upgrade: Analysis, Verification, Scoring & Auto-Correction ===== */
+const ADV_PREF_KEY='fam_adv_meta_prefs';
+function loadAdvPrefs(){
+ try{const p=JSON.parse(localStorage.getItem(ADV_PREF_KEY)||'{}')||{};return{verify:p.verify!==false,detDesc:p.detDesc!==false}}catch(_){return{verify:true,detDesc:true}}
+}
+function saveAdvPrefs(p){try{localStorage.setItem(ADV_PREF_KEY,JSON.stringify(p))}catch(_){}}
+(function(){
+ const p=loadAdvPrefs();
+ const v=$('faVerifyOn'),d=$('faDetDescOn');
+ if(v){v.checked=!!p.verify;v.addEventListener('change',()=>saveAdvPrefs({verify:!!v.checked,detDesc:d?!!d.checked:true}))}
+ if(d){d.checked=!!p.detDesc;d.addEventListener('change',()=>saveAdvPrefs({verify:v?!!v.checked:true,detDesc:!!d.checked}))}
+})();
+const ADV_KW_CATS=[
+ ['main','Main Keywords'],
+ ['secondary','Secondary Keywords'],
+ ['objects','Object-Based'],
+ ['style','Style-Based'],
+ ['colors','Color-Based'],
+ ['industry','Industry-Based'],
+ ['commercial','Commercial-Use']
+];
+const ADV_COLOR_RX=/^(?:red|blue|green|yellow|orange|purple|violet|pink|black|white|gray|grey|brown|gold|golden|silver|beige|teal|cyan|navy|turquoise|maroon|cream|pastel|neon|colorful|multicolor|monochrome|gradient|dark|light|bright|warm|cool|vibrant|muted|neutral|magenta|indigo|olive|coral|peach|lavender|mint|crimson|amber|emerald|bronze|copper)$/i;
+const ADV_STYLE_RX=/\b(?:flat|outline|line art|linear|silhouette|3d|realistic|photorealistic|geometric|isometric|minimal|minimalist|modern|vintage|retro|watercolor|hand drawn|hand-drawn|sketch|cartoon|comic|vector|illustration|abstract|gradient|duotone|monochrome|glyph|solid|filled|sticker|badge|emblem|pattern|seamless|texture|bokeh|macro|close-up|aerial|drone|editorial|clean|simple|bold|elegant|luxury|cute|playful)\b/i;
+const ADV_COMM_RX=/\b(?:commercial|marketing|advertising|business|branding|presentation|website|web|app|ui|ux|social media|banner|poster|flyer|brochure|template|mockup|packaging|print|design|background|wallpaper|copy space|copyspace|card|invitation|cover|header|infographic|concept|promo|promotion|sale|retail|ecommerce|e-commerce|shop|store|corporate)\b/i;
+const ADV_IND_RX=/\b(?:healthcare|medical|finance|banking|education|technology|tech|software|cyber|digital|food|culinary|restaurant|travel|tourism|fashion|beauty|cosmetics|fitness|sports|wellness|yoga|nature|eco|environment|agriculture|farming|real estate|architecture|construction|automotive|transport|logistics|music|entertainment|science|laboratory|office|startup|hr|legal|security|energy|solar|christmas|holiday|wedding|birthday)\b/i;
+function advNormKwGroups(rawGroups,allKws,analysis){
+ const allowed=new Set(allKws.map(k=>k.toLowerCase()));
+ const out={main:[],secondary:[],objects:[],style:[],colors:[],industry:[],commercial:[]};
+ const used=new Set();
+ if(rawGroups&&typeof rawGroups==='object'){
+  ADV_KW_CATS.forEach(([k])=>{
+   const arr=Array.isArray(rawGroups[k])?rawGroups[k]:(typeof rawGroups[k]==='string'?list(rawGroups[k]):[]);
+   arr.forEach(item=>{
+    const lo=String(item||'').trim().toLowerCase();
+    if(!lo)return;
+    const match=allowed.has(lo)?lo:allKws.find(w=>stemKw(w)===stemKw(lo));
+    if(match&&!out[k].includes(match)){out[k].push(match);used.add(match)}
+   });
+  });
+ }
+ const anaObjs=new Set(normTokens((analysis&&Array.isArray(analysis.objects)?analysis.objects.join(' '):'')+' '+((analysis&&analysis.subject)||'')));
+ const anaCols=new Set(normTokens(analysis&&Array.isArray(analysis.dominantColors||analysis.colors)?(analysis.dominantColors||analysis.colors).join(' '):''));
+ allKws.forEach((kw,idx)=>{
+  if(used.has(kw))return;
+  const toks=normTokens(kw);
+  if(ADV_COLOR_RX.test(kw)||toks.some(t=>anaCols.has(t)))out.colors.push(kw);
+  else if(ADV_STYLE_RX.test(kw))out.style.push(kw);
+  else if(ADV_IND_RX.test(kw))out.industry.push(kw);
+  else if(ADV_COMM_RX.test(kw))out.commercial.push(kw);
+  else if(toks.some(t=>anaObjs.has(t)))out.objects.push(kw);
+  else if(idx<8)out.main.push(kw);
+  else out.secondary.push(kw);
+ });
+ if(!out.main.length&&allKws.length)out.main=allKws.slice(0,Math.min(6,allKws.length));
+ return out;
+}
+function advBuildKwScores(allKws,rawScores,x){
+ const map={};
+ if(Array.isArray(rawScores)){
+  rawScores.forEach(it=>{
+   if(!it)return;
+   const k=String(it.kw||it.keyword||it.term||'').trim().toLowerCase();
+   const s=Number(it.score!=null?it.score:it.relevance);
+   if(k&&isFinite(s))map[k]=Math.max(1,Math.min(100,Math.round(s)));
+  });
+ }else if(rawScores&&typeof rawScores==='object'){
+  Object.keys(rawScores).forEach(k=>{
+   const s=Number(rawScores[k]);
+   if(isFinite(s))map[k.toLowerCase().trim()]=Math.max(1,Math.min(100,Math.round(s)));
+  });
+ }
+ const titleToks=new Set(normTokens(x.title||''));
+ const descToks=new Set(normTokens(x.desc||''));
+ const ana=x.analysis||{};
+ const anaToks=new Set(normTokens([ana.subject,ana.action,ana.visualStyle,ana.background,ana.composition,...(Array.isArray(ana.objects)?ana.objects:[]),...(Array.isArray(ana.dominantColors||ana.colors)?(ana.dominantColors||ana.colors):[]),...(Array.isArray(x.observed)?x.observed:[])].join(' ')));
+ const uncSet=buildUncertainWordSet(x.uncertainAttrs,x.confirmedFacts);
+ const out={};
+ allKws.forEach((kw,idx)=>{
+  const lo=kw.toLowerCase();
+  const toks=normTokens(lo);
+  let base=map[lo];
+  if(typeof base!=='number'){
+   base=idx<5?90:(idx<10?84:(idx<20?76:68));
+   if(toks.some(t=>anaToks.has(t)))base+=10;
+   if(toks.some(t=>titleToks.has(t)))base+=8;
+   if(toks.some(t=>descToks.has(t)))base+=4;
+  }
+  if(uncSet.size&&[...uncSet].some(u=>lo===u||lo.includes(u)))base=Math.min(base,45);
+  if(TM_RX_TEST.test(lo)||WEAK_KW.has(lo)||EXTRA_SPAM_KW.has(lo))base=Math.min(base,28);
+  out[lo]=Math.max(15,Math.min(99,Math.round(base)));
+ });
+ return out;
+}
+function advExtractMentionedCounts(text){
+ const out=[];
+ const rx=/\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\s+((?:[a-z][a-z\-]+\s+){0,2}[a-z][a-z\-]{2,})\b/gi;
+ const wordNum={two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20};
+ let m;
+ while((m=rx.exec(String(text||'')))){
+  const n=wordNum[m[1].toLowerCase()]||parseInt(m[1],10);
+  if(!isFinite(n)||n<2||n>200)continue;
+  const words=m[2].toLowerCase().split(/\s+/).filter(Boolean);
+  const countable=words.find(w=>/^(?:icon|icons|item|items|object|objects|element|elements|symbol|symbols|shape|shapes|badge|badges|character|characters|piece|pieces|card|cards|cup|cups|flower|flowers|leaf|leaves|star|stars|heart|hearts|circle|circles|box|boxes|panel|panels|button|buttons|stamp|stamps|sticker|stickers|logo|logos|illustration|illustrations)$/i.test(w));
+  const noun=countable||words[0];
+  if(/^(?:px|pixel|pixels|inch|inches|cm|mm|mp|kb|mb|gb|year|years|percent|bit|bits|k|d|w|h|fps|sec|min|hour|hours|word|words|char|chars)$/i.test(noun))continue;
+  out.push({n,noun});
+ }
+ return out;
+}
+function advRunLocalVerification(x){
+ const mc=validateMetadata(x);
+ const ana=x.analysis||{};
+ const t=String(x.title||'').trim(),d=String(x.desc||'').trim(),kws=list(x.kw);
+ const allText=(t+' '+d).toLowerCase();
+ const refToks=new Set(normTokens([t,d,ana.subject,ana.action,ana.scene,ana.background,ana.visualStyle,ana.composition,ana.arrangement,ana.designCharacteristics,...(Array.isArray(ana.objects)?ana.objects:[]),...(Array.isArray(ana.dominantColors||ana.colors)?(ana.dominantColors||ana.colors):[]),...(Array.isArray(x.observed)?x.observed:[]),...(Array.isArray(x.confirmedFacts)?x.confirmedFacts:[])].join(' ')));
+ const objList=Array.isArray(ana.objects)?ana.objects:[];
+ // Missing objects from image analysis not referenced in description/keywords
+ const missingObjs=objList.filter(ob=>{
+  const ts=normTokens(ob);if(!ts.length)return false;
+  const hay=(d+' '+kws.join(' ')+' '+t).toLowerCase();
+  const hayToks=new Set(normTokens(hay));
+  return !ts.some(tk=>hayToks.has(tk));
+ }).slice(0,8);
+ // Duplicate object references / repeated sentences in description
+ const dupRefs=[];
+ const dSents=d.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean);
+ const seenS=new Set();
+ dSents.forEach(s=>{const k=s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(k.length>10){if(seenS.has(k))dupRefs.push('Repeated sentence: "'+s.slice(0,48)+'"');seenS.add(k)}});
+ // Repeated nouns/phrases in title
+ const tToks=(t.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(w=>!STOP_WORDS.has(w));
+ const tStemCnt={};tToks.forEach(w=>{const st=stemKw(w);tStemCnt[st]=(tStemCnt[st]||0)+1});
+ Object.keys(tStemCnt).forEach(st=>{if(tStemCnt[st]>=2)dupRefs.push('Repeated term in title: "'+st+'"')});
+ // Unsupported keywords (not grounded in image/title/desc and not generic commercial/style/color terms)
+ const kwScores=advBuildKwScores(kws,x.kwScoresRaw,x);
+ const unsupportedKws=kws.filter(kw=>{
+  const klo=kw.toLowerCase();
+  if(TM_RX_TEST.test(klo)||WEAK_KW.has(klo)||EXTRA_SPAM_KW.has(klo))return true;
+  if(mc.uncertainLeaks&&mc.uncertainLeaks.some(u=>klo.includes(u)))return true;
+  return false;
+ });
+ // Object count verification
+ const detTotal=(typeof ana.totalCount==='number'&&isFinite(ana.totalCount)&&ana.totalCount>0)?ana.totalCount:null;
+ const mentioned=advExtractMentionedCounts(t+' '+d);
+ let countCheck={verifiedCount:detTotal,status:'ok',note:detTotal?`Detected ${detTotal} countable element(s)`:'No exact count specified'};
+ if(detTotal&&mentioned.length){
+  const mismatch=mentioned.find(c=>c.n!==detTotal&&/(?:icon|icons|item|items|object|objects|element|elements|symbol|symbols|shape|shapes|badge|badges|character|characters|piece|pieces|card|cards)/i.test(c.noun));
+  if(mismatch)countCheck={verifiedCount:detTotal,status:'warn',note:`Text mentions "${mismatch.n} ${mismatch.noun}", but image analysis counted ${detTotal}.`};
+  else countCheck={verifiedCount:detTotal,status:'ok',note:`Verified count matches (${detTotal}).`};
+ }
+ // Contradictions between title & description
+ const issues=[];
+ if(mc.tmHits.length)issues.push({area:'Copyright / TM',severity:'error',message:'Trademark/brand detected: '+mc.tmHits.join(', '),suggestion:'Remove brand names before submission.'});
+ if(mc.dupTitleBatch)issues.push({area:'Batch Uniqueness',severity:'warning',message:'Title is identical or very similar to another image in this batch.',suggestion:'Differentiate using visible color, angle, count, or arrangement.'});
+ if(countCheck.status!=='ok')issues.push({area:'Object Count',severity:countCheck.status==='error'?'error':'warning',message:countCheck.note,suggestion:'Verify count against the original image and update Title/Description.'});
+ if(missingObjs.length)issues.push({area:'Missing Objects',severity:'warning',message:'Visible object(s) not mentioned in metadata: '+missingObjs.slice(0,5).join(', '),suggestion:'Add important visible objects to description or keywords.'});
+ if(dupRefs.length)issues.push({area:'Duplicate References',severity:'warning',message:dupRefs[0],suggestion:'Remove repeated words or sentences.'});
+ if(unsupportedKws.length)issues.push({area:'Unsupported / Weak Keywords',severity:'warning',message:'Flagged keyword(s): '+unsupportedKws.slice(0,5).join(', '),suggestion:'Use Auto-Correct to remove weak, trademarked, or unverified keywords.'});
+ if(mc.uncertainLeaks&&mc.uncertainLeaks.length)issues.push({area:'Uncertain Details',severity:'warning',message:'Unverified detail(s) appeared in metadata: '+mc.uncertainLeaks.slice(0,4).join(', '),suggestion:'Review manually or remove unconfirmed details.'});
+ if(t&&d&&textOverlap(t,d)<0.22&&d.split(/\s+/).length>=5)issues.push({area:'Consistency',severity:'warning',message:'Title and description share very few core terms — verify both describe the same subject.',suggestion:'Align main subject across title and description.'});
+ // Merge AI Stage 2 verification data if available (and still fresh)
+ const aiV=x.aiVerification||null;
+ const visualChecks={
+  background:{status:ana.background?'ok':'warn',note:ana.background||'Not explicitly described'},
+  color:{status:(ana.dominantColors||ana.colors||[]).length?'ok':'warn',note:(ana.dominantColors||ana.colors||[]).join(', ')||'Not detected'},
+  object:{status:objList.length?'ok':'warn',note:objList.length?`${objList.length} key object(s) detected`:'No object list yet'},
+  object_count:{status:countCheck.status,note:countCheck.note},
+  visual_style:{status:ana.visualStyle?'ok':'warn',note:ana.visualStyle||'Style not classified'},
+  composition:{status:ana.composition?'ok':'warn',note:ana.composition||'Composition not detailed'},
+  arrangement:{status:(ana.arrangement||ana.layout||ana.spacing)?'ok':'warn',note:[ana.arrangement,ana.layout,ana.spacing].filter(Boolean).join(' · ')||'Arrangement not detailed'},
+  description:{status:mc.checks[3]?mc.checks[3].status:'warn',note:mc.checks[3]?mc.checks[3].detail:''}
+ };
+ if(aiV&&aiV.visualChecks){
+  Object.keys(visualChecks).forEach(k=>{
+   const av=aiV.visualChecks[k];
+   if(av&&av.status){visualChecks[k]={status:av.status==='error'?'bad':av.status==='warning'?'warn':av.status,note:String(av.note||visualChecks[k].note)}}
+  });
+ }
+ if(aiV&&Array.isArray(aiV.issues)){
+  aiV.issues.forEach(it=>{
+   if(!it||!it.message)return;
+   const dup=issues.some(ex=>ex.message.toLowerCase()===String(it.message).toLowerCase());
+   if(!dup)issues.push({area:String(it.area||'AI Audit'),severity:it.severity==='error'?'error':(it.severity==='info'?'info':'warning'),message:String(it.message),suggestion:String(it.suggestion||'')});
+  });
+ }
+ // Compute 6 individual AI-estimated scores (/100)
+ const titleChk=mc.checks.find(c=>c.key==='title');
+ const descChk=mc.checks.find(c=>c.key==='desc');
+ const kwChk=mc.checks.find(c=>c.key==='kw_rel');
+ let titleScore=t?Math.max(20,Math.min(99,(titleChk&&titleChk.status==='ok'?88:66)-(mc.stuffedTitle?16:0)-(mc.tmHits.length&&findTrademarks(t).length?35:0)-(mc.dupTitleBatch?15:0))):0;
+ let descScore=d?Math.max(20,Math.min(99,(descChk&&descChk.status==='ok'?88:65)-(mc.genericHits.length*8)-(dupRefs.some(r=>r.startsWith('Repeated sentence'))?12:0)+(d.split(/\s+/).length>=18?6:0))):0;
+ const kwVals=Object.values(kwScores);
+ let kwScore=kws.length?(kwVals.length?Math.round(kwVals.reduce((a,b)=>a+b,0)/kwVals.length):70):0;
+ if(mc.dupCount)kwScore=Math.max(15,kwScore-Math.min(18,mc.dupCount*4));
+ if(mc.weakCount)kwScore=Math.max(15,kwScore-Math.min(20,mc.weakCount*5));
+ let visualScore=Math.max(20,Math.min(99,84+(ana.subject?4:0)+(ana.visualStyle?4:0)+(ana.background?3:0)+(detTotal?3:0)-(missingObjs.length*5)-(countCheck.status==='ok'?0:12)-((mc.uncertainLeaks||[]).length*8)));
+ const overlapTD=(t&&d)?textOverlap(t,d):0;
+ const top10Match=mc.top10.length?mc.top10.filter(k=>normTokens(k).some(tk=>refToks.has(tk))).length/mc.top10.length:0;
+ let consScore=Math.max(20,Math.min(99,Math.round(62+overlapTD*20+top10Match*16)-(dupRefs.length*6)-(unsupportedKws.length*4)-(countCheck.status==='ok'?0:10)));
+ if(aiV&&aiV.scores){
+  const blend=(loc,ai)=>{const n=Number(ai);return(isFinite(n)&&n>0)?Math.max(10,Math.min(100,Math.round(loc*0.4+n*0.6))):loc};
+  titleScore=blend(titleScore,aiV.scores.title_accuracy);
+  descScore=blend(descScore,aiV.scores.description_accuracy);
+  kwScore=blend(kwScore,aiV.scores.keyword_relevance);
+  visualScore=blend(visualScore,aiV.scores.visual_match);
+  consScore=blend(consScore,aiV.scores.consistency);
+ }
+ const overall=Math.round((titleScore*0.22)+(descScore*0.20)+(kwScore*0.22)+(visualScore*0.20)+(consScore*0.16));
+ return{
+  scores:{
+   titleAccuracy:titleScore,
+   descriptionAccuracy:descScore,
+   keywordRelevance:kwScore,
+   visualMatch:visualScore,
+   consistency:consScore,
+   overall
+  },
+  kwScores,
+  visualChecks,
+  issues,
+  missingObjects:(aiV&&Array.isArray(aiV.missingObjects)&&aiV.missingObjects.length)?[...new Set([...aiV.missingObjects,...missingObjs])].slice(0,10):missingObjs,
+  wrongNames:(aiV&&Array.isArray(aiV.wrongNames))?aiV.wrongNames:[],
+  duplicateRefs:(aiV&&Array.isArray(aiV.duplicateRefs)&&aiV.duplicateRefs.length)?[...new Set([...aiV.duplicateRefs,...dupRefs])]:dupRefs,
+  unsupportedKeywords:(aiV&&Array.isArray(aiV.unsupportedKeywords)&&aiV.unsupportedKeywords.length)?[...new Set([...aiV.unsupportedKeywords,...unsupportedKws])]:unsupportedKws,
+  uncertainFlags:(aiV&&Array.isArray(aiV.uncertainFlags)&&aiV.uncertainFlags.length)?[...new Set([...aiV.uncertainFlags,...(x.uncertainAttrs||[])])]:(x.uncertainAttrs||[]),
+  countCheck:(aiV&&aiV.countCheck&&aiV.countCheck.note)?aiV.countCheck:countCheck,
+  aiVerified:!!(aiV&&aiV.verified),
+  aiConfidence:(aiV&&aiV.confidence)||'',
+  aiError:(aiV&&aiV.error)||'',
+  suggestedFix:(aiV&&aiV.corrections)||null,
+  metaCheck:mc
+ };
+}
+function advApplyAutoFix(x,customFix){
+ if(!x)return{changed:false,summary:'Nothing to fix.'};
+ const prev={title:x.title,desc:x.desc,kw:x.kw,cat:x.cat};
+ const notes=[];
+ const fix=customFix||(x.aiVerification&&x.aiVerification.corrections)||null;
+ if(fix){
+  if(fix.title&&typeof fix.title==='string'&&fix.title.trim()&&(!seoOn||seoOn.title)){x.title=fix.title.trim();notes.push('title')}
+  if(fix.description&&typeof fix.description==='string'&&fix.description.trim()&&(!seoOn||seoOn.desc)){x.desc=fix.description.trim();notes.push('description')}
+  if(Array.isArray(fix.keywords)&&fix.keywords.length&&(!seoOn||seoOn.kw)){x.kw=fix.keywords.join(', ');notes.push('keywords')}
+  if(Array.isArray(fix.removed_keywords)&&fix.removed_keywords.length){
+   const rm=new Set(fix.removed_keywords.map(k=>String(k||'').trim().toLowerCase()));
+   x.kw=list(x.kw).filter(k=>!rm.has(k.toLowerCase())).join(', ');
+   notes.push('removed '+rm.size+' unsupported kw');
+  }
+  if(Array.isArray(fix.added_keywords)&&fix.added_keywords.length){
+   x.kw=[...list(x.kw),...fix.added_keywords.map(k=>String(k||'').trim().toLowerCase())].join(', ');
+   notes.push('added '+fix.added_keywords.length+' missing kw');
+  }
+ }
+ // Always run deterministic hygiene & marketplace policy cleanup
+ x.title=titleClean(x.title);
+ if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
+  x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
+ }
+ x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
+ const det=prioritizeKeywords(x.kw,x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts);
+ x.kw=det.list.join(', ');
+ applyAiPolicyToItem(x,plat);
+ x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
+ const changed=prev.title!==x.title||prev.desc!==x.desc||prev.kw!==x.kw;
+ if(changed&&!x.autoFixSnapshot)x.autoFixSnapshot=prev;
+ const summaryParts=[...notes];
+ if(det.removedDup)summaryParts.push(`-${det.removedDup} dup`);
+ if(det.removedWeak)summaryParts.push(`-${det.removedWeak} weak`);
+ if(det.removedTm)summaryParts.push(`-${det.removedTm} TM`);
+ if(det.removedUnc)summaryParts.push(`-${det.removedUnc} unverified`);
+ const summary=(fix&&fix.summary)||summaryParts.join(', ')||'Verified clean — no changes needed.';
+ x.autoFixSummary=summary;
+ x.msg='✨ Auto-corrected: '+summary;
+ if(typeof window.faDraftTouch==='function')window.faDraftTouch();
+ return{changed,summary};
+}
+async function verifyItemWithAI(x,opts){
+ if(!x||x.noPrev||x.follow)return null;
+ const upd=msg=>{x.msg=msg;if(x.el){x.el.className='st';x.el.textContent=msg}if(opts&&opts.onStatus)opts.onStatus(msg)};
+ upd('Stage 2/2: Independently verifying image, counts & metadata…');
+ const rule=getMpRule(plat),kn=Math.min(+$('kl').value||30,rule.kwMax),dl=+$('dl').value||200,tl=+$('tl').value||100;
+ const ana=x.analysis||{};
+ const verifyPrompt=`Independent Stock Metadata Self-Verification Auditor for ${rule.label}.
+Re-examine the ORIGINAL image pixels carefully from scratch. DO NOT trust the draft blindly.
+Verify every detail: main subject, visible objects, EXACT object/icon count (if countable), duplicate/similar objects, background color, dominant colors, visual style (flat/outline/silhouette/3D/realistic/geometric/etc.), composition, arrangement, title accuracy, description accuracy, keyword relevance, and cross-field consistency.
+Never invent absent objects or brands. Flag uncertain details for manual review.
+
+DRAFT TO AUDIT:
+- Title: ${JSON.stringify(x.title||'')}
+- Description: ${JSON.stringify(x.desc||'')}
+- Keywords (${list(x.kw).length}): ${JSON.stringify(list(x.kw))}
+- Draft Analysis: ${JSON.stringify({subject:ana.subject||'',objects:ana.objects||[],total_count:ana.totalCount!=null?ana.totalCount:null,object_counts:ana.objectCounts||[],visual_style:ana.visualStyle||'',background:ana.background||'',colors:ana.dominantColors||ana.colors||[],composition:ana.composition||'',arrangement:ana.arrangement||''})}
+- Limits: Title max ${tl} ${tlUnit}, Desc max ${dl} ${dlUnit}, Keywords max ${kn}. ${$('single')&&$('single').checked?'Single-word keywords ONLY.':''} ${wantsAiDisclosure(plat)?'AI disclosure REQUIRED in description.':'NO AI mentions allowed anywhere.'}
+
+Return ONLY valid JSON (no markdown):
+{"verified":true,"confidence":"high","count_check":{"verified_count":null,"status":"ok","note":""},"visual_checks":{"background":{"status":"ok","note":""},"color":{"status":"ok","note":""},"object":{"status":"ok","note":""},"object_count":{"status":"ok","note":""},"visual_style":{"status":"ok","note":""},"composition":{"status":"ok","note":""},"arrangement":{"status":"ok","note":""},"description":{"status":"ok","note":""}},"missing_objects":[],"wrong_names":[{"found":"","corrected":""}],"duplicate_refs":[],"unsupported_keywords":[],"issues":[{"area":"","severity":"warning","message":"","suggestion":""}],"uncertain_flags":[],"corrections":{"apply":false,"summary":"","title":"","description":"","keywords":[],"added_keywords":[],"removed_keywords":[]},"scores":{"title_accuracy":90,"description_accuracy":90,"keyword_relevance":90,"visual_match":90,"consistency":90,"overall":90}}
+Rules:
+- Set corrections.apply=true ONLY when you found real factual/count/color/style/missing-object/unsupported-keyword errors and have high confidence.
+- When corrections.apply=true, provide clean corrected title, description, and ranked unique keywords (<= ${kn}).
+- Score honestly (0-100) as realistic AI estimates.`;
+ try{
+  const out=await ask(verifyPrompt+(x.video?VIDNOTE:''),x.blob,ctl?ctl.signal:undefined,upd);
+  const v=parseAiJson(out&&out.text);
+  const aiV={
+   verified:v.verified!==false,
+   confidence:/^(high|medium|low)$/i.test(String(v.confidence||''))?String(v.confidence).toLowerCase():'medium',
+   countCheck:v.count_check&&typeof v.count_check==='object'?{
+    verifiedCount:(typeof v.count_check.verified_count==='number'&&isFinite(v.count_check.verified_count))?Math.round(v.count_check.verified_count):null,
+    status:/^(ok|warn|warning|error|bad)$/i.test(String(v.count_check.status||''))?String(v.count_check.status).toLowerCase().replace('warning','warn').replace('error','bad'):'ok',
+    note:String(v.count_check.note||'').trim()
+   }:null,
+   visualChecks:v.visual_checks&&typeof v.visual_checks==='object'?v.visual_checks:null,
+   missingObjects:Array.isArray(v.missing_objects)?v.missing_objects.map(s=>String(s||'').trim()).filter(Boolean).slice(0,10):[],
+   wrongNames:Array.isArray(v.wrong_names)?v.wrong_names.filter(w=>w&&(w.found||w.corrected)).map(w=>({found:String(w.found||'').trim(),corrected:String(w.corrected||'').trim()})).slice(0,8):[],
+   duplicateRefs:Array.isArray(v.duplicate_refs)?v.duplicate_refs.map(s=>String(s||'').trim()).filter(Boolean).slice(0,8):[],
+   unsupportedKeywords:Array.isArray(v.unsupported_keywords)?v.unsupported_keywords.map(s=>String(s||'').trim()).filter(Boolean).slice(0,12):[],
+   issues:Array.isArray(v.issues)?v.issues.slice(0,12):[],
+   uncertainFlags:Array.isArray(v.uncertain_flags)?v.uncertain_flags.map(s=>String(s||'').trim()).filter(Boolean).slice(0,8):[],
+   corrections:v.corrections&&typeof v.corrections==='object'?v.corrections:null,
+   scores:v.scores&&typeof v.scores==='object'?v.scores:null,
+   error:'',
+   ts:Date.now()
+  };
+  x.aiVerification=aiV;
+  if(aiV.countCheck&&typeof aiV.countCheck.verifiedCount==='number'&&x.analysis){
+   x.analysis.totalCount=aiV.countCheck.verifiedCount;
+  }
+  if(aiV.uncertainFlags.length){
+   x.uncertainAttrs=[...new Set([...(x.uncertainAttrs||[]),...aiV.uncertainFlags])].slice(0,12);
+  }
+  // Auto-apply corrections when AI reports high confidence and corrections.apply is true
+  const shouldAutoFix=aiV.corrections&&aiV.corrections.apply===true&&aiV.confidence==='high'&&(!opts||opts.autoApply!==false);
+  if(shouldAutoFix){
+   advApplyAutoFix(x,aiV.corrections);
+   aiV.autoApplied=true;
+  }else if(aiV.unsupportedKeywords.length||aiV.wrongNames.length){
+   // Keep suggested fix available for one-click Auto-Correct button
+   aiV.autoApplied=false;
+  }
+  x.verifiedReport=advRunLocalVerification(x);
+  return aiV;
+ }catch(e){
+  if(ctl&&ctl.signal&&ctl.signal.aborted)throw e;
+  x.aiVerification={verified:false,confidence:'',error:typeof friendlyAiErr==='function'?friendlyAiErr(e&&e.message,e&&e.status):((e&&e.message)||'Verification unavailable'),ts:Date.now()};
+  x.verifiedReport=advRunLocalVerification(x);
+  return x.aiVerification;
+ }
+}
 function kwClean(arr,opts){return cleanKeywordsDetailed(arr,opts).list}
 function titleClean(t){
  t=String(t||'').replace(/^["'\s]+|["'\s.]+$/g,'')
@@ -9600,165 +10022,335 @@ function render(){
   const f=(lab,el,c)=>{const d=document.createElement('div');d.className='fld';const l=document.createElement('label');l.className='f';l.textContent=lab;if(c)l.append(c);d.append(l,el);r.append(d)};
   const cn=()=>{const s=document.createElement('span');s.className='cnt';return s};
   let metaCheck=null;
+  let advRep=null;
+  const cpTxt=async t=>{try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return !!ok}catch(e){return false}};
   if(mode==='prompt'){if(x.prompt){const t=document.createElement('textarea');t.value=x.prompt;t.style.minHeight='140px';t.oninput=()=>x.prompt=t.value;f('Image prompt',t)}}
   else{
-   if(x.title||x.desc||x.kw||x.dupMatch||x.qaTech){
-    metaCheck=(x.title||x.desc||x.kw)?scoreMetadata(x):null;
-    const bar=document.createElement('div');bar.className='at-badges';bar.style.marginBottom='8px';
-    if(metaCheck){
-     const sb=document.createElement('span');sb.className='at-b';
-     const scVar=metaCheck.score>=80?'ok':(metaCheck.score>=55?'warn':'bad');
-     sb.style.cssText=`background:var(--${scVar}-bg);color:var(--${scVar});border:1px solid var(--${scVar}-bd)`;
-     sb.textContent=`📊 SEO Score: ${metaCheck.score}%`;
-     bar.append(sb);
-     if(metaCheck.tmHits.length){
-      const tb=document.createElement('span');tb.className='at-b';
-      tb.style.cssText='background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-bd)';
-      tb.textContent='⚠️ Trademark Alert: '+metaCheck.tmHits.slice(0,4).join(', ')+(metaCheck.tmHits.length>4?'…':'');
-      bar.append(tb);
+    if(mode==='meta'&&(x.title||x.desc||x.kw||x.dupMatch||x.qaTech)){
+     metaCheck=(x.title||x.desc||x.kw)?scoreMetadata(x):null;
+     advRep=(x.title||x.desc||x.kw)?advRunLocalVerification(x):null;
+     if(advRep)x.verifiedReport=advRep;
+     const bar=document.createElement('div');bar.className='at-badges';bar.style.marginBottom='8px';
+     if(metaCheck){
+      const sb=document.createElement('span');sb.className='at-b';
+      const ovSc=advRep?advRep.scores.overall:metaCheck.score;
+      const scVar=ovSc>=80?'ok':(ovSc>=55?'warn':'bad');
+      sb.style.cssText=`background:var(--${scVar}-bg);color:var(--${scVar});border:1px solid var(--${scVar}-bd)`;
+      sb.textContent=`📊 Overall: ${ovSc}/100 (AI est.)`;
+      bar.append(sb);
+      if(advRep){
+       const vb=document.createElement('span');vb.className='at-b';
+       const vVar=advRep.aiVerified?(advRep.issues.some(i=>i.severity==='error')?'bad':(advRep.issues.some(i=>i.severity==='warning')?'warn':'ok')):'mut';
+       if(vVar==='mut'){vb.className='at-b mut';vb.textContent=advRep.aiError?'⚠️ AI Verify Retry Needed':'🔎 Stage 1 Ready'}
+       else{vb.style.cssText=`background:var(--${vVar}-bg);color:var(--${vVar});border:1px solid var(--${vVar}-bd)`;vb.textContent=advRep.aiVerified?(advRep.issues.some(i=>i.severity==='error')?'❌ Needs Fix':'✅ AI Verified'):'🔎 Verified'}
+       bar.append(vb);
+      }
+      if(metaCheck.tmHits.length){
+       const tb=document.createElement('span');tb.className='at-b';
+       tb.style.cssText='background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-bd)';
+       tb.textContent='⚠️ Trademark Alert: '+metaCheck.tmHits.slice(0,4).join(', ')+(metaCheck.tmHits.length>4?'…':'');
+       bar.append(tb);
+      }
+      if(metaCheck.checks){
+       const qcB=document.createElement('span');qcB.className='at-b';
+       const qcVar=metaCheck.grade==='ok'?'ok':(metaCheck.grade==='warn'?'warn':'bad');
+       qcB.style.cssText=`background:var(--${qcVar}-bg);color:var(--${qcVar});border:1px solid var(--${qcVar}-bd)`;
+       qcB.textContent=`🛡️ QC ${metaCheck.passed}/6 · ${metaCheck.mpRule.label}`;
+       bar.append(qcB);
+      }
+      if(metaCheck.uncertainLeaks&&metaCheck.uncertainLeaks.length){
+       const ub=document.createElement('span');ub.className='at-b';
+       ub.style.cssText='background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd)';
+       ub.textContent='❓ Unverified: '+metaCheck.uncertainLeaks.slice(0,2).join(', ');
+       bar.append(ub);
+      }
+      if(metaCheck.dupCount||metaCheck.weakCount){
+       const db=document.createElement('span');db.className='at-b mut';
+       db.textContent=`🔁 ${metaCheck.dupCount} dup · ${metaCheck.weakCount} weak kw`;
+       bar.append(db);
+      }
      }
-     if(metaCheck.checks){
-      const qcB=document.createElement('span');qcB.className='at-b';
-      const qcVar=metaCheck.grade==='ok'?'ok':(metaCheck.grade==='warn'?'warn':'bad');
-      qcB.style.cssText=`background:var(--${qcVar}-bg);color:var(--${qcVar});border:1px solid var(--${qcVar}-bd)`;
-      qcB.textContent=`🛡️ QC ${metaCheck.passed}/6 · ${metaCheck.mpRule.label}`;
-      bar.append(qcB);
+     if(x.dupMatch){
+      const sm=document.createElement('span');sm.className='at-b';
+      sm.style.cssText=x.dupKeep?'background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-bd)':'background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd)';
+      sm.textContent=x.dupKeep?`✅ Best of similar (${x.dupPct}%)`:`🔁 ${x.dupPct}% similar to ${x.dupMatch}`;
+      bar.append(sm);
      }
-     if(metaCheck.uncertainLeaks&&metaCheck.uncertainLeaks.length){
-      const ub=document.createElement('span');ub.className='at-b';
-      ub.style.cssText='background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd)';
-      ub.textContent='❓ Unverified: '+metaCheck.uncertainLeaks.slice(0,2).join(', ');
-      bar.append(ub);
+     if(x.qaTech){
+      const qv=x.qaTech.verdict;
+      const qb=document.createElement('span');qb.className='at-b';
+      const qVar=qv==='pass'?'ok':(qv==='warn'?'warn':'bad');
+      qb.style.cssText=`background:var(--${qVar}-bg);color:var(--${qVar});border:1px solid var(--${qVar}-bd)`;
+      qb.textContent=(qv==='pass'?'✅ Stock Ready':qv==='warn'?'⚠️ Quality Check':'❌ Risk')+` · ${x.qaTech.mp}MP`;
+      bar.append(qb);
      }
-     if(metaCheck.dupCount||metaCheck.weakCount){
-      const db=document.createElement('span');db.className='at-b mut';
-      db.textContent=`🔁 ${metaCheck.dupCount} dup · ${metaCheck.weakCount} weak kw`;
-      bar.append(db);
-     }
+     r.append(bar);
     }
-    if(x.dupMatch){
-     const sm=document.createElement('span');sm.className='at-b';
-     sm.style.cssText=x.dupKeep?'background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-bd)':'background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd)';
-     sm.textContent=x.dupKeep?`✅ Best of similar (${x.dupPct}%)`:`🔁 ${x.dupPct}% similar to ${x.dupMatch}`;
-     bar.append(sm);
+    if(x.observed&&x.observed.length){
+     const ov=document.createElement('div');ov.className='st';ov.style.cssText='margin:0 0 6px;font-size:12px;color:var(--teal)';
+     ov.textContent='👁️ Detected in image: '+x.observed.slice(0,6).join(', ')+(x.analysis&&typeof x.analysis.totalCount==='number'?` · Count: ${x.analysis.totalCount}`:'');
+     r.append(ov);
     }
-    if(x.qaTech){
-     const qv=x.qaTech.verdict;
-     const qb=document.createElement('span');qb.className='at-b';
-     const qVar=qv==='pass'?'ok':(qv==='warn'?'warn':'bad');
-     qb.style.cssText=`background:var(--${qVar}-bg);color:var(--${qVar});border:1px solid var(--${qVar}-bd)`;
-     qb.textContent=(qv==='pass'?'✅ Stock Ready':qv==='warn'?'⚠️ Quality Check':'❌ Risk')+` · ${x.qaTech.mp}MP`;
-     bar.append(qb);
+    /* Quality Score Section (6 AI-estimated metrics) */
+    if(advRep){
+     const qsBox=document.createElement('div');qsBox.className='adv-scores';
+     const scItems=[
+      ['Title Accuracy',advRep.scores.titleAccuracy],
+      ['Desc Accuracy',advRep.scores.descriptionAccuracy],
+      ['Keyword Rel.',advRep.scores.keywordRelevance],
+      ['Visual Match',advRep.scores.visualMatch],
+      ['Consistency',advRep.scores.consistency],
+      ['Overall Quality',advRep.scores.overall]
+     ];
+     scItems.forEach(([lblTxt,val])=>{
+      const cls=val>=80?'ok':(val>=55?'warn':'bad');
+      const card=document.createElement('div');card.className='adv-sc '+cls;
+      const top=document.createElement('div');top.className='adv-sc-top';
+      const sp=document.createElement('span');sp.textContent=lblTxt;
+      const b=document.createElement('b');b.textContent=val+'/100';
+      top.append(sp,b);
+      const bar=document.createElement('div');bar.className='adv-sc-bar';
+      const fill=document.createElement('i');fill.style.width=val+'%';
+      bar.append(fill);card.append(top,bar);qsBox.append(card);
+     });
+     r.append(qsBox);
+     const qsNote=document.createElement('div');qsNote.className='adv-sc-note';
+     qsNote.textContent='ℹ️ AI quality estimates — not guaranteed stock marketplace approval or sales.';
+     r.append(qsNote);
     }
-    r.append(bar);
-   }
-   if(x.observed&&x.observed.length){
-    const ov=document.createElement('div');ov.className='st';ov.style.cssText='margin:0 0 6px;font-size:12px;color:var(--teal)';
-    ov.textContent='👁️ Detected in image: '+x.observed.slice(0,6).join(', ');
-    r.append(ov);
-   }
-   if(metaCheck&&metaCheck.checks){
-    const detBox=document.createElement('details');detBox.className='qc-panel';
-    const sum=document.createElement('summary');
-    const sumT=document.createElement('span');
-    const hasAna=!!(x.analysis||(x.confirmedFacts&&x.confirmedFacts.length)||(x.uncertainAttrs&&x.uncertainAttrs.length));
-    sumT.textContent=`QC Report (${metaCheck.passed}/6 passed)`+(hasAna?' · Image Analysis':'')+(metaCheck.top10&&metaCheck.top10.length?' · Top 10 Keywords':'');
-    sum.append(sumT);
-    const body=document.createElement('div');body.className='qc-body';
-    const grid=document.createElement('div');grid.className='qc-grid';
-    metaCheck.checks.forEach(ch=>{
-     const it=document.createElement('div');it.className='qc-item';
-     const dot=document.createElement('i');dot.className='qc-dot '+ch.status;
-     const tx=document.createElement('div'),lb=document.createElement('b'),sp=document.createElement('span');
-     lb.textContent=ch.label;sp.textContent=ch.detail;tx.append(lb,sp);it.append(dot,tx);grid.append(it);
-    });
-    body.append(grid);
-    if(hasAna||metaCheck.top10&&metaCheck.top10.length){
-     const ana=document.createElement('div');ana.className='qc-ana';
-     const addLine=(label,val,cls)=>{if(!val)return;const div=document.createElement('div');const b=document.createElement('b');b.textContent=label+': ';const sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=val;div.append(b,sp);ana.append(div)};
+    /* Image Analysis Section */
+    if(x.analysis||(x.confirmedFacts&&x.confirmedFacts.length)||(x.uncertainAttrs&&x.uncertainAttrs.length)){
+     const anaDet=document.createElement('details');anaDet.className='adv-sec';
+     const anaSum=document.createElement('summary');
+     const anaSumT=document.createElement('span');
+     anaSumT.textContent='🔬 Image Analysis'+(x.analysis&&x.analysis.visualStyle?' · '+x.analysis.visualStyle:'')+(x.analysis&&typeof x.analysis.totalCount==='number'?' · '+x.analysis.totalCount+' object(s)':'');
+     anaSum.append(anaSumT);
+     const anaBd=document.createElement('div');anaBd.className='adv-sec-bd';
+     const kv=document.createElement('div');kv.className='adv-kv-grid';
+     const addKv=(label,val,badgeTxt,badgeCls)=>{
+      if(!val)return;
+      const c=document.createElement('div');c.className='adv-kv';
+      const b=document.createElement('b');b.textContent=label;
+      const sp=document.createElement('span');sp.textContent=val;
+      if(badgeTxt){const bg=document.createElement('span');bg.className='adv-cnt-badge '+(badgeCls||'medium');bg.textContent=badgeTxt;sp.append(bg)}
+      c.append(b,sp);kv.append(c);
+     };
      if(x.analysis){
-      addLine('Subject',x.analysis.subject);
-      addLine('Action',x.analysis.action);
-      addLine('Objects',Array.isArray(x.analysis.objects)?x.analysis.objects.join(', '):x.analysis.objects);
-      addLine('Scene',x.analysis.scene||x.analysis.environment);
-      addLine('Background',x.analysis.background);
-      addLine('Colors',Array.isArray(x.analysis.colors)?x.analysis.colors.join(', '):x.analysis.colors);
-      addLine('Composition',x.analysis.composition);
-      addLine('Orientation',x.analysis.orientation||(x.dims&&x.dims.orientation));
-      if(x.analysis.speciesConfidence&&x.analysis.speciesConfidence!=='none')addLine('Species confidence',x.analysis.speciesConfidence.toUpperCase(),x.analysis.speciesConfidence==='low'?'qc-unc':'qc-okt');
-      addLine('Commercial context',x.analysis.commercialContext);
+      addKv('Main Subject',x.analysis.subject);
+      addKv('Visual Style',x.analysis.visualStyle);
+      if(typeof x.analysis.totalCount==='number'&&isFinite(x.analysis.totalCount))addKv('Exact Object Count',String(x.analysis.totalCount),x.analysis.countConfidence||'verified',x.analysis.countConfidence||'high');
+      if(Array.isArray(x.analysis.objectCounts)&&x.analysis.objectCounts.length){
+       addKv('Count Breakdown',x.analysis.objectCounts.map(o=>`${o.name}: ${o.count}${o.confidence&&o.confidence!=='high'?' ('+o.confidence+'?)':''}`).join(' · '));
+      }
+      addKv('Duplicates / Similar',x.analysis.duplicatesDetected||'None detected');
+      addKv('Visible Objects',Array.isArray(x.analysis.objects)?x.analysis.objects.join(', '):x.analysis.objects);
+      addKv('Composition & Layout',[x.analysis.composition,x.analysis.layout].filter(Boolean).join(' · '));
+      addKv('Spacing & Arrangement',[x.analysis.spacing,x.analysis.arrangement].filter(Boolean).join(' · '));
+      addKv('Background',x.analysis.background);
+      addKv('Dominant Colors',Array.isArray(x.analysis.dominantColors||x.analysis.colors)?(x.analysis.dominantColors||x.analysis.colors).join(', '):x.analysis.colors);
+      addKv('Action / Motion',x.analysis.action);
+      addKv('Design Characteristics',x.analysis.designCharacteristics);
+      addKv('Scene / Orientation',[x.analysis.scene||x.analysis.environment,x.analysis.orientation||(x.dims&&x.dims.orientation)].filter(Boolean).join(' · '));
+      addKv('Commercial Applications',x.analysis.commercialContext);
      }
-     if(x.confirmedFacts&&x.confirmedFacts.length)addLine('Confirmed facts',x.confirmedFacts.join(' · '),'qc-okt');
-     if(x.uncertainAttrs&&x.uncertainAttrs.length)addLine('Uncertain (excluded)',x.uncertainAttrs.join(' · '),'qc-unc');
-     if(metaCheck.top10&&metaCheck.top10.length)addLine('Top 10 priority kw',metaCheck.top10.join(', '));
-     body.append(ana);
+     if(kv.children.length)anaBd.append(kv);
+     if(x.confirmedFacts&&x.confirmedFacts.length){
+      const cf=document.createElement('div');cf.className='adv-kv';
+      cf.innerHTML='<b>Confirmed Visual Facts</b>';
+      const sp=document.createElement('span');sp.className='qc-okt';sp.textContent=x.confirmedFacts.join(' · ');cf.append(sp);anaBd.append(cf);
+     }
+     if(x.uncertainAttrs&&x.uncertainAttrs.length){
+      const uf=document.createElement('div');uf.className='adv-kv';
+      uf.innerHTML='<b>⚠️ Flagged Uncertain Detections (Review Manually)</b>';
+      const sp=document.createElement('span');sp.className='qc-unc';sp.textContent=x.uncertainAttrs.join(' · ');uf.append(sp);anaBd.append(uf);
+     }
+     anaDet.append(anaSum,anaBd);r.append(anaDet);
     }
-    detBox.append(sum,body);
-    r.append(detBox);
-   }
-   if(metaCheck&&Array.isArray(metaCheck.risks)&&metaCheck.risks.length){
-    const hasHigh=metaCheck.risks.some(rk=>rk.level==='high');
-    const rkBox=document.createElement('div');rkBox.className='risk-box'+(hasHigh?' high':'');
-    const rkH=document.createElement('div');rkH.className='risk-head';
-    const rkT=document.createElement('span');rkT.textContent=(hasHigh?'🛑 ':'⚠️ ')+`Commercial & Copyright Alerts (${metaCheck.risks.length})`;
-    const rkN=document.createElement('span');rkN.className='risk-note';rkN.textContent='Automated warning only — not legal clearance.';
-    rkH.append(rkT,rkN);rkBox.append(rkH);
-    const rkL=document.createElement('div');rkL.className='risk-list';
-    metaCheck.risks.forEach(rk=>{
-     const it=document.createElement('div');it.className='risk-it';
-     const tx=document.createElement('div');const b=document.createElement('b');b.textContent=rk.title;const sm=document.createElement('small');sm.textContent=rk.detail;tx.append(b,sm);it.append(tx);
-     if(rk.action==='fix_tm'){
-      const ab=document.createElement('button');ab.type='button';ab.className='risk-act';ab.textContent=rk.actionLabel;
-      ab.onclick=()=>{x.title=stripTrademarks(x.title);x.desc=stripTrademarks(x.desc);x.kw=cleanKeywordsDetailed(x.kw,{uncertainAttrs:x.uncertainAttrs,confirmedFacts:x.confirmedFacts}).list.join(', ');x.err=0;x.msg='Removed detected trademark/brand terms.';if(typeof window.faDraftTouch==='function')window.faDraftTouch();render();dlShow()};
-      it.append(ab);
-     }else if(rk.action==='release_model'||rk.action==='release_prop'){
-      const ab=document.createElement('button');ab.type='button';ab.className='risk-act';ab.textContent=rk.actionLabel;
-      ab.onclick=()=>{if(typeof window.FA_OPEN_RELEASE==='function')window.FA_OPEN_RELEASE(x.title||x.desc||x.file.name,rk.action==='release_prop'?'property':'adult')};
-      it.append(ab);
+    /* Metadata Verification & Visual Accuracy Checker Section */
+    if(advRep){
+     const vDet=document.createElement('details');vDet.className='adv-sec';
+     if(advRep.issues.some(i=>i.severity==='error'))vDet.open=true;
+     const vSum=document.createElement('summary');
+     const vSumT=document.createElement('span');
+     vSumT.textContent=`🛡️ Verification & Visual Accuracy (${advRep.issues.length} note${advRep.issues.length===1?'':'s'})`+(advRep.aiVerified?' · AI Verified':'');
+     vSum.append(vSumT);
+     const vBd=document.createElement('div');vBd.className='adv-sec-bd';
+     const vGrid=document.createElement('div');vGrid.className='qc-grid';
+     const vcLabels=[['background','Background'],['color','Color Accuracy'],['object','Objects'],['object_count','Object Count'],['visual_style','Visual Style'],['composition','Composition'],['arrangement','Arrangement'],['description','Description']];
+     vcLabels.forEach(([k,lbTxt])=>{
+      const ch=advRep.visualChecks[k]||{status:'warn',note:''};
+      const it=document.createElement('div');it.className='qc-item';
+      const dot=document.createElement('i');dot.className='qc-dot '+(ch.status==='bad'?'bad':ch.status==='ok'?'ok':'warn');
+      const tx=document.createElement('div'),lb=document.createElement('b'),sp=document.createElement('span');
+      lb.textContent=lbTxt;sp.textContent=ch.note||ch.status.toUpperCase();tx.append(lb,sp);it.append(dot,tx);vGrid.append(it);
+     });
+     vBd.append(vGrid);
+     if(advRep.issues.length){
+      const il=document.createElement('div');il.className='adv-iss-list';
+      advRep.issues.forEach(iss=>{
+       const row=document.createElement('div');row.className='adv-iss '+(iss.severity||'warning');
+       const ic=document.createElement('span');ic.textContent=iss.severity==='error'?'🛑':(iss.severity==='info'?'ℹ️':'⚠️');
+       const tx=document.createElement('div');
+       const b=document.createElement('b');b.textContent=(iss.area?iss.area+': ':'')+iss.message;
+       tx.append(b);
+       if(iss.suggestion){const sm=document.createElement('small');sm.textContent='Suggestion: '+iss.suggestion;tx.append(sm)}
+       row.append(ic,tx);il.append(row);
+      });
+      vBd.append(il);
      }
-     rkL.append(it);
-    });
-    rkBox.append(rkL);r.append(rkBox);
+     if(advRep.wrongNames&&advRep.wrongNames.length){
+      const wn=document.createElement('div');wn.className='adv-kv';
+      const b=document.createElement('b');b.textContent='Incorrect Object Names Flagged';
+      const sp=document.createElement('span');sp.textContent=advRep.wrongNames.map(w=>`"${w.found}" → "${w.corrected}"`).join(' · ');
+      wn.append(b,sp);vBd.append(wn);
+     }
+     if(advRep.aiError){
+      const ae=document.createElement('div');ae.className='adv-iss warning';
+      const tx=document.createElement('div');tx.textContent='Stage 2 AI verification skipped: '+advRep.aiError;
+      ae.append(tx);vBd.append(ae);
+     }
+     const vActs=document.createElement('div');vActs.className='adv-acts';
+     if(!x.video&&!x.noPrev&&!x.follow){
+      const vBtn=document.createElement('button');vBtn.type='button';vBtn.className='alt-b on';vBtn.textContent='🔎 Re-Verify Image (AI)';
+      vBtn.onclick=async()=>{
+       if(!hasReadyAi()){if(typeof window.FA_ASK_KEY==='function')window.FA_ASK_KEY(()=>vBtn.onclick());else setSt('Enter your API key in AI Settings first.',1);return}
+       vBtn.disabled=true;vBtn.textContent='Verifying…';ctl=new AbortController();
+       try{await verifyItemWithAI(x,{autoApply:true});x.msg='✅ Independent AI verification complete.'}catch(e){x.msg='Verification cancelled or failed: '+((e&&e.message)||'error')}
+       render();dlShow();
+      };
+      vActs.append(vBtn);
+     }
+     const afBtn=document.createElement('button');afBtn.type='button';afBtn.className='alt-b';afBtn.textContent='✨ Auto-Correct All';
+     afBtn.onclick=()=>{const res=advApplyAutoFix(x);if(!res.changed)x.msg='✅ Already clean & consistent.';render();dlShow()};
+     vActs.append(afBtn);
+     if(x.autoFixSnapshot){
+      const unBtn=document.createElement('button');unBtn.type='button';unBtn.className='alt-b';unBtn.textContent='↩ Undo Auto-Fix';
+      unBtn.onclick=()=>{x.title=x.autoFixSnapshot.title;x.desc=x.autoFixSnapshot.desc;x.kw=x.autoFixSnapshot.kw;x.autoFixSnapshot=null;x.autoFixSummary='';x.msg='Restored metadata before auto-correction.';render();dlShow()};
+      vActs.append(unBtn);
+     }
+     vBd.append(vActs);
+     if(x.autoFixSummary){
+      const fx=document.createElement('div');fx.className='adv-fix-box';
+      fx.textContent='✨ Auto-Correction Summary: '+x.autoFixSummary;
+      vBd.append(fx);
+     }
+     vDet.append(vSum,vBd);r.append(vDet);
+    }
+    if(metaCheck&&metaCheck.checks){
+     const detBox=document.createElement('details');detBox.className='qc-panel';
+     const sum=document.createElement('summary');
+     const sumT=document.createElement('span');
+     sumT.textContent=`QC Marketplace Checks (${metaCheck.passed}/6 passed · ${metaCheck.mpRule.label})`;
+     sum.append(sumT);
+     const body=document.createElement('div');body.className='qc-body';
+     const grid=document.createElement('div');grid.className='qc-grid';
+     metaCheck.checks.forEach(ch=>{
+      const it=document.createElement('div');it.className='qc-item';
+      const dot=document.createElement('i');dot.className='qc-dot '+ch.status;
+      const tx=document.createElement('div'),lb=document.createElement('b'),sp=document.createElement('span');
+      lb.textContent=ch.label;sp.textContent=ch.detail;tx.append(lb,sp);it.append(dot,tx);grid.append(it);
+     });
+     body.append(grid);detBox.append(sum,body);r.append(detBox);
+    }
+    if(metaCheck&&Array.isArray(metaCheck.risks)&&metaCheck.risks.length){
+     const hasHigh=metaCheck.risks.some(rk=>rk.level==='high');
+     const rkBox=document.createElement('div');rkBox.className='risk-box'+(hasHigh?' high':'');
+     const rkH=document.createElement('div');rkH.className='risk-head';
+     const rkT=document.createElement('span');rkT.textContent=(hasHigh?'🛑 ':'⚠️ ')+`Commercial & Copyright Alerts (${metaCheck.risks.length})`;
+     const rkN=document.createElement('span');rkN.className='risk-note';rkN.textContent='Automated warning only — not legal clearance.';
+     rkH.append(rkT,rkN);rkBox.append(rkH);
+     const rkL=document.createElement('div');rkL.className='risk-list';
+     metaCheck.risks.forEach(rk=>{
+      const it=document.createElement('div');it.className='risk-it';
+      const tx=document.createElement('div');const b=document.createElement('b');b.textContent=rk.title;const sm=document.createElement('small');sm.textContent=rk.detail;tx.append(b,sm);it.append(tx);
+      if(rk.action==='fix_tm'){
+       const ab=document.createElement('button');ab.type='button';ab.className='risk-act';ab.textContent=rk.actionLabel;
+       ab.onclick=()=>{x.title=stripTrademarks(x.title);x.desc=stripTrademarks(x.desc);x.kw=cleanKeywordsDetailed(x.kw,{uncertainAttrs:x.uncertainAttrs,confirmedFacts:x.confirmedFacts}).list.join(', ');x.err=0;x.msg='Removed detected trademark/brand terms.';if(typeof window.faDraftTouch==='function')window.faDraftTouch();render();dlShow()};
+       it.append(ab);
+      }else if(rk.action==='release_model'||rk.action==='release_prop'){
+       const ab=document.createElement('button');ab.type='button';ab.className='risk-act';ab.textContent=rk.actionLabel;
+       ab.onclick=()=>{if(typeof window.FA_OPEN_RELEASE==='function')window.FA_OPEN_RELEASE(x.title||x.desc||x.file.name,rk.action==='release_prop'?'property':'adult')};
+       it.append(ab);
+      }
+      rkL.append(it);
+     });
+     rkBox.append(rkL);r.append(rkBox);
+    }
+    const fWithCopy=(lab,el,c,copyVal,cpLbl)=>{
+     const d=document.createElement('div');d.className='fld';
+     const hd=document.createElement('div');hd.className='adv-fld-hd';
+     const l=document.createElement('label');l.className='f';l.textContent=lab;if(c)l.append(c);
+     hd.append(l);
+     if(cpLbl){
+      const mb=document.createElement('button');mb.type='button';mb.className='adv-mini-cp';mb.textContent=cpLbl;
+      mb.onclick=async()=>{const val=typeof copyVal==='function'?copyVal():el.value;if(!val)return;mb.textContent=(await cpTxt(val))?'✓ Copied':'Failed';setTimeout(()=>mb.textContent=cpLbl,1300)};
+      hd.append(mb);
+     }
+     d.append(hd,el);r.append(d);
+    };
+    const t=document.createElement('input');t.type='text';t.value=x.title;const tc=cn();const u1=()=>tc.textContent=tlUnit==='words'?wordCount(t.value)+' / '+$('tl').value+' words':t.value.length+' / '+$('tl').value+' chars';t.oninput=()=>{x.title=t.value;u1()};u1();fWithCopy('Title Generator',t,tc,()=>x.title,'📋 Copy Title');
+    if(Array.isArray(x.altTitles)&&x.altTitles.length>1){
+     const atr=document.createElement('div');atr.className='alt-row';atr.style.marginTop='-4px';atr.style.marginBottom='8px';
+     const al=document.createElement('span');al.className='alt-lbl';al.textContent='Title options:';atr.append(al);
+     x.altTitles.forEach((tv,idx)=>{
+      const ab=document.createElement('button');ab.type='button';ab.className='alt-b'+(x.title===tv?' on':'');
+      ab.textContent=`#${idx+1}: ${tv.length>34?tv.slice(0,32)+'…':tv}`;ab.title=tv;
+      ab.onclick=()=>{x.title=tv;render()};atr.append(ab);
+     });
+     r.append(atr);
+    }
+    const d=document.createElement('textarea');d.value=x.desc;d.style.minHeight='96px';const dc=cn();const u2=()=>dc.textContent=dlUnit==='words'?wordCount(d.value)+' / '+$('dl').value+' words':d.value.length+' / '+$('dl').value+' chars';d.oninput=()=>{x.desc=d.value;u2()};u2();fWithCopy('Detailed Description',d,dc,()=>x.desc,'📋 Copy Description');
+    if(Array.isArray(x.altDescs)&&x.altDescs.length>1){
+     const adr=document.createElement('div');adr.className='alt-row';adr.style.marginTop='-4px';adr.style.marginBottom='8px';
+     const dl=document.createElement('span');dl.className='alt-lbl';dl.textContent='Desc options:';adr.append(dl);
+     x.altDescs.forEach((dv,idx)=>{
+      const ab=document.createElement('button');ab.type='button';ab.className='alt-b'+(x.desc===dv?' on':'');
+      ab.textContent=`Variation #${idx+1} (${dv.length}c)`;ab.title=dv;
+      ab.onclick=()=>{x.desc=dv;render()};adr.append(ab);
+     });
+     r.append(adr);
+    }
+    const k=document.createElement('textarea');k.value=x.kw;const kc=cn();const mpLim=getMpRule(plat).kwMax;const u3=()=>kc.textContent=list(k.value).length+' / '+Math.min(+$('kl').value,mpLim)+' ('+getMpRule(plat).label+' max '+mpLim+')';k.oninput=()=>{x.kw=k.value;u3()};u3();fWithCopy('Keyword Generator',k,kc,()=>x.kw,'📋 Copy Keywords');
+    if(x.kw){
+     const ktr=document.createElement('div');ktr.className='kw-tools';ktr.style.marginTop='-4px';ktr.style.marginBottom='8px';
+     const klist=list(x.kw);
+     if(klist.length){const tn=document.createElement('span');tn.className='kw-top-note';tn.textContent=`Top ${Math.min(10,klist.length)} priority: `+klist.slice(0,10).join(', ');ktr.append(tn)}
+     const bP=document.createElement('button');bP.type='button';bP.className='alt-b';bP.textContent='⚡ Sort Top 10';
+     bP.onclick=()=>{const det=prioritizeKeywords(x.kw,x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts);x.kw=det.list.join(', ');x.kwGroups=advNormKwGroups(x.kwGroups,det.list,x.analysis);x.msg='Sorted keywords with subject & action in Top 10.';render()};
+     const bD=document.createElement('button');bD.type='button';bD.className='alt-b';bD.textContent='🔁 Remove Dups';
+     bD.onclick=()=>{const det=cleanKeywordsDetailed(x.kw,{uncertainAttrs:x.uncertainAttrs,confirmedFacts:x.confirmedFacts});x.kw=det.list.join(', ');x.kwGroups=advNormKwGroups(x.kwGroups,det.list,x.analysis);x.msg=`Removed ${det.removedDup} duplicate(s), ${det.removedWeak} weak/spam.`;render()};
+     const bC=document.createElement('button');bC.type='button';bC.className='alt-b';bC.textContent=`✂ Cap ≤${mpLim}`;
+     bC.onclick=()=>{const next=list(x.kw).slice(0,mpLim);x.kw=next.join(', ');x.kwGroups=advNormKwGroups(x.kwGroups,next,x.analysis);x.msg=`Capped to ${getMpRule(plat).label} limit (${mpLim}).`;render()};
+     ktr.append(bP,bD,bC);r.append(ktr);
+     /* Organized Keyword Categories & Relevance Scores */
+     const kwGroups=advNormKwGroups(x.kwGroups,klist,x.analysis);
+     const kwScores=(advRep&&advRep.kwScores)||{};
+     const kgDet=document.createElement('details');kgDet.className='adv-sec';
+     const kgSum=document.createElement('summary');kgSum.textContent=`🏷️ Categorized Keywords & Relevance Scores (${klist.length})`;
+     const kgBd=document.createElement('div');kgBd.className='adv-sec-bd';
+     ADV_KW_CATS.forEach(([gk,gLbl])=>{
+      const arr=kwGroups[gk]||[];
+      if(!arr.length)return;
+      const gWrap=document.createElement('div');gWrap.className='adv-chip-grp';
+      const gb=document.createElement('b');gb.textContent=`${gLbl} (${arr.length})`;
+      const row=document.createElement('div');row.className='adv-chips';
+      arr.forEach(kw=>{
+       const sc=kwScores[kw.toLowerCase()]||75;
+       const ch=document.createElement('button');ch.type='button';ch.className='adv-kw-chip'+(sc<60?' low':'');
+       ch.title='Tap to copy keyword';
+       const sp=document.createElement('span');sp.textContent=kw;
+       const scEl=document.createElement('i');scEl.textContent=sc+'%';
+       ch.append(sp,scEl);
+       ch.onclick=async()=>{const ok=await cpTxt(kw);if(typeof window.FA_TOAST==='function')window.FA_TOAST(ok?'Copied: '+kw:'Copy failed')};
+       row.append(ch);
+      });
+      gWrap.append(gb,row);kgBd.append(gWrap);
+     });
+     kgDet.append(kgSum,kgBd);r.append(kgDet);
+    }
+    const c=document.createElement('select');c.innerHTML='<option value="">Select category</option>'+CATS.map(n=>`<option>${n}</option>`).join('');c.value=x.cat;c.onchange=()=>x.cat=c.value;f('Category',c);
    }
-   const t=document.createElement('input');t.type='text';t.value=x.title;const tc=cn();const u1=()=>tc.textContent=tlUnit==='words'?wordCount(t.value)+' / '+$('tl').value+' words':t.value.length+' / '+$('tl').value+' chars';t.oninput=()=>{x.title=t.value;u1()};u1();f('Title',t,tc);
-   if(Array.isArray(x.altTitles)&&x.altTitles.length>1){
-    const atr=document.createElement('div');atr.className='alt-row';atr.style.marginTop='-4px';atr.style.marginBottom='8px';
-    const al=document.createElement('span');al.className='alt-lbl';al.textContent='Title options:';atr.append(al);
-    x.altTitles.forEach((tv,idx)=>{
-     const ab=document.createElement('button');ab.type='button';ab.className='alt-b'+(x.title===tv?' on':'');
-     ab.textContent=`#${idx+1}: ${tv.length>34?tv.slice(0,32)+'…':tv}`;ab.title=tv;
-     ab.onclick=()=>{x.title=tv;render()};atr.append(ab);
-    });
-    r.append(atr);
-   }
-   const d=document.createElement('textarea');d.value=x.desc;const dc=cn();const u2=()=>dc.textContent=dlUnit==='words'?wordCount(d.value)+' / '+$('dl').value+' words':d.value.length+' / '+$('dl').value+' chars';d.oninput=()=>{x.desc=d.value;u2()};u2();f('Description',d,dc);
-   if(Array.isArray(x.altDescs)&&x.altDescs.length>1){
-    const adr=document.createElement('div');adr.className='alt-row';adr.style.marginTop='-4px';adr.style.marginBottom='8px';
-    const dl=document.createElement('span');dl.className='alt-lbl';dl.textContent='Desc options:';adr.append(dl);
-    x.altDescs.forEach((dv,idx)=>{
-     const ab=document.createElement('button');ab.type='button';ab.className='alt-b'+(x.desc===dv?' on':'');
-     ab.textContent=`Variation #${idx+1} (${dv.length}c)`;ab.title=dv;
-     ab.onclick=()=>{x.desc=dv;render()};adr.append(ab);
-    });
-    r.append(adr);
-   }
-   const k=document.createElement('textarea');k.value=x.kw;const kc=cn();const mpLim=getMpRule(plat).kwMax;const u3=()=>kc.textContent=list(k.value).length+' / '+Math.min(+$('kl').value,mpLim)+' ('+getMpRule(plat).label+' max '+mpLim+')';k.oninput=()=>{x.kw=k.value;u3()};u3();f('Keywords',k,kc);
-   if(x.kw){
-    const ktr=document.createElement('div');ktr.className='kw-tools';ktr.style.marginTop='-4px';ktr.style.marginBottom='8px';
-    const klist=list(x.kw);
-    if(klist.length){const tn=document.createElement('span');tn.className='kw-top-note';tn.textContent=`Top ${Math.min(10,klist.length)} priority: `+klist.slice(0,10).join(', ');ktr.append(tn)}
-    const bP=document.createElement('button');bP.type='button';bP.className='alt-b';bP.textContent='⚡ Sort Top 10';
-    bP.onclick=()=>{const det=prioritizeKeywords(x.kw,x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts);x.kw=det.list.join(', ');x.msg='Sorted keywords with subject & action in Top 10.';render()};
-    const bD=document.createElement('button');bD.type='button';bD.className='alt-b';bD.textContent='🔁 Remove Dups';
-    bD.onclick=()=>{const det=cleanKeywordsDetailed(x.kw,{uncertainAttrs:x.uncertainAttrs,confirmedFacts:x.confirmedFacts});x.kw=det.list.join(', ');x.msg=`Removed ${det.removedDup} duplicate(s), ${det.removedWeak} weak/spam.`;render()};
-    const bC=document.createElement('button');bC.type='button';bC.className='alt-b';bC.textContent=`✂ Cap ≤${mpLim}`;
-    bC.onclick=()=>{x.kw=list(x.kw).slice(0,mpLim).join(', ');x.msg=`Capped to ${getMpRule(plat).label} limit (${mpLim}).`;render()};
-    ktr.append(bP,bD,bC);r.append(ktr);
-   }
-   const c=document.createElement('select');c.innerHTML='<option value="">Select category</option>'+CATS.map(n=>`<option>${n}</option>`).join('');c.value=x.cat;c.onchange=()=>x.cat=c.value;f('Category',c);
-  }
-  const s=document.createElement('div');s.className='st'+(x.err?' er':'');s.textContent=x.msg||'';x.el=s;r.append(s);
-   const cpTxt=async t=>{try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return !!ok}catch(e){return false}};
+   const s=document.createElement('div');s.className='st'+(x.err?' er':'');s.textContent=x.msg||'';x.el=s;r.append(s);
    if(mode==='prompt'){
     const bw=document.createElement('div');bw.className='act';bw.style.marginTop='8px';
     const mk=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.style.cssText='padding:8px 14px;font-size:14px';b.textContent=t;b.onclick=()=>fn(b);bw.append(b);return b};
@@ -9779,31 +10371,20 @@ function render(){
     }
     r.append(bw)}else{
    const bw=document.createElement('div');bw.className='act';bw.style.marginTop='8px';
-   const cb=document.createElement('button');cb.type='button';cb.className='btn';cb.style.cssText='padding:6px 12px;font-size:13px';cb.textContent='📋 Copy';
-   cb.onclick=async()=>{const t=[x.title,x.desc,x.kw].filter(Boolean).join('\n\n');if(!t){s.textContent='Nothing to copy yet.';return}cb.textContent=(await cpTxt(t))?'✅ Copied':'Copy failed';setTimeout(()=>cb.textContent='📋 Copy',1500)};
+   const copyAllStr=()=>[
+    x.title?'Title: '+x.title:'',
+    x.desc?'Description: '+x.desc:'',
+    x.kw?'Keywords: '+x.kw:'',
+    x.cat?'Category: '+x.cat:'',
+    advRep?`Quality Score (AI Estimate): ${advRep.scores.overall}/100 (Title ${advRep.scores.titleAccuracy} · Desc ${advRep.scores.descriptionAccuracy} · Keywords ${advRep.scores.keywordRelevance} · Visual ${advRep.scores.visualMatch} · Consistency ${advRep.scores.consistency})`:''
+   ].filter(Boolean).join('\n\n');
+   const cb=document.createElement('button');cb.type='button';cb.className='btn g';cb.style.cssText='padding:6px 12px;font-size:13px';cb.textContent='📋 Copy All Metadata';
+   cb.onclick=async()=>{const t=copyAllStr();if(!t){s.textContent='Nothing to copy yet.';return}cb.textContent=(await cpTxt(t))?'✅ Copied All':'Copy failed';setTimeout(()=>cb.textContent='📋 Copy All Metadata',1600)};
    bw.append(cb);
-   if(x.title||x.desc||x.kw){
-    const cpr=document.createElement('div');cpr.className='cp-row';
-    const cpl=document.createElement('span');cpl.className='cp-lbl';cpl.textContent='Quick copy:';cpr.append(cpl);
-    const addCp=(lbl,val)=>{
-     const b=document.createElement('button');b.type='button';b.className='cp-b';b.textContent=lbl;b.disabled=!val;
-     b.onclick=async()=>{const ok=await cpTxt(val);b.textContent=ok?'✓ '+lbl:'Failed';setTimeout(()=>b.textContent=lbl,1300)};
-     cpr.append(b);
-    };
-    addCp('Title',x.title||'');
-    addCp('Desc',x.desc||'');
-    addCp('Keywords',x.kw||'');
-    addCp('All',[x.title?'Title: '+x.title:'',x.desc?'Description: '+x.desc:'',x.kw?'Keywords: '+x.kw:'',x.cat?'Category: '+x.cat:''].filter(Boolean).join('\n'));
-    r.append(cpr);
-   }
    if(x.kw||x.title){
-    const clb=document.createElement('button');clb.type='button';clb.className='btn';clb.style.cssText='padding:6px 12px;font-size:13px';clb.textContent='✨ Clean & Optimize';
+    const clb=document.createElement('button');clb.type='button';clb.className='btn';clb.style.cssText='padding:6px 12px;font-size:13px';clb.textContent='✨ Auto-Correct & Optimize';
     clb.onclick=()=>{
-     const det=prioritizeKeywords(x.kw,x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts);
-     x.title=titleClean(x.title);
-     x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
-     x.kw=det.list.join(', ');x.err=0;
-     x.msg=`Cleaned & prioritized Top 10 (-${det.removedDup} dup, -${det.removedWeak} weak, -${det.removedTm} TM`+(det.removedUnc?`, -${det.removedUnc} unverified`:'')+')';
+     advApplyAutoFix(x);
      render();dlShow();
     };
     bw.append(clb);
@@ -10010,14 +10591,21 @@ function buildPrompt(x,opt){
    :`NO AI MENTIONS: Do NOT mention AI, AI-generated, generative AI, artificial intelligence, or any AI tool anywhere in title, description, or keywords.`);
  const extra=[platHint,mt?`The media type is: ${mt}. Use buyer search terms that accurately match this asset type.`:`Identify the actual asset type from what is visible (photo, vector illustration, illustration, 3D render, icon, pattern, texture, video, mockup). ${eh}`.trim(),$('single').checked?'Every keyword must be a single word (no spaces).':'',$('ntOn').checked&&$('nt').value?`Never use these words in the title: ${$('nt').value}.`:'',$('nkOn').checked&&$('nk').value?`Never use these keywords: ${$('nk').value}.`:'',$('cu').value.trim()?`Extra instruction from the contributor: ${$('cu').value.trim()}`:'',aiRule,avoidTitles.length?`Batch uniqueness — DO NOT reuse or closely imitate these titles already used in this batch; differentiate THIS image using its own visible action, angle, colors, objects, or composition: ${avoidTitles.join(' | ')}`:'',opt&&opt.optimize&&(x.title||x.kw)?`Quality optimization mode — re-inspect the image pixels and upgrade this draft for accuracy, uniqueness, marketplace compliance, and zero assumptions: Title="${x.title||''}", Desc="${x.desc||''}", Keywords="${x.kw||''}".`:''].filter(Boolean).join(' ');
  if(mode==='prompt')return `Look closely at this image and write one text-to-image prompt (about 80 words, in English) that could recreate it. Describe only what is really visible: main subject, other objects, people (age group and clothing, never names), action, setting, composition, style, camera angle, lighting, colors and mood. Reply with ONLY one JSON object, no markdown: {"prompt":"the prompt"}`;
- return `Elite stock metadata editor for ${rule.label}.${x&&x.dims?` File: ${x.dims.w}x${x.dims.h} (${x.dims.orientation}).`:''}
-Inspect the ACTUAL image pixels carefully. Describe ONLY what is literally visible (exact subject, art style/medium, action, colors, objects, background, composition, commercial use). Never invent brands, trademarks, names, locations, or uncertain facts.
+ const detDesc=$('faDetDescOn')?$('faDetDescOn').checked:true;
+ const descRule=detDesc
+  ?`max ${dl} ${dlUnit==='words'?'words':'chars'} (aim rich & natural, min 15 words when limit allows). Cover: main subject introduction, exact object count ONLY if verifiable, key individual object details, composition & arrangement, dominant colors, background, visual style, design characteristics, and realistic commercial applications. No keyword stuffing, no repeated sentences, no hype/promotional words, no unsupported technical claims.`
+  :`max ${dl} ${dlUnit==='words'?'words':'chars'} (aim at least 10 words). Do NOT copy the title verbatim. Natural buyer-focused English describing visible subject, style, colors, composition & commercial use case.`;
+ return `Elite stock metadata analyst & editor for ${rule.label}.${x&&x.dims?` File: ${x.dims.w}x${x.dims.h} (${x.dims.orientation}).`:''}
+Inspect the ACTUAL image pixels carefully. Count visible icons/objects accurately whenever countable. Detect duplicate or visually similar objects. Identify visual style (flat, outline, silhouette, 3D, realistic, geometric, isometric, watercolor, etc.), background color, dominant colors, composition, layout, spacing, and arrangement.
+NEVER invent objects, brands, trademarks, names, locations, or technical details absent from the image. Flag any uncertain detections in "uncertain_attributes" instead of stating guesses as facts.
 Return ONLY valid JSON (no markdown):
-{"subject":"3-5 word exact subject","title":"best natural English SEO title","description":"concise accurate English description","keywords":["${kn} ranked unique lowercase keywords"],"category":"one from list","analysis":{"subject":"","action":"","objects":[],"scene":"","colors":[],"composition":"","orientation":"${x&&x.dims?x.dims.orientation:''}","commercial_context":""}}
+{"subject":"3-5 word exact main subject","title":"best natural buyer-friendly English SEO title","alt_titles":["option 2","option 3"],"description":"informative unique English description","alt_descriptions":["variation 2"],"keywords":["${kn} ranked unique lowercase keywords"],"keyword_groups":{"main":[],"secondary":[],"objects":[],"style":[],"colors":[],"industry":[],"commercial":[]},"keyword_scores":[{"kw":"","score":95}],"category":"one from list","confirmed_facts":[],"uncertain_attributes":[],"observed_subjects":[],"analysis":{"subject":"","action":"","objects":[],"object_counts":[{"name":"","count":0,"confidence":"high"}],"total_count":null,"count_confidence":"high","duplicates_detected":"None detected","visual_style":"","composition":"","layout":"","spacing":"","arrangement":"","background":"","dominant_colors":[],"colors":[],"scene":"","design_characteristics":"","orientation":"${x&&x.dims?x.dims.orientation:''}","species_confidence":"none","commercial_context":""}}
 Rules:
-- TITLE: ${idealT}. 100% matched to visible subject, unique, natural phrasing, zero repeated words, no fluff (beautiful, amazing, masterpiece, 4k, 8k, hd, photo of, image of), no brands, no ending period.
-- DESCRIPTION: max ${dl} ${dlUnit==='words'?'words':'chars'} (aim at least 10 words). Do NOT copy the title verbatim. Natural buyer-focused English describing visible subject, style, colors, composition & commercial use case.
-- KEYWORDS: EXACTLY up to ${kn} unique lowercase keywords (NO duplicates, NO singular/plural pairs, NO spam like image/photo/picture/wallpaper/royalty free/high quality, NO brands). Put the 10 strongest literal subject+style+action terms FIRST.
+- TITLE: ${idealT}. Focus on main subject & key visual details. 100% consistent with image & description, natural phrasing, zero repeated words, no fluff (beautiful, amazing, masterpiece, 4k, 8k, hd, photo of, image of), no brands, no ending period.
+- DESCRIPTION: ${descRule}
+- KEYWORDS: up to ${kn} unique lowercase keywords (NO duplicates, NO singular/plural pairs, NO spam like image/photo/picture/wallpaper/royalty free/high quality, NO unrelated trending words, NO brands). Rank strongest literal subject+style+action terms FIRST.
+- KEYWORD_GROUPS: classify your keywords accurately across main, secondary, objects, style, colors, industry, commercial.
+- OBJECT_COUNTS & TOTAL_COUNT: set total_count to an exact integer ONLY when clearly countable; otherwise null.
 - CATEGORY: exactly one of ${CATS.join(', ')}.
 ${extra}`}
 async function one(x,opt){
@@ -10026,7 +10614,7 @@ async function one(x,opt){
 }
 async function oneCore(x,opt){
  if(x.noPrev){const e=new Error('No preview. Upload a JPG or PNG with the same name as this EPS.');e.skip=true;throw e}
- x.err=0;x.msg='Analyzing image & verifying facts…';if(x.el){x.el.className='st';x.el.textContent=x.msg}
+ x.err=0;x.msg='Stage 1: Analyzing image & generating metadata…';if(x.el){x.el.className='st';x.el.textContent=x.msg}
  const runPass=async(passOpt)=>{
   let j;
   const updSt=msg=>{x.msg=msg;if(x.el){x.el.className='st';x.el.textContent=msg}setSt(msg)};
@@ -10036,24 +10624,37 @@ async function oneCore(x,opt){
   else{
    const keep={title:x.title,desc:x.desc,kw:x.kw};
    if(j.analysis&&typeof j.analysis==='object'){
+    const rawCols=Array.isArray(j.analysis.dominant_colors)&&j.analysis.dominant_colors.length?j.analysis.dominant_colors:(Array.isArray(j.analysis.colors)?j.analysis.colors:[]);
+    const rawCounts=Array.isArray(j.analysis.object_counts)?j.analysis.object_counts.map(oc=>({name:String((oc&&oc.name)||'').trim(),count:Number(oc&&oc.count)||0,confidence:/^(high|medium|low)$/i.test(String((oc&&oc.confidence)||''))?String(oc.confidence).toLowerCase():'medium'})).filter(oc=>oc.name&&oc.count>0).slice(0,20):[];
+    const totNum=(typeof j.analysis.total_count==='number'&&isFinite(j.analysis.total_count)&&j.analysis.total_count>=0)?Math.round(j.analysis.total_count):null;
     x.analysis={
-     subject:String(j.analysis.subject||'').trim(),
+     subject:String(j.analysis.subject||j.subject||'').trim(),
      action:String(j.analysis.action||'').trim(),
-     objects:Array.isArray(j.analysis.objects)?j.analysis.objects.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10):[],
+     objects:Array.isArray(j.analysis.objects)?j.analysis.objects.map(v=>String(v||'').trim()).filter(Boolean).slice(0,25):[],
+     objectCounts:rawCounts,
+     totalCount:totNum,
+     countConfidence:/^(high|medium|low)$/i.test(String(j.analysis.count_confidence||''))?String(j.analysis.count_confidence).toLowerCase():(totNum!==null?'medium':'none'),
+     duplicatesDetected:String(j.analysis.duplicates_detected||'').trim(),
+     visualStyle:String(j.analysis.visual_style||'').trim(),
      scene:String(j.analysis.scene||'').trim(),
      background:String(j.analysis.background||'').trim(),
-     colors:Array.isArray(j.analysis.colors)?j.analysis.colors.map(v=>String(v||'').trim()).filter(Boolean).slice(0,8):[],
+     colors:rawCols.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10),
+     dominantColors:rawCols.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10),
      environment:String(j.analysis.environment||j.analysis.scene||'').trim(),
      composition:String(j.analysis.composition||'').trim(),
+     layout:String(j.analysis.layout||'').trim(),
+     spacing:String(j.analysis.spacing||'').trim(),
+     arrangement:String(j.analysis.arrangement||'').trim(),
+     designCharacteristics:String(j.analysis.design_characteristics||'').trim(),
      orientation:(x.dims&&x.dims.orientation)||String(j.analysis.orientation||'').trim(),
      speciesConfidence:/^(high|low|none)$/i.test(String(j.analysis.species_confidence||''))?String(j.analysis.species_confidence).toLowerCase():'none',
      commercialContext:String(j.analysis.commercial_context||'').trim()
     };
    }
-   x.confirmedFacts=Array.isArray(j.confirmed_facts)?j.confirmed_facts.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10):[];
-   x.uncertainAttrs=Array.isArray(j.uncertain_attributes)?j.uncertain_attributes.map(v=>String(v||'').trim()).filter(Boolean).slice(0,8):[];
+   x.confirmedFacts=Array.isArray(j.confirmed_facts)?j.confirmed_facts.map(v=>String(v||'').trim()).filter(Boolean).slice(0,12):[];
+   x.uncertainAttrs=Array.isArray(j.uncertain_attributes)?j.uncertain_attributes.map(v=>String(v||'').trim()).filter(Boolean).slice(0,12):[];
    const obs=Array.isArray(j.observed_subjects)?j.observed_subjects.map(v=>String(v||'').trim()).filter(Boolean):[];
-   x.observed=obs.length?obs.slice(0,8):(x.analysis&&x.analysis.subject?[x.analysis.subject]:(j.subject?[String(j.subject).trim()]:[]));
+   x.observed=obs.length?obs.slice(0,10):(x.analysis&&x.analysis.subject?[x.analysis.subject]:(j.subject?[String(j.subject).trim()]:[]));
    x.title=titleClean(String(j.title||'').replace(/^["'\s]+|["'\s.]+$/g,''));
    const rawAltT=[x.title,...(Array.isArray(j.alt_titles)?j.alt_titles:[])].map(v=>titleClean(String(v||'').replace(/^["'\s]+|["'\s.]+$/g,''))).filter(Boolean);
    const seenAT=new Set();x.altTitles=rawAltT.filter(v=>{const k=v.toLowerCase();if(seenAT.has(k))return false;seenAT.add(k);return true}).slice(0,3);
@@ -10065,21 +10666,26 @@ async function oneCore(x,opt){
    const rule=getMpRule(plat),kwLim=Math.min(+$('kl').value||30,rule.kwMax);
    let kwRes=prioritizeKeywords(Array.isArray(j.keywords)?j.keywords:[],x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts);
    if(kwRes.list.length<Math.min(rule.kwMin,kwLim)){
-    const sup=[...(Array.isArray(j.keywords)?j.keywords:[]),...(x.analysis?[x.analysis.subject,x.analysis.action,...x.analysis.objects,...x.analysis.colors,x.analysis.environment]:[]),...(Array.isArray(j.concepts)?j.concepts:[]),...x.observed,j.subject||''];
+    const sup=[...(Array.isArray(j.keywords)?j.keywords:[]),...(x.analysis?[x.analysis.subject,x.analysis.action,x.analysis.visualStyle,...x.analysis.objects,...x.analysis.colors,x.analysis.environment]:[]),...(Array.isArray(j.concepts)?j.concepts:[]),...x.observed,j.subject||''];
     kwRes=prioritizeKeywords([...kwRes.list,...sup],x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts);
    }
    x.kw=kwRes.list.join(', ');
+   x.kwScoresRaw=j.keyword_scores||null;
+   x.kwGroups=advNormKwGroups(j.keyword_groups,kwRes.list,x.analysis);
    const rawCat=String(j.category||'').trim();
    x.cat=CATS.find(c=>c.toLowerCase()===rawCat.toLowerCase())||CATS.find(c=>rawCat&&c.toLowerCase().includes(rawCat.toLowerCase()))||'';
    if(!x.cat){
     const hint=[x.title,x.desc,j.subject,$('media')?$('media').value:''].join(' ').toLowerCase();
     x.cat=/vector|icon|pattern|graphic|abstract|illustration|background|border|frame|badge|logo/.test(hint)?'Graphic Resources':/animal|dog|cat|bird|horse|goat|wildlife|fish|insect/.test(hint)?'Animals':/flower|plant|leaf|tree|forest|botanical|flora/.test(hint)?'Plants and Flowers':/food|meal|fruit|bread|cake|dish|vegetable/.test(hint)?'Food':/drink|coffee|tea|wine|juice|beverage/.test(hint)?'Drinks':/person|people|woman|man|child|portrait|family/.test(hint)?'People':/business|office|finance|money|work|corporate/.test(hint)?'Business':/tech|digital|cyber|computer|ai|robot|circuit|data/.test(hint)?'Technology':/building|architecture|house|city|bridge|interior/.test(hint)?'Buildings and Architecture':/landscape|mountain|beach|sunset|nature|ocean|river/.test(hint)?'Landscape':/car|bike|train|plane|ship|transport|vehicle/.test(hint)?'Transport':/sport|fitness|run|ball|gym|football|yoga/.test(hint)?'Sports':'Graphic Resources';
    }
-   // Keep Adobe Stock title crisp <=70 chars for 100% Adobe SEO score
    if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
     x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
    }
+   x.aiVerification=null;
+   x.autoFixSnapshot=null;
+   x.autoFixSummary='';
    applyAiPolicyToItem(x,plat);
+   x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
    Object.keys(seoOn).forEach(k=>{if(!seoOn[k])x[k]=keep[k]||''});
   }
  };
@@ -10115,7 +10721,19 @@ async function oneCore(x,opt){
   applyAiPolicyToItem(x,plat);
   if(window.__faInFlightTitles&&x.title)window.__faInFlightTitles.add(x.title);
  }
- x.msg='Done'}
+ // Stage 2: Independent AI Self-Verification & Auto-Correction Pass
+ if(mode==='meta'&&!x.noPrev&&!x.follow&&$('faVerifyOn')&&$('faVerifyOn').checked&&(x.title||x.desc||x.kw)&&!(ctl&&ctl.signal&&ctl.signal.aborted)){
+  try{
+   await verifyItemWithAI(x,{autoApply:true});
+  }catch(e){
+   if(ctl&&ctl.signal&&ctl.signal.aborted)throw e;
+  }
+ }
+ if(mode==='meta'&&(x.title||x.desc||x.kw)){
+  x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
+  x.verifiedReport=advRunLocalVerification(x);
+ }
+ x.msg=x.aiVerification&&x.aiVerification.verified?(x.aiVerification.autoApplied?'Done · AI Verified & Auto-Corrected':'Done · AI Verified'):'Done'}
 $('gen').onclick=async(mode_)=>{
  const onlyFailed=mode_==='retryFailed';
  const seoRun=!onlyFailed&&(mode_==='seo'||window.faSeoMode===true);
@@ -10156,7 +10774,7 @@ $('gen').onclick=async(mode_)=>{
   for(let attempt=0;!stopped&&!fatal;attempt++){
    try{
     await one(x,seoRun&&x.title?{optimize:true}:undefined);
-    charge(src);n++;x.err=0;x.errReason='';x.msg='Done';
+    charge(src);n++;x.err=0;x.errReason='';if(!x.msg||!/AI Verified/i.test(x.msg))x.msg='Done';
     break;
    }catch(e){
     if(stopped){x.busy=false;x.queued=false;break}
@@ -10519,6 +11137,16 @@ async function exportJson(){
     analysis:x.analysis||null,
     confirmedFacts:Array.isArray(x.confirmedFacts)?x.confirmedFacts:[],
     uncertainAttributes:Array.isArray(x.uncertainAttrs)?x.uncertainAttrs:[],
+    keywordGroups:x.kwGroups||null,
+    qualityScores:x.verifiedReport?x.verifiedReport.scores:null,
+    verification:x.verifiedReport?{
+     aiVerified:x.verifiedReport.aiVerified,
+     confidence:x.verifiedReport.aiConfidence,
+     countCheck:x.verifiedReport.countCheck,
+     missingObjects:x.verifiedReport.missingObjects,
+     unsupportedKeywords:x.verifiedReport.unsupportedKeywords,
+     issues:x.verifiedReport.issues
+    }:null,
     qualityControl:{score:qc.score,passed:qc.passed,total:6,checks:qc.checks}
    };
   })
@@ -10543,7 +11171,7 @@ async function exportTxt(){
    `Top 10 Keywords: ${kw.slice(0,10).join(', ')}`,
    `All Keywords (${kw.length}): ${kw.join(', ')}`,
    `Category: ${x.cat||'-'}`+(preset==='adobe'&&x.cat?` (ID ${CATS.indexOf(x.cat)+1})`:''),
-   `QC Score: ${qc.score}% (${qc.passed}/6 checks passed)`
+   x.verifiedReport?`Quality Scores (AI Estimate): Overall ${x.verifiedReport.scores.overall}/100 | Title ${x.verifiedReport.scores.titleAccuracy} | Desc ${x.verifiedReport.scores.descriptionAccuracy} | Keywords ${x.verifiedReport.scores.keywordRelevance} | Visual ${x.verifiedReport.scores.visualMatch} | Consistency ${x.verifiedReport.scores.consistency}`:`QC Score: ${qc.score}% (${qc.passed}/6 checks passed)`
   ].join('\n');
  });
  const out=`MetaGen FA Pro Export\nMarketplace: ${mode==='prompt'?'Prompts':mpRule.label}\nExported: ${new Date().toISOString()}\nFiles: ${expList.length}\n\n`+blocks.join('\n\n----------------------------------------\n\n')+'\n';
@@ -10716,13 +11344,13 @@ async function apiVisionBlob(blob){
     new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej();i.src=u}),
     new Promise((_,rej)=>setTimeout(()=>rej(new Error('decode timeout')),5000))
    ]);
-   const mx=640,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+   const mx=1024,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
    if(!w||!h)return blob;
    const s=Math.min(1,mx/Math.max(w,h));
    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
    const out=await Promise.race([
-    new Promise(res=>c.toBlob(res,'image/jpeg',0.78)),
+    new Promise(res=>c.toBlob(res,'image/jpeg',0.85)),
     new Promise(res=>setTimeout(()=>res(null),3500))
    ]);
    const fin=(out&&out.size<blob.size)?out:blob;
@@ -10759,17 +11387,17 @@ async function askOnce(prompt,blob,signal,key,model,provOverride,epOverride){
    const gUrl='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
    const wantsJson=/return only (?:valid )?json|json object|reply with only/i.test(prompt);
    const isNewSampling=/^gemini-(?:helium|4-)/i.test(model);
-   const fastGenCfg={maxOutputTokens:1100};
-   if(!isNewSampling)fastGenCfg.temperature=0.35;
+   const fastGenCfg={maxOutputTokens:2800};
+   if(!isNewSampling)fastGenCfg.temperature=0.3;
    if(wantsJson)fastGenCfg.responseMimeType='application/json';
    if(/2\.5-(?:flash)/i.test(model))fastGenCfg.thinkingConfig={thinkingBudget:0};
-   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,30000);
+   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,45000);
    j=await res.json().catch(()=>({}));
    // Fallback if a specific Gemini model rejects thinkingConfig, responseMimeType, or temperature
    if(!res.ok&&res.status===400&&/thinking|response_mime|temperature|unknown name|invalid json payload/i.test(String((j.error&&j.error.message)||''))){
-    const safeCfg={maxOutputTokens:1100};
-    if(!isNewSampling)safeCfg.temperature=0.35;
-    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:safeCfg})},signal,30000);
+    const safeCfg={maxOutputTokens:2800};
+    if(!isNewSampling)safeCfg.temperature=0.3;
+    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:safeCfg})},signal,45000);
     j=await res.json().catch(()=>({}));
    }
    if(!res.ok){const er=new Error((j.error&&j.error.message)||('Gemini error '+res.status));er.status=res.status;throw er}
@@ -10779,13 +11407,13 @@ async function askOnce(prompt,blob,signal,key,model,provOverride,epOverride){
   if(prov==='openai'||prov==='custom'){
    const ep=prov==='openai'?'https://api.openai.com/v1/chat/completions':safeCustomEp(epOverride);
    const content=d?[{type:'text',text:prompt},{type:'image_url',image_url:{url:'data:'+mime+';base64,'+d}}]:prompt;
-   res=await fetchWithTimeout(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'user',content}],temperature:0.4})},signal,35000);
+   res=await fetchWithTimeout(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'user',content}],temperature:0.3})},signal,45000);
    j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error((j.error&&j.error.message)||(prov==='openai'?'OpenAI':'Custom API')+' error '+res.status);er.status=res.status;throw er}
    const u=j.usage||{};recordAiCall(prov,model,true,Date.now()-t0,u.prompt_tokens,u.completion_tokens);
    const txt=((((j.choices||[])[0]||{}).message||{}).content)||'';
    return {text:Array.isArray(txt)?txt.map(c=>c.text||'').join(''):String(txt)}}
   const aContent=d?[{type:'image',source:{type:'base64',media_type:mime,data:d}},{type:'text',text:prompt}]:[{type:'text',text:prompt}];
-  res=await fetchWithTimeout('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:1500,messages:[{role:'user',content:aContent}]})},signal,35000);
+  res=await fetchWithTimeout('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:2800,messages:[{role:'user',content:aContent}]})},signal,45000);
   j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error((j.error&&j.error.message)||'Claude error '+res.status);er.status=res.status;throw er}
   const cu=j.usage||{};recordAiCall(prov,model,true,Date.now()-t0,cu.input_tokens,cu.output_tokens);
   return {text:(j.content||[]).map(p=>p.text||'').join('')}}

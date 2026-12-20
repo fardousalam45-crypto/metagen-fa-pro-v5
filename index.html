@@ -7363,7 +7363,7 @@ html:root:root:root:root:root:root #seoTool .drop span{font-size:7.5px!important
 #seoTool .seo-th .x{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:8px;line-height:13px;padding:0;cursor:pointer}
 #seoTool .seo-main{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:2px}
 @media(min-width:900px){#seoTool .seo-main{grid-template-columns:minmax(0,1.45fr) minmax(200px,1fr)}}
-#seoTool .seo-stage{width:100%;max-width:384px;margin:0 auto;border-radius:9px;overflow:hidden;background:repeating-conic-gradient(#1b1830 0 25%,#141225 0 50%) 0 0/12px 12px;border:1px solid var(--line)}
+#seoTool .seo-stage{width:100%;max-width:192px;margin:0 auto;border-radius:8px;overflow:hidden;background:repeating-conic-gradient(#1b1830 0 25%,#141225 0 50%) 0 0/10px 10px;border:1px solid var(--line)}
 #seoStage{display:block;width:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #seoTool .seo-tb{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;justify-content:center;margin:6px auto 0;max-width:384px}
 html:root:root:root:root:root:root #seoTool .seo-tb .btn{padding:4px 7px!important;min-width:26px!important;font-size:9px!important;border-radius:7px!important;white-space:nowrap!important}
@@ -7411,15 +7411,48 @@ html:root:root:root:root:root:root #seoTool #seoBg{height:25px!important;border-
 #seoTool .seo-mp.warn{background:rgba(245,158,11,.18);color:#fbbf24}
 #seoTool .seo-mp.bad{background:rgba(239,68,68,.2);color:#f87171}
 #seoTool .seo-mpbar{margin-top:6px}
+#seoTool .seo-mctrl{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+#seoTool .seo-mrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#seoTool .seo-fmtpill{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid rgba(139,92,246,.55);border-radius:8px;background:rgba(17,14,34,.85);font-size:8px;font-weight:700;color:var(--txt)}
+html:root:root:root:root:root:root #seoTool .seo-fmtpill select{width:auto!important;padding:2.5px 6px!important;font-size:8px!important;border-radius:6px!important;min-width:68px}
+#seoTool .seo-tgbtn{display:inline-flex;align-items:center;gap:5px;padding:3.5px 7px!important;border-radius:8px!important;border:1px solid var(--line)!important;background:var(--in)!important;color:var(--txt)!important;font-size:8px!important;font-weight:700!important;cursor:pointer}
+#seoTool .seo-tgbtn i{position:relative;display:inline-block;width:22px;height:12px;border-radius:99px;background:#3a3a4a;transition:background .15s}
+#seoTool .seo-tgbtn i::after{content:"";position:absolute;top:1.5px;left:1.5px;width:9px;height:9px;border-radius:50%;background:#fff;transition:transform .15s}
+#seoTool .seo-tgbtn.on{border-color:var(--ok)!important;background:var(--ok-bg)!important}
+#seoTool .seo-tgbtn.on i{background:#10b981}
+#seoTool .seo-tgbtn.on i::after{transform:translateX(10px)}
+#seoTool .seo-fac{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:99px;font-size:8px;font-weight:700;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt)}
+#seoTool .seo-fac.u{border-color:rgba(139,92,246,.65)}
+#seoTool .seo-fac.p{border-color:rgba(245,158,11,.65)}
+#seoTool .seo-fac.s{border-color:rgba(16,185,129,.65)}
+#seoTool .seo-fac.r{border-color:rgba(239,68,68,.65)}
+#seoTool .seo-fac i{font-style:normal;color:var(--mut);font-weight:600}
+#seoTool .seo-qst{font-size:8px;color:var(--mut);margin:4px 0 3px;line-height:1.25}
+#seoTool .seo-qlist{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow-y:auto;padding-right:2px}
+#seoTool .seo-qi{display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid rgba(139,92,246,.32);border-radius:10px;background:rgba(15,13,30,.75);cursor:pointer;transition:border-color .15s}
+#seoTool .seo-qi.on{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok-bg)}
+#seoTool .seo-qi img{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:none;background:#fff}
+#seoTool .seo-qb{width:34px;height:34px;border-radius:7px;background:#f8fafc;color:#475569;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+#seoTool .seo-qb.run{background:#fef3c7;color:#b45309}
+#seoTool .seo-qb.ok{background:#d1fae5;color:#047857}
+#seoTool .seo-qb.err{background:#fee2e2;color:#b91c1c}
+#seoTool .seo-qinfo{flex:1;min-width:0}
+#seoTool .seo-qn{font-size:9px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seoTool .seo-qs{font-size:7.5px;color:var(--mut);display:flex;align-items:center;gap:4px;margin-top:1px}
+#seoTool .seo-qs::before{content:"";width:5px;height:5px;border-radius:50%;background:#64748b;flex:none}
+#seoTool .seo-qs.run{color:#fbbf24}#seoTool .seo-qs.run::before{background:#fbbf24}
+#seoTool .seo-qs.ok{color:#34d399}#seoTool .seo-qs.ok::before{background:#34d399}
+#seoTool .seo-qs.err{color:#f87171}#seoTool .seo-qs.err::before{background:#f87171}
+#seoTool .seo-qx{width:30px;height:24px;border-radius:99px;border:1px solid #8b5cf6;background:rgba(20,16,42,.9);color:#f8fafc;font-size:11px;line-height:1;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
 </style>
  <div class="p">
   <h2>🖼️ AI Image SEO &amp; Resize</h2>
-  <div class="st" style="color:var(--txt);margin-top:0">AI reads every image and writes a search-friendly filename. Then crop, resize and export in JPG, PNG or WebP — up to 50 images at once, all processed inside your browser.</div>
-  <label class="drop" id="seoDrop" for="seoFiles" style="margin-top:10px"><strong>☁ Choose or drop images</strong><span>JPG, PNG, WebP · up to 50 images · files stay in your browser</span><input id="seoFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp" multiple></label>
+  <div class="st" style="color:var(--txt);margin-top:0">AI reads every image and writes a search-friendly filename. Then crop, resize and export in JPG, PNG or WebP — up to 100 images at once, all processed inside your browser.</div>
+  <label class="drop" id="seoDrop" for="seoFiles" style="margin-top:10px"><strong>☁ Choose or drop images</strong><span>JPG, PNG, WebP · up to 100 images · files stay in your browser</span><input id="seoFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp" multiple></label>
   <div class="st" id="seoSt"></div>
  </div>
  <div class="p" id="seoWork" style="display:none">
-  <div class="seo-hd"><b id="seoCnt">0 / 50 images</b><button type="button" class="btn r" id="seoClr" style="padding:6px 12px;font-size:13px">Clear all</button></div>
+  <div class="seo-hd"><b id="seoCnt">0 / 100 images</b><button type="button" class="btn r" id="seoClr" style="padding:6px 12px;font-size:13px">Clear all</button></div>
   <div class="seo-strip" id="seoStrip"></div>
   <div class="seo-main">
    <div>
@@ -7455,7 +7488,29 @@ html:root:root:root:root:root:root #seoTool #seoBg{height:25px!important;border-
    <button type="button" class="btn c" id="seoCopy">📋 Copy</button>
    <button type="button" class="btn y" id="seoRen">✏️ Rename</button></div>
   <div class="seo-fin" id="seoFin"></div>
-  <div class="act" style="margin-top:12px"><button type="button" class="btn g" id="seoGenAll">✨ AI SEO names for all images</button></div>
+  <div class="seo-mctrl">
+   <div class="seo-mrow">
+    <label class="seo-fmtpill" for="seoCsvFmt">CSV EXPORT AS: <select id="seoCsvFmt"><option value="orig">Original</option><option value="comma">Comma</option><option value="semi">Semicolon</option></select></label>
+    <button type="button" class="btn y" id="seoMetaClean">🧹 Clean All</button>
+   </div>
+   <div class="seo-mrow">
+    <button type="button" class="btn y" id="seoStop" disabled>Stop</button>
+    <button type="button" class="btn g" id="seoGenAll">Generate</button>
+    <button type="button" class="seo-tgbtn on" id="seoAutoToggle" aria-pressed="true">SEO <i></i></button>
+   </div>
+   <div class="seo-mrow">
+    <span class="seo-fac u">📁 Uploaded <b id="seoFacU">0</b></span>
+    <span class="seo-fac p">⏳ Processing <b id="seoFacP">0</b> <i id="seoFacD">(0/0)</i></span>
+    <span class="seo-fac s">✅ Success <b id="seoFacS">0</b></span>
+    <span class="seo-fac r">❌ Rejected <b id="seoFacR">0</b></span>
+   </div>
+   <div class="seo-mrow">
+    <button type="button" class="btn" id="seoCsvDl" disabled>Download CSV</button>
+    <button type="button" class="btn c" id="seoEmbDl" disabled>Download Embedded File</button>
+   </div>
+   <div class="seo-qst" id="seoQueueSt">No images uploaded yet.</div>
+   <div class="seo-qlist" id="seoQueue"></div>
+  </div>
  </div>
  <div class="p" id="seoExpBox" style="display:none">
   <h2>📦 Export Settings</h2>
@@ -15058,11 +15113,11 @@ async function upBuildBlob(u,f){
  // 5) AI Image SEO & Resize (AI filenames + local crop / resize / batch ZIP)
  (function(){
   if(!$('seoFiles'))return;
-  var MAX=50,TAU=Math.PI/180;
+  var MAX=100,TAU=Math.PI/180;
   var RATIOS=[['orig','Original','Keep ratio'],['1:1','1:1','Square'],['4:3','4:3','Landscape'],['3:4','3:4','Portrait'],['16:9','16:9','Widescreen'],['9:16','9:16','Vertical'],['3:2','3:2','Photo'],['2:3','2:3','Portrait photo'],['5:4','5:4','Classic'],['custom','Custom','Width × Height']];
   var ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="10" r="2"/><path d="M5 19l5-5 3 3 3-3 3 3"/></svg>';
   var PROMPT='You are an image SEO specialist for stock photo marketplaces. Look at the image and identify what is ACTUALLY visible: main subject, key objects, setting and style. Reply with ONLY one JSON object, no markdown: {"filename":"5-8 lowercase English words joined by hyphens, main subject first, descriptive and search-friendly, no brand names, no people names, no file extension"}';
-  var S={items:[],cur:-1,busy:false,stop:false,raf:0},syn=0;
+  var S={items:[],cur:-1,busy:false,stop:false,raf:0,procN:0,procDone:0,procTot:0},syn=0;
   var cv=$('seoStage'),X=cv.getContext('2d'),SW=0,SH=0,DPR=1,drag=null;
   var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
   var cur=function(){return S.items[S.cur]||null};
@@ -15084,7 +15139,7 @@ async function upBuildBlob(u,f){
    if(it.ratio==='custom')return clamp((it.cw||1)/(it.ch||1),.05,20);
    var p=it.ratio.split(':');return p[0]/p[1]}
   function sizeStage(){
-   var w=Math.max(220,Math.floor(cv.parentNode.clientWidth||0)),h=Math.round(w*.85);
+   var w=Math.max(120,Math.floor(cv.parentNode.clientWidth||0)),h=Math.round(w*.85);
    DPR=Math.min(window.devicePixelRatio||1,3);
    var pw=Math.round(w*DPR),ph=Math.round(h*DPR);
    if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
@@ -15108,7 +15163,7 @@ async function upBuildBlob(u,f){
    it.fx=x/SW;it.fy=y/SH;it.fw=w/SW;it.fh=h/SH}
   function ensureInit(it){if(it.fx===undefined){sizeStage();resetBox(it)}}
   function newItem(f,url,nw,nh){
-   return{id:Math.random().toString(36).slice(2),file:f,url:url,nw:nw,nh:nh,ratio:'orig',cw:1920,ch:1080,mode:'crop',zoom:1,rot:0,px:0,py:0,seo:'',img:null,proxy:null}}
+   return{id:Math.random().toString(36).slice(2),file:f,url:url,nw:nw,nh:nh,ratio:'orig',cw:1920,ch:1080,mode:'crop',zoom:1,rot:0,px:0,py:0,seo:'',title:'',kw:'',metaStatus:'',img:null,proxy:null}}
 
   /* ---------- image loading (full image only while needed) ---------- */
   async function load(it){
@@ -15203,7 +15258,7 @@ async function upBuildBlob(u,f){
    X.stroke();
    if(it.mode==='crop'){
     X.fillStyle='#fff';X.strokeStyle='#37e58a';X.lineWidth=2;
-    [[f.x,f.y],[f.x+f.w,f.y],[f.x,f.y+f.h],[f.x+f.w,f.y+f.h]].forEach(function(p){X.beginPath();X.rect(p[0]-7,p[1]-7,14,14);X.fill();X.stroke()})}}
+    [[f.x,f.y],[f.x+f.w,f.y],[f.x,f.y+f.h],[f.x+f.w,f.y+f.h]].forEach(function(p){X.beginPath();X.rect(p[0]-5,p[1]-5,10,10);X.fill();X.stroke()})}}
   function preview(){
    var it=cur();if(!it||!it.proxy)return;
    var fmt=$('seoFmt').value,A=$('seoAfter'),info=$('seoInfo'),b4=fmtSize(it.file.size),mh=$('seoMpHint');
@@ -15243,17 +15298,43 @@ async function upBuildBlob(u,f){
    syncName();
    $('seoZoom').disabled=it.mode==='stretch';$('seoRot').disabled=false;
    syn=1;['seoZoom','seoRot','seoQ'].forEach(function(id){var r=$(id);if(r)r.dispatchEvent(new Event('input'))});syn=0}
+  function syncCounters(){
+   var tot=S.items.length,ok=0,err=0;
+   S.items.forEach(function(x){if(x.metaStatus==='ok'||x.seo)ok++;else if(x.metaStatus==='err')err++});
+   if($('seoFacU'))$('seoFacU').textContent=tot;
+   if($('seoFacP'))$('seoFacP').textContent=S.procN;
+   if($('seoFacD'))$('seoFacD').textContent='('+S.procDone+'/'+S.procTot+')';
+   if($('seoFacS'))$('seoFacS').textContent=ok;
+   if($('seoFacR'))$('seoFacR').textContent=err;
+   if($('seoCsvDl'))$('seoCsvDl').disabled=S.busy||!tot;
+   if($('seoEmbDl'))$('seoEmbDl').disabled=S.busy||!tot}
+  function escQ(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function renderQueue(){
+   var q=$('seoQueue'),qs=$('seoQueueSt');if(!q)return;
+   if(qs){
+    if(!S.items.length)qs.textContent='No images uploaded yet.';
+    else if(S.busy)qs.textContent='Processing '+S.procDone+' / '+S.procTot+'…';
+    else qs.textContent=S.items.length+' image(s) added. Tap Generate.'}
+   q.innerHTML=S.items.map(function(it,i){
+    var stKey=it.metaStatus==='run'?'run':((it.metaStatus==='ok'||it.seo)?'ok':(it.metaStatus==='err'?'err':''));
+    var badge=stKey==='run'?'…':(stKey==='ok'?'✓':(stKey==='err'?'!':'−'));
+    var label=stKey==='run'?'Processing…':(stKey==='ok'?'Done':(stKey==='err'?'Failed':'Waiting'));
+    var name=(it.seo&&$('seoNameSrc')&&$('seoNameSrc').value==='seo')?(it.seo+'.'+extNow(it)):it.file.name;
+    return '<div class="seo-qi'+(i===S.cur?' on':'')+'" data-qi="'+i+'"><img src="'+it.url+'" alt="" loading="lazy"><span class="seo-qb '+stKey+'">'+badge+'</span><div class="seo-qinfo"><div class="seo-qn">'+escQ(name)+'</div><div class="seo-qs '+stKey+'">'+label+'</div></div><button type="button" class="seo-qx" data-qx="'+i+'" aria-label="Remove">×</button></div>'}).join('')}
   function renderStrip(){
    var s=$('seoStrip');
    s.innerHTML=S.items.map(function(it,i){
     return '<div class="seo-th'+(i===S.cur?' on':'')+'" data-i="'+i+'" title="'+it.file.name.replace(/"/g,'')+'"><img src="'+it.url+'" alt="" loading="lazy"><span class="n">'+(i+1)+(it.ratio!=='orig'?' · '+(it.ratio==='custom'?it.cw+'×'+it.ch:it.ratio):'')+'</span>'+(it.seo?'<span class="ck">SEO</span>':'')+'<button type="button" class="x" data-x="'+i+'" aria-label="Remove">×</button></div>'}).join('');
-   $('seoCnt').textContent=S.items.length+' / '+MAX+' images'}
+   $('seoCnt').textContent=S.items.length+' / '+MAX+' images';
+   syncCounters();renderQueue()}
   function showPanels(on){['seoWork','seoPrev','seoNmBox','seoExpBox'].forEach(function(id){$(id).style.display=on?'':'none'})}
   function setBusy(){
    var b=S.busy;
-   ['seoExp','seoApply','seoZip','seoGen','seoClr','seoRen'].forEach(function(id){$(id).disabled=b});
-   $('seoGenAll').disabled=b&&!$('seoGenAll').getAttribute('data-run');
-   $('seoFiles').disabled=b}
+   ['seoExp','seoApply','seoZip','seoGen','seoClr','seoRen','seoMetaClean','seoCsvDl','seoEmbDl'].forEach(function(id){if($(id))$(id).disabled=b||(id==='seoCsvDl'||id==='seoEmbDl'?!S.items.length:false)});
+   if($('seoStop'))$('seoStop').disabled=!b;
+   if($('seoGenAll'))$('seoGenAll').disabled=b;
+   $('seoFiles').disabled=b;
+   syncCounters()}
   async function select(i){
    if(i<0||i>=S.items.length)return;
    S.cur=i;var it=cur();
@@ -15301,6 +15382,15 @@ async function upBuildBlob(u,f){
     if(!S.items.length){S.cur=-1;showPanels(false);renderStrip();st('');return}
     select(Math.min(i,S.items.length-1));return}
    var t=e.target.closest('[data-i]');if(t&&!S.busy)select(+t.getAttribute('data-i'))};
+  if($('seoQueue'))$('seoQueue').onclick=function(e){
+   var x=e.target.closest('[data-qx]');
+   if(x){
+    if(S.busy)return;
+    var i=+x.getAttribute('data-qx'),it=S.items[i];if(!it)return;
+    URL.revokeObjectURL(it.url);S.items.splice(i,1);
+    if(!S.items.length){S.cur=-1;showPanels(false);renderStrip();st('');return}
+    select(Math.min(i,S.items.length-1));return}
+   var r=e.target.closest('[data-qi]');if(r&&!S.busy)select(+r.getAttribute('data-qi'))};
   $('seoClr').onclick=function(){
    if(S.busy)return;
    S.items.forEach(function(x){URL.revokeObjectURL(x.url)});S.items=[];S.cur=-1;
@@ -15385,6 +15475,23 @@ async function upBuildBlob(u,f){
    var t=nameBase(it)+'.'+extNow(it);
    try{await navigator.clipboard.writeText(t)}catch(e){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
    if(typeof window.FA_TOAST==='function')window.FA_TOAST('Copied: '+t);else st('Copied: '+t)};
+  function syncSeoToggle(on){
+   var b=$('seoAutoToggle');
+   if(b){b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',on?'true':'false')}
+   if($('seoNameSrc'))$('seoNameSrc').value=on?'seo':'orig';
+   syncName()}
+  if($('seoAutoToggle'))$('seoAutoToggle').onclick=function(){
+   syncSeoToggle(!this.classList.contains('on'))};
+  $('seoNameSrc').onchange=function(){syncSeoToggle(this.value==='seo')};
+  if($('seoMetaClean'))$('seoMetaClean').onclick=function(){
+   if(S.busy||!S.items.length)return;
+   S.items.forEach(function(x){x.seo='';x.title='';x.kw='';x.metaStatus=''});
+   S.procN=0;S.procDone=0;S.procTot=0;
+   if($('seoName'))$('seoName').value='';
+   renderStrip();syncName();
+   st('🧹 Cleared all generated SEO filenames & metadata (uploaded images kept).')};
+  if($('seoStop'))$('seoStop').onclick=function(){
+   if(S.busy){S.stop=true;this.textContent='Stopping…'}};
   async function genOne(it){
    var src=typeof avail==='function'?avail():'free';
    if(!src){if(typeof paywall==='function')paywall();return'paywall'}
@@ -15394,7 +15501,11 @@ async function upBuildBlob(u,f){
    if(!m)throw new Error('AI returned no filename');
    var j=JSON.parse(m[0]),s=slug(j.filename||j.name||j.title,80);
    if(!s)throw new Error('AI returned an empty filename');
-   it.seo=s;if(typeof charge==='function')charge(src);return'ok'}
+   it.seo=s;
+   it.title=String(j.title||s.replace(/-/g,' ')).trim();
+   it.kw=Array.isArray(j.keywords)?j.keywords.join(', '):String(j.keywords||'').trim();
+   it.metaStatus='ok';
+   if(typeof charge==='function')charge(src);return'ok'}
   function needKey(fn){
    if(typeof hasReadyAi==='function'&&!hasReadyAi()){
     if(typeof window.FA_ASK_KEY==='function')window.FA_ASK_KEY(fn);else st('Please set your own API key first.',1);
@@ -15403,28 +15514,75 @@ async function upBuildBlob(u,f){
   $('seoGen').onclick=async function(){
    var it=cur();if(!it||S.busy)return;
    if(needKey(function(){$('seoGen').onclick()}))return;
-   S.busy=true;setBusy();st('🤖 AI is reading the image…');
-   try{var r=await genOne(it);if(r==='ok'){syncName();renderStrip();st('✅ SEO filename ready: '+it.seo)}}
-   catch(e){st('AI failed: '+((e&&e.message)||'error'),1)}
-   finally{S.busy=false;setBusy()}};
+   it.metaStatus='run';S.busy=true;S.procN=1;S.procDone=0;S.procTot=1;setBusy();renderQueue();st('🤖 AI is reading the image…');
+   try{var r=await genOne(it);if(r==='ok'){S.procDone=1;syncName();renderStrip();st('✅ SEO filename ready: '+it.seo)}else if(it.metaStatus==='run')it.metaStatus=''}
+   catch(e){it.metaStatus='err';renderStrip();st('AI failed: '+((e&&e.message)||'error'),1)}
+   finally{S.busy=false;S.procN=0;setBusy();renderQueue()}};
   $('seoGenAll').onclick=async function(){
-   var btn=this;
-   if(S.busy){S.stop=true;btn.textContent='Stopping…';return}
-   if(!S.items.length)return;
+   if(S.busy||!S.items.length)return;
    if(needKey(function(){$('seoGenAll').onclick()}))return;
    var todo=S.items.filter(function(x){return !x.seo});
    if(!todo.length){st('All images already have an SEO filename.');return}
-   S.busy=true;S.stop=false;btn.setAttribute('data-run','1');btn.textContent='⏹ Stop';setBusy();
+   S.busy=true;S.stop=false;S.procN=1;S.procDone=0;S.procTot=todo.length;
+   if($('seoStop'))$('seoStop').textContent='Stop';
+   setBusy();renderQueue();
    var done=0,fail=0;
    try{
     for(var i=0;i<todo.length;i++){
      if(S.stop)break;
-     prog(i/todo.length,'🤖 AI SEO names: '+(i+1)+' of '+todo.length+' ('+todo[i].file.name+')');
-     try{var r=await genOne(todo[i]);if(r==='paywall')break;done++}catch(e){fail++}
+     todo[i].metaStatus='run';renderQueue();
+     prog(i/todo.length,'🤖 Generating: '+(i+1)+' of '+todo.length+' ('+todo[i].file.name+')');
+     try{var r=await genOne(todo[i]);if(r==='paywall'){todo[i].metaStatus='';break}done++}catch(e){todo[i].metaStatus='err';fail++}
+     S.procDone=i+1;
      renderStrip();if(cur()===todo[i])syncName()}
     prog(1,'');$('seoBar').style.width='0';
-    st((S.stop?'Stopped. ':'✅ ')+done+' SEO filename(s) created'+(fail?', '+fail+' failed':'')+'.',!!fail&&!done)}
-   finally{S.busy=false;S.stop=false;btn.removeAttribute('data-run');btn.textContent='✨ AI SEO names for all images';setBusy();syncName()}};
+    st((S.stop?'Stopped. ':'✅ ')+done+' SEO filename(s) generated'+(fail?', '+fail+' failed':'')+'.',!!fail&&!done)}
+   finally{S.busy=false;S.stop=false;S.procN=0;if($('seoStop'))$('seoStop').textContent='Stop';setBusy();syncName();renderQueue()}};
+  function csvCell(v){var s=String(v==null?'':v).replace(/\r?\n/g,' ');return '"'+s.replace(/"/g,'""')+'"'}
+  if($('seoCsvDl'))$('seoCsvDl').onclick=async function(){
+   if(!S.items.length)return;
+   var f=$('seoCsvFmt')?$('seoCsvFmt').value:'orig';
+   var sep=f==='semi'?';':',';
+   var used={},rows=[['Filename','Title','Keywords','Width','Height','MP']];
+   S.items.forEach(function(it){
+    var ext=extNow(it),nm=uniq(nameBase(it),ext,used);
+    var sz=outSize(it);
+    rows.push([nm,it.title||it.seo.replace(/-/g,' ')||baseName(it.file.name),it.kw||'',sz.w,sz.h,((sz.w*sz.h)/1e6).toFixed(2)])});
+   var csv='\uFEFF'+rows.map(function(r){return r.map(csvCell).join(sep)}).join('\r\n');
+   var ok=typeof save==='function'?await save('metagen-seo-metadata-'+S.items.length+'.csv',new Blob([csv],{type:'text/csv;charset=utf-8'})):false;
+   if(ok!==false){st('✅ CSV downloaded ('+S.items.length+' row(s), '+(sep===';'?'semicolon':'comma')+' separated).');try{window.FA_STATS&&window.FA_STATS.inc('exportsDone',1)}catch(_){}}};
+  if($('seoEmbDl'))$('seoEmbDl').onclick=async function(){
+   if(S.busy||!S.items.length)return;
+   if(S.items.length>1&&!window.JSZip){st('ZIP library not loaded. Reload the page.',1);return}
+   S.busy=true;S.procN=1;S.procDone=0;S.procTot=S.items.length;setBusy();
+   var used={},z=window.JSZip?new JSZip():null,n=S.items.length,last=null,embCnt=0;
+   try{
+    for(var i=0;i<n;i++){
+     var it=S.items[i];
+     prog(i/n,'Embedding & exporting '+(i+1)+' of '+n+'… '+it.file.name);
+     await tick();
+     var r=await exportItem(it,used),blob=r.blob;
+     var metaObj={file:it.file,title:it.title||(it.seo?it.seo.replace(/-/g,' '):''),desc:it.title||'',kw:it.kw||'',cat:''};
+     if((metaObj.title||metaObj.kw)&&blob){
+      try{
+       var ab=new Uint8Array(await blob.arrayBuffer());
+       if(blob.type==='image/jpeg'&&typeof embedJpg==='function'){blob=embedJpg(ab,metaObj);embCnt++}
+       else if(blob.type==='image/png'&&typeof embedPng==='function'){blob=embedPng(ab,metaObj);embCnt++}
+       else if(blob.type==='image/webp'&&typeof embedWebp==='function'){blob=embedWebp(ab,metaObj);embCnt++}
+      }catch(_){}}
+     r.blob=blob;S.procDone=i+1;syncCounters();
+     if(n===1)last=r;else z.file(r.name,r.blob)}
+    var ok;
+    if(n===1)ok=await save(last.name,last.blob);
+    else{
+     prog(.98,'Packing embedded ZIP…');
+     var zb=await z.generateAsync({type:'blob',compression:'STORE'},function(m){prog(.98+m.percent/5000,'Packing ZIP… '+Math.round(m.percent)+'%')});
+     ok=await save('metagen-seo-embedded-'+n+'.zip',zb)}
+    prog(1,'');
+    if(ok!==false){st('✅ Exported '+n+' file(s)'+(embCnt?' ('+embCnt+' with embedded XMP metadata)':'')+(n>1?' as ZIP':'')+'.');try{window.FA_STATS&&window.FA_STATS.inc('exportsDone',1)}catch(_){}}
+    setTimeout(function(){$('seoBar').style.width='0'},1200)}
+   catch(e){prog(0,'');st('Embedded export failed: '+((e&&e.message)||'error'),1)}
+   finally{S.busy=false;S.procN=0;setBusy()}};
 
   /* ---------- export ---------- */
   $('seoApply').onclick=function(){

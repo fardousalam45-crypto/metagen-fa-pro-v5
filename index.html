@@ -7388,102 +7388,621 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
  </div>
 </div>
 <style id="fatsStyle">
-#topsTool{--fats-n:230,60,110;--n:230,60,110}
-#topsTool .fats-card{--cn:230,60,110}
-#topsTool .fats-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-#topsTool .fats-head h2{margin:0}
-#topsTool .fats-cost{font-size:calc(11.5px * var(--fa-ts,1));color:var(--mut);margin:8px 0 0;line-height:1.4}
-#topsTool .fats-search-row{display:flex;align-items:stretch;gap:8px;width:100%;min-width:0}
-#topsTool .fats-q{flex:1 1 auto;min-width:0;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--txt);font:inherit;font-size:calc(13px * var(--fa-ts,1))}
-#topsTool .fats-q:focus{border-color:rgb(var(--fats-n));outline:none;box-shadow:0 0 0 2px rgba(var(--fats-n),.22)}
-#topsTool .fats-go{width:100%;margin-top:10px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:calc(13.5px * var(--fa-ts,1))}
-#topsTool .fats-go[disabled]{opacity:.75;cursor:not-allowed}
-#topsTool .fats-spin{display:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:currentColor;animation:fatsSpin .7s linear infinite;flex:none}
-#topsTool .fats-go.busy .fats-spin{display:inline-block}
-@keyframes fatsSpin{to{transform:rotate(360deg)}}
-#topsTool .fats-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-#topsTool .fats-opt-lbl{display:flex;flex-direction:column;gap:4px;font-size:calc(11.5px * var(--fa-ts,1));color:var(--mut);min-width:0}
-#topsTool .fats-opt-lbl select{width:100%;min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--txt);font:inherit;font-size:calc(12.5px * var(--fa-ts,1))}
-/* Format dropdown (Part C, fats-prefixed, theme variables) */
+/* Screen 1: Top Sellers tile accent & NEW badge on #fvGrid */
+html:root:root:root:root #fvGrid .fvtile[data-k="tops"]{
+  --fvg:linear-gradient(135deg,#e63c6e,#ff5ea8 45%,#a855f7)!important;
+  border-color:transparent!important;
+}
+html:root:root:root:root #fvGrid .fvtile[data-k="tops"] .ic{
+  background:linear-gradient(135deg,#e63c6e,#ec4899)!important;
+  border:0!important;
+  border-radius:10px!important;
+  padding:5px!important;
+  width:32px!important;
+  height:32px!important;
+  box-sizing:border-box!important;
+  flex-shrink:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-shadow:0 2px 8px rgba(230,60,110,.35)!important;
+}
+html:root:root:root:root #fvGrid .fvtile[data-k="tops"]::after{
+  content:"NEW";
+  position:absolute;
+  top:8px;
+  right:28px;
+  padding:2px 7px;
+  border-radius:999px;
+  background:#e63c6e;
+  color:#fff;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.04em;
+  line-height:1.25;
+  pointer-events:none;
+}
+
+/* Screen 2 & 3: Top Sellers theme tokens */
+#topsTool{
+  --fats-n:230,60,110;
+  --n:230,60,110;
+  --fats-cta1:#ec4899;
+  --fats-cta2:#a855f7;
+  --fats-link:#60a5fa;
+  --fats-surf:var(--card);
+  --fats-elev:var(--in);
+  --fats-bd:var(--line);
+  --fats-t1:rgba(230,60,110,.22);
+  --fats-t2:rgba(239,68,68,.20);
+  --fats-t3:rgba(139,92,246,.22);
+  --fats-t4:rgba(245,158,11,.20);
+}
+#topsTool .fats-shell{
+  --cn:230,60,110;
+  padding:14px;
+}
+#topsTool .fats-topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+}
+#topsTool .fats-title{
+  margin:0;
+  font-size:calc(18px * var(--fa-ts,1));
+  font-weight:800;
+  color:var(--txt);
+  letter-spacing:-.01em;
+}
+#topsTool .fats-keypill{
+  border:1px solid var(--fats-bd);
+  background:var(--surf-soft);
+  color:var(--mut);
+  border-radius:999px;
+  padding:4px 11px;
+  font:inherit;
+  font-size:calc(11px * var(--fa-ts,1));
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  line-height:1.3;
+}
+#topsTool .fats-keypill.ok{
+  color:var(--txt);
+  border-color:rgba(var(--fats-n),.45);
+  background:rgba(var(--fats-n),.10);
+}
+#topsTool .fats-keypill.warn{
+  color:var(--warn);
+  border-color:var(--warn-bd);
+  background:var(--warn-bg);
+}
+
+/* Search row: [Format button] [Search input with magnifier] */
+#topsTool .fats-search-row{
+  display:flex;
+  align-items:stretch;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  position:relative;
+  z-index:40;
+}
+#topsTool .fats-qwrap{
+  position:relative;
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  align-items:center;
+}
+#topsTool .fats-qico{
+  position:absolute;
+  left:11px;
+  width:16px;
+  height:16px;
+  color:var(--mut);
+  pointer-events:none;
+  display:flex;
+}
+#topsTool .fats-qico svg{width:16px;height:16px}
+#topsTool .fats-q{
+  width:100%;
+  min-width:0;
+  height:44px;
+  padding:0 12px 0 34px;
+  border-radius:12px;
+  border:1.5px solid var(--fats-bd);
+  background:var(--fats-elev);
+  color:var(--txt);
+  font:inherit;
+  font-size:calc(13.5px * var(--fa-ts,1));
+  outline:none;
+}
+#topsTool .fats-q::placeholder{color:var(--mut);opacity:.85}
+#topsTool .fats-q:focus{
+  border-color:rgb(var(--fats-n));
+  box-shadow:0 0 0 2px rgba(var(--fats-n),.20);
+}
+
+/* Format dropdown (Screen 3 overlay — hidden until tapped) */
 .fats-fmt{position:relative;flex:none}
-.fats-fmt-btn{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:calc(13px * var(--fa-ts,1));font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s;white-space:nowrap}
-.fats-fmt-btn:focus-visible{outline:2px solid rgb(var(--n,230,60,110));outline-offset:2px}
+.fats-fmt-btn{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  height:44px;
+  padding:0 11px;
+  border-radius:12px;
+  border:1.5px solid var(--fats-bd);
+  background:var(--fats-elev);
+  color:var(--txt);
+  font:inherit;
+  font-size:calc(13px * var(--fa-ts,1));
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .16s ease,background-color .16s ease;
+}
+.fats-fmt.open .fats-fmt-btn,
+.fats-fmt-btn:focus-visible{
+  border-color:rgb(var(--fats-n));
+  outline:none;
+}
 .fats-fmt-ico{display:flex;width:18px;height:18px;flex:none}
 .fats-fmt-ico svg{width:18px;height:18px}
-.fats-fmt-chev{transition:transform .2s ease;opacity:.8;flex:none}
+.fats-fmt-chev{transition:transform .18s ease;opacity:.85;flex:none}
 .fats-fmt.open .fats-fmt-chev{transform:rotate(180deg)}
-.fats-fmt-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:50;min-width:190px;max-width:calc(100vw - 32px);max-height:min(70vh,360px);overflow:auto;margin:0;padding:6px;list-style:none;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);box-shadow:0 10px 26px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top left;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
-.fats-fmt.open .fats-fmt-menu{opacity:1;visibility:visible;transform:none;transition:opacity .16s ease,transform .16s ease,visibility 0s}
-.fats-fmt-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:8px;font-size:calc(14px * var(--fa-ts,1));cursor:pointer;-webkit-tap-highlight-color:transparent}
-.fats-fmt-opt:hover,.fats-fmt-opt.active{background:rgba(var(--n,230,60,110),.14)}
-.fats-fmt-opt[aria-selected="true"]{color:rgb(var(--n,230,60,110));font-weight:600}
-.fats-fmt-opt .fats-chk{margin-left:auto;opacity:0;flex:none}
+.fats-fmt-menu{
+  position:absolute;
+  top:calc(100% + 7px);
+  left:0;
+  z-index:80;
+  min-width:205px;
+  max-width:calc(100vw - 36px);
+  max-height:min(70vh,380px);
+  overflow-y:auto;
+  margin:0;
+  padding:6px;
+  list-style:none;
+  border-radius:14px;
+  border:1.5px solid var(--fats-bd);
+  background:var(--fats-surf);
+  color:var(--txt);
+  box-shadow:0 12px 28px rgba(0,0,0,.48);
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(-6px) scale(.98);
+  transform-origin:top left;
+  transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s;
+}
+.fats-fmt.open .fats-fmt-menu{
+  opacity:1;
+  visibility:visible;
+  transform:none;
+  transition:opacity .16s ease,transform .16s ease,visibility 0s;
+}
+.fats-fmt-opt{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-height:44px;
+  padding:0 12px;
+  border-radius:10px;
+  font-size:calc(13.5px * var(--fa-ts,1));
+  font-weight:500;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.fats-fmt-opt svg:not(.fats-chk){width:18px;height:18px;flex:none;opacity:.88}
+.fats-fmt-opt:hover,.fats-fmt-opt.active{background:rgba(var(--fats-n),.14)}
+.fats-fmt-opt[aria-selected="true"]{
+  background:rgba(var(--fats-n),.18);
+  color:rgb(var(--fats-n));
+  font-weight:700;
+}
+.fats-fmt-opt[aria-selected="true"] svg{opacity:1;stroke:rgb(var(--fats-n))}
+.fats-fmt-opt .fats-chk{margin-left:auto;opacity:0;flex:none;width:16px;height:16px}
 .fats-fmt-opt[aria-selected="true"] .fats-chk{opacity:1}
-/* Collapsible Apify Settings */
-#topsTool .fats-det{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surf-soft);padding:10px 12px}
-#topsTool .fats-det summary{cursor:pointer;font-weight:700;font-size:calc(12.5px * var(--fa-ts,1));color:var(--txt);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;-webkit-tap-highlight-color:transparent}
-#topsTool .fats-det summary::-webkit-details-marker{display:none}
-#topsTool .fats-det-body{padding-top:10px;display:flex;flex-direction:column;gap:8px}
-#topsTool .fats-keys{min-height:76px;resize:vertical;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--txt);padding:8px 10px;font:inherit;font-size:calc(12px * var(--fa-ts,1))}
-#topsTool .fats-actor{width:100%;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--txt);font:inherit;font-size:calc(12.5px * var(--fa-ts,1))}
-#topsTool .fats-set-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-/* Summary & keywords */
-#topsTool .fats-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#topsTool .fats-kpi{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--surf-soft);min-width:0}
-#topsTool .fats-kpi b{display:block;font-size:calc(20px * var(--fa-ts,1));line-height:1.15;color:var(--txt);word-break:break-word}
-#topsTool .fats-kpi span{display:block;margin-top:3px;font-size:calc(11px * var(--fa-ts,1));color:var(--mut)}
-#topsTool .fats-kw-wrap{margin-top:12px}
-#topsTool .fats-kw-title{font-size:calc(12px * var(--fa-ts,1));font-weight:700;color:var(--txt);margin:0 0 8px}
-#topsTool .fats-chips{display:flex;flex-wrap:wrap;gap:6px}
-#topsTool .fats-chip{border:1px solid var(--line);background:var(--in);color:var(--txt);border-radius:999px;padding:6px 11px;font:inherit;font-size:calc(11.5px * var(--fa-ts,1));line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:34px;-webkit-tap-highlight-color:transparent}
-#topsTool .fats-chip:active{transform:scale(.97)}
-#topsTool .fats-chip i{font-style:normal;font-size:calc(10px * var(--fa-ts,1));color:var(--mut)}
-/* Results header & grid */
-#topsTool .fats-rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-#topsTool .fats-rhead b{font-size:calc(13.5px * var(--fa-ts,1));color:var(--txt)}
-#topsTool .fats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(min-width:620px){#topsTool .fats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:820px){#topsTool .fats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#topsTool .fats-item{display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--line);background:var(--in);overflow:hidden;min-width:0}
-#topsTool .fats-thwrap{position:relative;aspect-ratio:4/3;background:var(--surf-med);overflow:hidden;display:flex;align-items:center;justify-content:center}
-#topsTool .fats-thwrap img{width:100%;height:100%;object-fit:cover;display:block}
-#topsTool .fats-rank{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:999px;background:rgba(var(--fats-n),.92);color:var(--txt);font-size:calc(10.5px * var(--fa-ts,1));font-weight:800;line-height:1.3}
-#topsTool .fats-th-empty{font-size:calc(11px * var(--fa-ts,1));color:var(--mut)}
-#topsTool .fats-body{display:flex;flex-direction:column;gap:5px;padding:8px;flex:1;min-width:0}
-#topsTool .fats-ttl{font-size:calc(12px * var(--fa-ts,1));font-weight:700;line-height:1.3;color:var(--txt);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-#topsTool .fats-meta{font-size:calc(11px * var(--fa-ts,1));color:var(--mut);display:flex;flex-direction:column;gap:2px;min-width:0}
-#topsTool .fats-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#topsTool .fats-meta b{color:var(--txt)}
-#topsTool .fats-acts{display:flex;gap:6px;margin-top:auto;padding-top:6px}
-#topsTool .fats-acts .btn{flex:1 1 0%;min-width:0;padding:6px 5px;min-height:34px;font-size:calc(10.5px * var(--fa-ts,1));text-align:center;justify-content:center;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* States */
-#topsTool .fats-msg{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surf-soft);text-align:center;color:var(--mut);font-size:calc(12.5px * var(--fa-ts,1));line-height:1.45}
-#topsTool .fats-msg.er{border-color:var(--bad-bd);background:var(--bad-bg);color:var(--bad)}
-#topsTool .fats-msg.ok{border-color:var(--ok-bd);background:var(--ok-bg);color:var(--ok)}
-#topsTool .fats-skel{border-radius:14px;border:1px solid var(--line);background:var(--surf-soft);overflow:hidden}
-#topsTool .fats-skel-img{aspect-ratio:4/3;background:var(--surf-med)}
-#topsTool .fats-skel-ln{height:10px;margin:8px;border-radius:6px;background:var(--surf-med)}
-#topsTool .fats-skel-ln.sh{width:62%}
-#topsTool .fats-status{font-size:calc(11.5px * var(--fa-ts,1));color:var(--mut);margin-top:8px;min-height:1.2em;line-height:1.4}
+
+/* Sort & Results selects */
+#topsTool .fats-opts{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:10px;
+}
+#topsTool .fats-sel{
+  width:100%;
+  height:40px;
+  padding:0 28px 0 12px;
+  border-radius:12px!important;
+  border:1.5px solid var(--fats-bd);
+  background:var(--fats-elev);
+  color:var(--txt);
+  font:inherit;
+  font-size:calc(12.5px * var(--fa-ts,1));
+  font-weight:600;
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b4aed0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+}
+
+/* Primary gradient CTA button */
+#topsTool .fats-go{
+  width:100%;
+  margin-top:10px;
+  min-height:46px;
+  border-radius:12px;
+  border:0!important;
+  background:linear-gradient(90deg,var(--fats-cta1),var(--fats-cta2))!important;
+  color:#fff!important;
+  font:inherit;
+  font-size:calc(14px * var(--fa-ts,1));
+  font-weight:800;
+  letter-spacing:.01em;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(var(--fats-n),.28)!important;
+}
+#topsTool .fats-go:active{transform:scale(.99)}
+#topsTool .fats-go[disabled]{opacity:.72;cursor:not-allowed}
+#topsTool .fats-spin{
+  display:none;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.35);
+  border-top-color:#fff;
+  animation:fatsSpin .7s linear infinite;
+  flex:none;
+}
+#topsTool .fats-go.busy .fats-spin{display:inline-block}
+@keyframes fatsSpin{to{transform:rotate(360deg)}}
+
+#topsTool .fats-note-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+#topsTool .fats-cost{
+  font-size:calc(11px * var(--fa-ts,1));
+  color:var(--mut);
+  line-height:1.35;
+}
+#topsTool .fats-status{
+  font-size:calc(11.5px * var(--fa-ts,1));
+  color:var(--mut);
+  margin-top:6px;
+  min-height:1em;
+  line-height:1.35;
+}
 #topsTool .fats-status.er{color:var(--bad)}
 #topsTool .fats-status.ok{color:var(--ok)}
-/* Skin: light */
-:root[data-theme=light]:not([data-skin=fur]) #topsTool .fats-rank{color:var(--card)}
+
+/* Summary KPI cards (Side by side) */
+#topsTool .fats-sum{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:12px;
+}
+#topsTool .fats-kpi{
+  padding:12px 13px;
+  border-radius:14px;
+  border:1px solid var(--fats-bd);
+  background:var(--fats-elev);
+  min-width:0;
+}
+#topsTool .fats-kpi-lbl{
+  display:block;
+  font-size:calc(11px * var(--fa-ts,1));
+  color:var(--mut);
+  margin-bottom:3px;
+}
+#topsTool .fats-kpi-val{
+  display:block;
+  font-size:calc(21px * var(--fa-ts,1));
+  font-weight:800;
+  line-height:1.15;
+  color:var(--txt);
+  font-variant-numeric:tabular-nums;
+  word-break:break-word;
+}
+
+/* Top keywords card */
+#topsTool .fats-kw-card{
+  margin-top:10px;
+  padding:12px 13px;
+  border-radius:14px;
+  border:1px solid var(--fats-bd);
+  background:var(--fats-elev);
+}
+#topsTool .fats-kw-title{
+  font-size:calc(11.5px * var(--fa-ts,1));
+  font-weight:600;
+  color:var(--mut);
+  margin:0 0 8px;
+}
+#topsTool .fats-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+#topsTool .fats-chip{
+  border:1px solid var(--fats-bd);
+  background:var(--surf-soft);
+  color:var(--txt);
+  border-radius:999px;
+  padding:5px 10px;
+  font:inherit;
+  font-size:calc(11.5px * var(--fa-ts,1));
+  line-height:1.2;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:32px;
+  -webkit-tap-highlight-color:transparent;
+}
+#topsTool .fats-chip:active{transform:scale(.96)}
+#topsTool .fats-chip i{
+  font-style:normal;
+  font-weight:800;
+  font-size:calc(11px * var(--fa-ts,1));
+  color:rgb(var(--fats-n));
+}
+
+/* Results header & grid */
+#topsTool .fats-rhead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:14px 0 10px;
+}
+#topsTool .fats-rhead b{
+  font-size:calc(13.5px * var(--fa-ts,1));
+  font-weight:700;
+  color:var(--txt);
+}
+#topsTool .fats-exp-btn{
+  border:1px solid var(--fats-bd);
+  background:var(--fats-elev);
+  color:var(--txt);
+  border-radius:10px;
+  padding:6px 12px;
+  font:inherit;
+  font-size:calc(11.5px * var(--fa-ts,1));
+  font-weight:700;
+  cursor:pointer;
+  min-height:34px;
+}
+#topsTool .fats-exp-btn:disabled{opacity:.5;cursor:not-allowed}
+#topsTool .fats-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+@media(min-width:620px){#topsTool .fats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:820px){#topsTool .fats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#topsTool .fats-item{
+  display:flex;
+  flex-direction:column;
+  border-radius:14px;
+  border:1px solid var(--fats-bd);
+  background:var(--fats-elev);
+  overflow:hidden;
+  min-width:0;
+}
+#topsTool .fats-thwrap{
+  position:relative;
+  aspect-ratio:4/3;
+  background:var(--fats-t1);
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#topsTool .fats-item:nth-child(4n+2) .fats-thwrap{background:var(--fats-t2)}
+#topsTool .fats-item:nth-child(4n+3) .fats-thwrap{background:var(--fats-t3)}
+#topsTool .fats-item:nth-child(4n+4) .fats-thwrap{background:var(--fats-t4)}
+#topsTool .fats-thwrap img{width:100%;height:100%;object-fit:cover;display:block}
+#topsTool .fats-rank{
+  position:absolute;
+  top:7px;
+  left:7px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(10,10,20,.78);
+  color:#fff;
+  font-size:calc(10.5px * var(--fa-ts,1));
+  font-weight:800;
+  line-height:1.3;
+}
+#topsTool .fats-th-empty{
+  width:34px;
+  height:34px;
+  color:var(--txt);
+  opacity:.72;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#topsTool .fats-th-empty svg{width:30px;height:30px}
+#topsTool .fats-body{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:9px 10px 10px;
+  flex:1;
+  min-width:0;
+}
+#topsTool .fats-ttl{
+  font-size:calc(12.5px * var(--fa-ts,1));
+  font-weight:700;
+  line-height:1.3;
+  color:var(--txt);
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  word-break:break-word;
+  margin-bottom:2px;
+}
+#topsTool .fats-dl{
+  font-size:calc(11px * var(--fa-ts,1));
+  color:var(--mut);
+  font-variant-numeric:tabular-nums;
+}
+#topsTool .fats-contrib{
+  font-size:calc(11px * var(--fa-ts,1));
+  color:var(--mut);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#topsTool .fats-acts{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:auto;
+  padding-top:7px;
+  flex-wrap:wrap;
+}
+#topsTool .fats-lnk{
+  border:0;
+  background:none;
+  padding:2px 0;
+  margin:0;
+  color:var(--fats-link);
+  font:inherit;
+  font-size:calc(11.5px * var(--fa-ts,1));
+  font-weight:600;
+  text-decoration:none;
+  cursor:pointer;
+  white-space:nowrap;
+  line-height:1.25;
+}
+#topsTool .fats-lnk:hover,#topsTool .fats-lnk:focus-visible{text-decoration:underline;outline:none}
+
+/* States */
+#topsTool .fats-msg{
+  padding:16px 14px;
+  border-radius:14px;
+  border:1px solid var(--fats-bd);
+  background:var(--surf-soft);
+  text-align:center;
+  color:var(--mut);
+  font-size:calc(12.5px * var(--fa-ts,1));
+  line-height:1.45;
+}
+#topsTool .fats-msg.er{border-color:var(--bad-bd);background:var(--bad-bg);color:var(--bad)}
+#topsTool .fats-skel{border-radius:14px;border:1px solid var(--fats-bd);background:var(--fats-elev);overflow:hidden}
+#topsTool .fats-skel-img{aspect-ratio:4/3;background:var(--surf-med)}
+#topsTool .fats-skel-ln{height:10px;margin:9px 10px;border-radius:6px;background:var(--surf-med)}
+#topsTool .fats-skel-ln.sh{width:58%}
+
+/* Collapsible Apify Settings (tucked neatly at bottom) */
+#topsTool .fats-det{
+  margin-top:14px;
+  border:1px solid var(--fats-bd);
+  border-radius:14px;
+  background:var(--surf-soft);
+  padding:10px 12px;
+}
+#topsTool .fats-det summary{
+  cursor:pointer;
+  font-weight:700;
+  font-size:calc(12.5px * var(--fa-ts,1));
+  color:var(--txt);
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-height:30px;
+  -webkit-tap-highlight-color:transparent;
+}
+#topsTool .fats-det summary::-webkit-details-marker{display:none}
+#topsTool .fats-det-body{padding-top:10px;display:flex;flex-direction:column;gap:8px}
+#topsTool .fats-keys{
+  width:100%;
+  min-height:74px;
+  resize:vertical;
+  border-radius:10px;
+  border:1px solid var(--fats-bd);
+  background:var(--fats-elev);
+  color:var(--txt);
+  padding:8px 10px;
+  font:inherit;
+  font-size:calc(12px * var(--fa-ts,1));
+}
+#topsTool .fats-actor{
+  width:100%;
+  height:38px;
+  padding:0 10px;
+  border-radius:10px;
+  border:1px solid var(--fats-bd);
+  background:var(--fats-elev);
+  color:var(--txt);
+  font:inherit;
+  font-size:calc(12.5px * var(--fa-ts,1));
+}
+#topsTool .fats-set-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Theme: light */
+:root[data-theme=light]:not([data-skin=fur]) #topsTool{
+  --fats-link:#2563eb;
+}
 /* Skin: fur */
+:root[data-skin=fur] #topsTool{
+  --fats-cta1:#f59e0b;
+  --fats-cta2:#e63c6e;
+  --fats-link:#fde68a;
+}
 :root[data-skin=fur] #topsTool .fats-fmt-btn,
 :root[data-skin=fur] #topsTool .fats-fmt-menu,
 :root[data-skin=fur] #topsTool .fats-item,
 :root[data-skin=fur] #topsTool .fats-kpi,
-:root[data-skin=fur] #topsTool .fats-det{background:var(--in);border-color:var(--line);color:var(--txt)}
-:root[data-skin=fur] #topsTool .fats-chip{font-weight:700;border-color:var(--line)}
+:root[data-skin=fur] #topsTool .fats-kw-card,
+:root[data-skin=fur] #topsTool .fats-det,
+:root[data-skin=fur] #topsTool .fats-exp-btn{
+  background:var(--in);
+  border-color:var(--line);
+  color:var(--txt);
+}
 :root[data-skin=fur] #topsTool .fats-fmt-opt[aria-selected="true"]{color:var(--cy)}
+:root[data-skin=fur] #topsTool .fats-fmt-opt[aria-selected="true"] svg{stroke:var(--cy)}
+:root[data-skin=fur] #topsTool .fats-chip{font-weight:700;border-color:var(--line)}
 /* Skin: neon */
+:root[data-skin=neon] #topsTool{
+  --fats-cta1:#ec4899;
+  --fats-cta2:#9333ea;
+  --fats-link:#7aa2ff;
+}
 :root[data-skin=neon] #topsTool .fats-fmt-btn,
 :root[data-skin=neon] #topsTool .fats-fmt-menu,
 :root[data-skin=neon] #topsTool .fats-item,
 :root[data-skin=neon] #topsTool .fats-kpi,
-:root[data-skin=neon] #topsTool .fats-det{background:var(--card);border-color:var(--line);color:var(--txt)}
-:root[data-skin=neon] #topsTool .fats-rank{color:var(--txt)}
+:root[data-skin=neon] #topsTool .fats-kw-card,
+:root[data-skin=neon] #topsTool .fats-det,
+:root[data-skin=neon] #topsTool .fats-exp-btn{
+  background:var(--card);
+  border-color:var(--line);
+  color:var(--txt);
+}
 /* Apify key modal */
 #fatsKeyModal .fats-km-card{width:100%;max-width:360px;padding:16px 15px 14px;margin:0}
 #fatsKeyModal h3{margin:0 0 4px;font-size:calc(16px * var(--fa-ts,1));color:var(--txt)}
@@ -7496,40 +8015,61 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   .fats-fmt-menu,.fats-fmt-chev,#topsTool .fats-spin{transition:none;animation:none}
 }
 @media (max-width:420px){
-  #topsTool .fats-search-row{flex-wrap:nowrap}
-  .fats-fmt-btn{padding:0 8px;font-size:calc(12px * var(--fa-ts,1))}
-  #topsTool .fats-opts{grid-template-columns:1fr 1fr}
+  .fats-fmt-btn{padding:0 9px;font-size:calc(12.5px * var(--fa-ts,1))}
+  #topsTool .fats-q{font-size:calc(13px * var(--fa-ts,1));padding-left:31px}
 }
 </style>
 <div id="topsTool" style="display:none">
- <div class="p fats-card">
-  <div class="fats-head">
-   <h2 id="fatsTitle">Top Sellers</h2>
-   <span class="st" id="fatsKeyCount" style="margin:0"></span>
+ <div class="p fats-shell">
+  <div class="fats-topbar">
+   <h2 class="fats-title" id="fatsTitle">Top Sellers</h2>
+   <button type="button" class="fats-keypill" id="fatsKeyPill">No key</button>
   </div>
-  <div class="st" id="fatsSub" style="margin:0 0 10px">Find best-selling Adobe Stock assets for any keyword, ranked by downloads.</div>
   <div class="fats-search-row">
    <div class="fats-fmt" id="fatsFmt">
     <button type="button" class="fats-fmt-btn" id="fatsFmtBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="fatsFmtMenu">
      <span class="fats-fmt-ico" id="fatsFmtIco" aria-hidden="true"></span>
      <span class="fats-fmt-lbl" id="fatsFmtLbl">Vectors</span>
-     <svg class="fats-fmt-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+     <svg class="fats-fmt-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
     <ul class="fats-fmt-menu" id="fatsFmtMenu" role="listbox" tabindex="-1" aria-label="Content type"></ul>
    </div>
-   <input type="text" class="fats-q" id="fatsQuery" placeholder="Enter keyword (e.g. minimal logo, summer beach)..." autocomplete="off">
+   <div class="fats-qwrap">
+    <span class="fats-qico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+    <input type="text" class="fats-q" id="fatsQuery" placeholder="Valentine's day" autocomplete="off">
+   </div>
   </div>
-  <button type="button" class="btn g fats-go" id="fatsGoBtn"><span class="fats-spin" aria-hidden="true"></span><span id="fatsGoTxt">Find top sellers</span></button>
   <div class="fats-opts">
-   <label class="fats-opt-lbl"><span id="fatsSortLbl">Sort</span>
-    <select id="fatsSort"><option value="downloads">Downloads</option></select>
-   </label>
-   <label class="fats-opt-lbl"><span id="fatsLimitLbl">Results</span>
-    <select id="fatsLimit"><option value="10">Top 10</option><option value="20" selected>Top 20</option></select>
-   </label>
+   <select class="fats-sel" id="fatsSort" aria-label="Sort results"><option value="downloads" id="fatsOptSortDl">Sort: Downloads</option></select>
+   <select class="fats-sel" id="fatsLimit" aria-label="Result limit"><option value="10" id="fatsOptTop10">Results: Top 10</option><option value="20" id="fatsOptTop20" selected>Results: Top 20</option></select>
   </div>
-  <div class="fats-cost" id="fatsCost">Estimated cost: about $0.055 to $0.099 per 100 results.</div>
+  <button type="button" class="fats-go" id="fatsGoBtn"><span class="fats-spin" aria-hidden="true"></span><span id="fatsGoTxt">Find top sellers</span></button>
+  <div class="fats-note-row">
+   <span class="fats-cost" id="fatsCost">Cost est: ~$0.055–$0.099 per 100 results</span>
+  </div>
   <div class="fats-status" id="fatsStatus" role="status" aria-live="polite"></div>
+
+  <div id="fatsSumBox" hidden>
+   <div class="fats-sum">
+    <div class="fats-kpi"><span class="fats-kpi-lbl" id="fatsTopDlLbl">Top downloads</span><b class="fats-kpi-val" id="fatsTopDl">—</b></div>
+    <div class="fats-kpi"><span class="fats-kpi-lbl" id="fatsAvgDlLbl">Average downloads</span><b class="fats-kpi-val" id="fatsAvgDl">—</b></div>
+   </div>
+   <div class="fats-kw-card" id="fatsKwWrap" hidden>
+    <div class="fats-kw-title" id="fatsKwLbl">Top keywords (tap to copy)</div>
+    <div class="fats-chips" id="fatsKwChips"></div>
+   </div>
+  </div>
+
+  <div id="fatsResBox">
+   <div class="fats-rhead">
+    <b id="fatsResCount">0 results</b>
+    <button type="button" class="fats-exp-btn" id="fatsCsvBtn" disabled>Export CSV</button>
+   </div>
+   <div id="fatsOut">
+    <div class="fats-msg" id="fatsEmptyMsg">Enter a keyword and tap "Find top sellers" to see ranked Adobe Stock results.</div>
+   </div>
+  </div>
+
   <details class="fats-det" id="fatsSettings">
    <summary><span id="fatsSetLbl">Settings (Apify API keys &amp; Actor)</span><span aria-hidden="true">▾</span></summary>
    <div class="fats-det-body">
@@ -7541,28 +8081,9 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
      <button type="button" class="btn g" id="fatsSaveSet">Save settings</button>
      <button type="button" class="btn r" id="fatsClearKeys">Clear keys</button>
     </div>
-    <div class="st" id="fatsSetNote" style="margin:0">Keys are stored only on this device and included in encrypted backup lists when key backup is enabled.</div>
+    <div class="st" id="fatsSetNote" style="margin:0">Keys stay on this device and are included in encrypted backups when key backup is turned on.</div>
    </div>
   </details>
- </div>
- <div class="p fats-card" id="fatsSumBox" hidden>
-  <div class="fats-sum">
-   <div class="fats-kpi"><b id="fatsTopDl">—</b><span id="fatsTopDlLbl">Top downloads</span></div>
-   <div class="fats-kpi"><b id="fatsAvgDl">—</b><span id="fatsAvgDlLbl">Average downloads</span></div>
-  </div>
-  <div class="fats-kw-wrap" id="fatsKwWrap" hidden>
-   <div class="fats-kw-title" id="fatsKwLbl">Top keywords (tap to copy)</div>
-   <div class="fats-chips" id="fatsKwChips"></div>
-  </div>
- </div>
- <div class="p fats-card" id="fatsResBox">
-  <div class="fats-rhead">
-   <b id="fatsResCount">0 results</b>
-   <button type="button" class="btn c" id="fatsCsvBtn" disabled>Export CSV</button>
-  </div>
-  <div id="fatsOut">
-   <div class="fats-msg" id="fatsEmptyMsg">Enter a keyword and tap "Find top sellers" to load ranked Adobe Stock results.</div>
-  </div>
  </div>
 </div>
 <script id="fatsScript">
@@ -7576,11 +8097,138 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
  var fatsBusy=false;
  var fatsSkipKeyOnce=false;
 
+ /* Clean built-in English & Bengali text — never leaks raw key strings */
+ var FATS_I18N={
+  en:{
+   fatsTitle:'Top Sellers',
+   fatsNoKeyTag:'Add API key',
+   fatsKeyPill:'Key ',
+   fatsOf:' of ',
+   fatsQueryPh:"Valentine's day",
+   fatsOptSortDl:'Sort: Downloads',
+   fatsOptTop10:'Results: Top 10',
+   fatsOptTop20:'Results: Top 20',
+   fatsGo:'Find top sellers',
+   fatsSearching:'Searching…',
+   fatsCost:'Cost est: ~$0.055–$0.099 per 100 results',
+   fatsCostMedia:'Cost est: ~$0.055–$0.099 per 100 results (video/audio may sort by relevance)',
+   fatsTopDl:'Top downloads',
+   fatsAvgDl:'Average downloads',
+   fatsKwLbl:'Top keywords (tap to copy)',
+   fatsCsv:'Export CSV',
+   fatsResultOne:'result',
+   fatsResultMany:'results',
+   fatsEmptyMsg:'Enter a keyword and tap "Find top sellers" to see ranked Adobe Stock results.',
+   fatsSet:'Settings (Apify API keys & Actor)',
+   fatsKeysLbl:'Apify API keys (one per line or comma separated)',
+   fatsActorLbl:'Apify Actor ID',
+   fatsSave:'Save settings',
+   fatsClear:'Clear keys',
+   fatsSetNote:'Keys stay on this device and are included in backups when key backup is turned on.',
+   fatsDlWord:'downloads',
+   fatsOpen:'Open',
+   fatsSendKw:'Send keywords',
+   fatsCopied:'Copied: ',
+   fatsNoKw:'No keywords available for this asset.',
+   fatsSentKw:'Keywords sent to Metadata tool.',
+   fatsErrEmptyQ:'Please enter a keyword first.',
+   fatsErrNoKey:'Add an Apify API key in Settings below to search top sellers.',
+   fatsErrActor:'Invalid Apify Actor ID. Example: apimy/adobe-stock-scraper',
+   fatsErrNoResults:'No results found. Try a broader keyword or another format.',
+   fatsErrTimeout:'Request timed out. Please try again.',
+   fatsErrNet:'Network error while reaching Apify. Check your connection.',
+   fatsUsingKey:'Using key ',
+   fatsDone:'Loaded top ',
+   fatsSortedRel:'Download counts unavailable for this media type — sorted by relevance.',
+   fatsSaved:'Settings saved',
+   fatsCleared:'Apify keys cleared.',
+   fatsKmTitle:'Apify API Key Required',
+   fatsKmSub:'Enter your Apify API key(s) (one per line or comma separated) to use Top Sellers.',
+   fatsKmSave:'Save & Open',
+   fatsKmSkip:'Open Settings',
+   fatsFmt_all:'All types',
+   fatsFmt_photo:'Photos',
+   fatsFmt_illustration:'Illustrations',
+   fatsFmt_vector:'Vectors',
+   fatsFmt_video:'Videos',
+   fatsFmt_template:'Templates',
+   fatsFmt_3d:'3D',
+   fatsFmt_audio:'Audio'
+  },
+  bn:{
+   fatsTitle:'টপ সেলারস',
+   fatsNoKeyTag:'API কী দিন',
+   fatsKeyPill:'কী ',
+   fatsOf:' / ',
+   fatsQueryPh:"Valentine's day",
+   fatsOptSortDl:'সাজান: ডাউনলোড',
+   fatsOptTop10:'ফলাফল: টপ ১০',
+   fatsOptTop20:'ফলাফল: টপ ২০',
+   fatsGo:'টপ সেলার খুঁজুন',
+   fatsSearching:'খোঁজা হচ্ছে…',
+   fatsCost:'আনুমানিক খরচ: প্রতি ১০০ ফলাফলে ~$0.055–$0.099',
+   fatsCostMedia:'আনুমানিক খরচ: ~$0.055–$0.099 / ১০০ ফলাফল (ভিডিও/অডিওতে ডাউনলোড নাও থাকতে পারে)',
+   fatsTopDl:'সর্বোচ্চ ডাউনলোড',
+   fatsAvgDl:'গড় ডাউনলোড',
+   fatsKwLbl:'টপ কিওয়ার্ড (কপি করতে ট্যাপ করুন)',
+   fatsCsv:'CSV এক্সপোর্ট',
+   fatsResultOne:'টি ফলাফল',
+   fatsResultMany:'টি ফলাফল',
+   fatsEmptyMsg:'একটি কিওয়ার্ড লিখে "টপ সেলার খুঁজুন" বাটনে ট্যাপ করুন।',
+   fatsSet:'সেটিংস (Apify API কী ও Actor)',
+   fatsKeysLbl:'Apify API কী (প্রতি লাইনে একটি অথবা কমা দিয়ে)',
+   fatsActorLbl:'Apify Actor ID',
+   fatsSave:'সেটিংস সেভ করুন',
+   fatsClear:'কী মুছুন',
+   fatsSetNote:'কী শুধু আপনার ডিভাইসেই সেভ থাকে এবং ব্যাকআপ চালু থাকলে সংরক্ষিত হয়।',
+   fatsDlWord:'ডাউনলোড',
+   fatsOpen:'খুলুন',
+   fatsSendKw:'কিওয়ার্ড পাঠান',
+   fatsCopied:'কপি হয়েছে: ',
+   fatsNoKw:'এই ফাইলে কোনো কিওয়ার্ড পাওয়া যায়নি।',
+   fatsSentKw:'কিওয়ার্ড Metadata টুলে পাঠানো হয়েছে।',
+   fatsErrEmptyQ:'আগে একটি কিওয়ার্ড লিখুন।',
+   fatsErrNoKey:'খুঁজতে নিচের Settings থেকে একটি Apify API কী যোগ করুন।',
+   fatsErrActor:'Apify Actor ID সঠিক নয়। উদাহরণ: apimy/adobe-stock-scraper',
+   fatsErrNoResults:'কোনো ফলাফল পাওয়া যায়নি। অন্য কিওয়ার্ড বা ফরম্যাট চেষ্টা করুন।',
+   fatsErrTimeout:'সময় শেষ হয়েছে। আবার চেষ্টা করুন।',
+   fatsErrNet:'Apify-এর সাথে সংযোগ পাওয়া যায়নি। ইন্টারনেট চেক করুন।',
+   fatsUsingKey:'ব্যবহৃত কী ',
+   fatsDone:'দেখানো হচ্ছে টপ ',
+   fatsSortedRel:'এই ফরম্যাটে ডাউনলোড সংখ্যা পাওয়া যায়নি — প্রাসঙ্গিকতা অনুযায়ী সাজানো হয়েছে।',
+   fatsSaved:'সেটিংস সেভ হয়েছে',
+   fatsCleared:'Apify কী মুছে ফেলা হয়েছে।',
+   fatsKmTitle:'Apify API কী প্রয়োজন',
+   fatsKmSub:'Top Sellers ব্যবহার করতে আপনার Apify API কী দিন (প্রতি লাইনে একটি বা কমা দিয়ে)।',
+   fatsKmSave:'সেভ করে খুলুন',
+   fatsKmSkip:'সেটিংস খুলুন',
+   fatsFmt_all:'সব ধরন',
+   fatsFmt_photo:'ছবি (Photos)',
+   fatsFmt_illustration:'ইলাস্ট্রেশন',
+   fatsFmt_vector:'ভেক্টর',
+   fatsFmt_video:'ভিডিও',
+   fatsFmt_template:'টেমপ্লেট',
+   fatsFmt_3d:'3D',
+   fatsFmt_audio:'অডিও'
+  }
+ };
+ function fatsEffLang(){
+  try{if(window.FA_LANG&&typeof window.FA_LANG.effective==='function')return window.FA_LANG.effective()||'en'}catch(e){}
+  return 'en';
+ }
  function fatsEl(id){return document.getElementById(id)}
  function fatsTr(k,fb){
-  try{if(typeof tr==='function')return tr(k,fb)}catch(e){}
-  try{if(window.FA_LANG&&typeof window.FA_LANG.t==='function')return window.FA_LANG.t(k)||fb}catch(e){}
-  return fb;
+  try{
+   if(window.FA_LANG&&typeof window.FA_LANG.t==='function'){
+    var v=window.FA_LANG.t(k);
+    if(v&&v!==k)return v;
+   }
+  }catch(e){}
+  var lang=fatsEffLang();
+  var d=FATS_I18N[lang]||FATS_I18N.en;
+  if(d&&d[k])return d[k];
+  if(FATS_I18N.en[k])return FATS_I18N.en[k];
+  return fb||k;
  }
  function fatsToast(m){
   try{if(typeof window.FA_TOAST==='function'){window.FA_TOAST(m);return}}catch(e){}
@@ -7639,9 +8287,18 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   if(!/^[a-zA-Z0-9._-]+([\/~][a-zA-Z0-9._-]+)?$/.test(s))return '';
   return s.replace('/','~');
  }
- function fatsSyncKeyUi(){
-  var ks=fatsGetKeys(),cnt=fatsEl('fatsKeyCount'),ki=fatsEl('fatsKeysIn'),ai=fatsEl('fatsActorIn');
-  if(cnt)cnt.textContent=ks.length?(ks.length+' '+(ks.length===1?fatsTr('fatsKeyOne','Apify key saved'):fatsTr('fatsKeyMany','Apify keys saved'))):fatsTr('fatsNoKeyTag','No Apify key');
+ function fatsSyncKeyUi(activeIdx){
+  var ks=fatsGetKeys(),pill=fatsEl('fatsKeyPill'),ki=fatsEl('fatsKeysIn'),ai=fatsEl('fatsActorIn');
+  if(pill){
+   if(ks.length){
+    var n=Math.min(ks.length,Math.max(1,(activeIdx||0)+1));
+    pill.textContent=fatsTr('fatsKeyPill','Key ')+n+fatsTr('fatsOf',' of ')+ks.length;
+    pill.className='fats-keypill ok';
+   }else{
+    pill.textContent=fatsTr('fatsNoKeyTag','Add API key');
+    pill.className='fats-keypill warn';
+   }
+  }
   if(ki&&document.activeElement!==ki)ki.value=ks.join('\n');
   if(ai&&document.activeElement!==ai)ai.value=fatsGetActor();
  }
@@ -7656,7 +8313,7 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   fatsKm.className='fvmod';
   var card=document.createElement('div');card.className='p fats-km-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','fatsKmT');
   var h=document.createElement('h3');h.id='fatsKmT';h.textContent=fatsTr('fatsKmTitle','Apify API Key Required');
-  var sub=document.createElement('p');sub.className='fats-km-sub';sub.textContent=fatsTr('fatsKmSub','Enter your Apify API key(s) (one per line or comma separated) to use Top Sellers. Stored only on this device.');
+  var sub=document.createElement('p');sub.className='fats-km-sub';sub.textContent=fatsTr('fatsKmSub','Enter your Apify API key(s) (one per line or comma separated) to use Top Sellers.');
   var ta=document.createElement('textarea');ta.className='fats-km-in';ta.id='fatsKmIn';ta.placeholder='apify_api_...';
   var row=document.createElement('div');row.className='fats-km-row';
   var save=document.createElement('button');save.type='button';save.className='btn g';save.textContent=fatsTr('fatsKmSave','Save & Open');
@@ -7674,7 +8331,7 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
    fatsSkipKeyOnce=true;
    var fn=fatsKmDone;fatsKmDone=null;
    if(fn)fn();
-   setTimeout(function(){var d=fatsEl('fatsSettings');if(d)d.open=true},60);
+   setTimeout(function(){var d=fatsEl('fatsSettings');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'nearest'})}},80);
   };
   cx.onclick=function(){fatsKm.classList.remove('on');fatsKmDone=null};
   fatsKm.onclick=function(e){if(e.target===fatsKm){fatsKm.classList.remove('on');fatsKmDone=null}};
@@ -7687,6 +8344,7 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
  }
  window.fatsAskKey=function(done){
   fatsEnsureKeyModal();
+  var h=fatsEl('fatsKmT');if(h)h.textContent=fatsTr('fatsKmTitle','Apify API Key Required');
   var ta=fatsEl('fatsKmIn');if(ta)ta.value=fatsGetKeys().join('\n');
   fatsKmDone=typeof done==='function'?done:null;
   fatsKm.classList.add('on');
@@ -7697,7 +8355,8 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   return false;
  };
 
- /* ===== PART C: SMOOTH FORMAT DROPDOWN ===== */
+ /* ===== PART C: SMOOTH FORMAT DROPDOWN (Screen 3) ===== */
+ var fatsRepaintFmt=function(){};
  (function(){
   var I={
    all:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>',
@@ -7713,11 +8372,12 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   var root=fatsEl('fatsFmt'),btn=fatsEl('fatsFmtBtn'),menu=fatsEl('fatsFmtMenu'),ico=fatsEl('fatsFmtIco'),lbl=fatsEl('fatsFmtLbl');
   if(!root||!btn||!menu)return;
   var CHK='<svg class="fats-chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>';
-  var val='vector',act=0;
+  var val='vector',act=0,items=[];
   try{var s=localStorage.getItem(FMT_LS);if(s&&I[s])val=s}catch(e){}
-  menu.innerHTML=OPTS.map(function(o,i){return '<li class="fats-fmt-opt" role="option" id="fatsFmtO'+i+'" data-v="'+o[0]+'">'+I[o[0]]+'<span>'+fatsTr('fatsFmt_'+o[0],o[1])+'</span>'+CHK+'</li>'}).join('');
-  menu.querySelectorAll('svg:not(.fats-chk)').forEach(function(sv){sv.setAttribute('width','18');sv.setAttribute('height','18')});
-  var items=[].slice.call(menu.children);
+  function buildMenu(){
+   menu.innerHTML=OPTS.map(function(o,i){return '<li class="fats-fmt-opt" role="option" id="fatsFmtO'+i+'" data-v="'+o[0]+'">'+I[o[0]]+'<span>'+fatsTr('fatsFmt_'+o[0],o[1])+'</span>'+CHK+'</li>'}).join('');
+   items=[].slice.call(menu.children);
+  }
   function paint(){
    var o=OPTS.filter(function(x){return x[0]===val})[0]||OPTS[3];
    ico.innerHTML=I[o[0]];lbl.textContent=fatsTr('fatsFmt_'+o[0],o[1]);
@@ -7762,29 +8422,36 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   });
   document.addEventListener('pointerdown',function(e){if(!root.contains(e.target))close(false)});
   window.faTopFormat=function(){return val};
+  fatsRepaintFmt=function(){buildMenu();paint()};
+  buildMenu();
   paint();
  })();
 
  function fatsApplyLabels(){
   var map=[
    ['fatsTitle','fatsTitle','Top Sellers'],
-   ['fatsSub','fatsSub','Find best-selling Adobe Stock assets for any keyword, ranked by downloads.'],
+   ['fatsOptSortDl','fatsOptSortDl','Sort: Downloads'],
+   ['fatsOptTop10','fatsOptTop10','Results: Top 10'],
+   ['fatsOptTop20','fatsOptTop20','Results: Top 20'],
    ['fatsGoTxt','fatsGo','Find top sellers'],
-   ['fatsSortLbl','fatsSort','Sort'],
-   ['fatsLimitLbl','fatsLimit','Results'],
-   ['fatsCost','fatsCost','Estimated cost: about $0.055 to $0.099 per 100 results.'],
+   ['fatsCost','fatsCost','Cost est: ~$0.055–$0.099 per 100 results'],
    ['fatsSetLbl','fatsSet','Settings (Apify API keys & Actor)'],
    ['fatsKeysLbl','fatsKeysLbl','Apify API keys (one per line or comma separated)'],
    ['fatsActorLbl','fatsActorLbl','Apify Actor ID'],
    ['fatsSaveSet','fatsSave','Save settings'],
    ['fatsClearKeys','fatsClear','Clear keys'],
+   ['fatsSetNote','fatsSetNote','Keys stay on this device and are included in backups when key backup is turned on.'],
    ['fatsTopDlLbl','fatsTopDl','Top downloads'],
    ['fatsAvgDlLbl','fatsAvgDl','Average downloads'],
    ['fatsKwLbl','fatsKwLbl','Top keywords (tap to copy)'],
-   ['fatsCsvBtn','fatsCsv','Export CSV']
+   ['fatsCsvBtn','fatsCsv','Export CSV'],
+   ['fatsEmptyMsg','fatsEmptyMsg','Enter a keyword and tap "Find top sellers" to see ranked Adobe Stock results.']
   ];
   map.forEach(function(m){var el=fatsEl(m[0]);if(el)el.textContent=fatsTr(m[1],m[2])});
-  var qi=fatsEl('fatsQuery');if(qi)qi.placeholder=fatsTr('fatsQueryPh','Enter keyword (e.g. minimal logo, summer beach)...');
+  var qi=fatsEl('fatsQuery');if(qi)qi.placeholder=fatsTr('fatsQueryPh',"Valentine's day");
+  var rc=fatsEl('fatsResCount');if(rc)rc.textContent=fatsResults.length+' '+(fatsResults.length===1?fatsTr('fatsResultOne','result'):fatsTr('fatsResultMany','results'));
+  fatsRepaintFmt();
+  fatsSyncKeyUi();
  }
 
  function fatsSetStatus(msg,cls){
@@ -7797,6 +8464,14 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   var b=fatsEl('fatsGoBtn'),t=fatsEl('fatsGoTxt');
   if(b){b.disabled=on;b.classList.toggle('busy',on)}
   if(t)t.textContent=on?fatsTr('fatsSearching','Searching…'):fatsTr('fatsGo','Find top sellers');
+ }
+ function fatsFallbackIcon(fmt){
+  var m={
+   photo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>',
+   video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>',
+   audio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>'
+  };
+  return m[fmt]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 14l2.5-3 2.5 3 2-2 3 3"/></svg>';
  }
  function fatsRenderSkeleton(count){
   var out=fatsEl('fatsOut');if(!out)return;
@@ -7832,7 +8507,7 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   var id=raw.id||raw.assetId||raw.asset_id||raw.contentId||'';
   var title=String(raw.title||raw.name||raw.caption||raw.description||('Adobe Stock Asset'+(id?' #'+id:''))).trim();
   var dl=fatsNum(raw.downloads!=null?raw.downloads:(raw.nb_downloads!=null?raw.nb_downloads:(raw.nbDownloads!=null?raw.nbDownloads:(raw.downloadCount!=null?raw.downloadCount:raw.download_count))));
-  var contrib=String(raw.contributor||raw.creator_name||raw.creatorName||raw.author||(raw.creator&&raw.creator.name)||raw.artist||'Unknown').trim();
+  var contrib=String(raw.contributor||raw.creator_name||raw.creatorName||raw.author||(raw.creator&&raw.creator.name)||raw.artist||'Adobe Contributor').trim();
   var thumb=fatsSafeUrl(raw.thumbnail_url||raw.thumbnailUrl||raw.thumbnail||raw.thumb||raw.previewUrl||raw.preview_url||raw.watermarkedUrl||raw.imageUrl||raw.image||'',false);
   var link=fatsSafeUrl(raw.url||raw.pageUrl||raw.page_url||raw.link||raw.details_url||(id?'https://stock.adobe.com/'+encodeURIComponent(String(id)):''),true);
   var rawKw=raw.keywords||raw.tags||[];
@@ -7901,7 +8576,7 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   if(csvBtn)csvBtn.disabled=!list.length;
   if(!list.length){
    if(sumBox)sumBox.hidden=true;
-   fatsRenderMsg(fatsTr('fatsErrNoResults','No results found for this keyword and format. Try a broader search term.'),'');
+   fatsRenderMsg(fatsTr('fatsErrNoResults','No results found. Try a broader keyword or another format.'),'');
    return;
   }
   var dlVals=list.map(function(x){return x.downloads}).filter(function(n){return n!==null});
@@ -7947,10 +8622,10 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
    if(it.thumb){
     var img=document.createElement('img');
     img.loading='lazy';img.decoding='async';img.alt=it.title;img.src=it.thumb;
-    img.onerror=function(){img.remove();var em=document.createElement('span');em.className='fats-th-empty';em.textContent='No preview';thw.appendChild(em)};
+    img.onerror=function(){img.remove();var em=document.createElement('span');em.className='fats-th-empty';em.innerHTML=fatsFallbackIcon(fmt);thw.appendChild(em)};
     thw.appendChild(img);
    }else{
-    var em=document.createElement('span');em.className='fats-th-empty';em.textContent=(fmt==='audio'?'Audio':'No preview');
+    var em=document.createElement('span');em.className='fats-th-empty';em.innerHTML=fatsFallbackIcon(fmt);
     thw.appendChild(em);
    }
    var rk=document.createElement('span');rk.className='fats-rank';rk.textContent='#'+(idx+1);
@@ -7958,23 +8633,19 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
 
    var body=document.createElement('div');body.className='fats-body';
    var ttl=document.createElement('div');ttl.className='fats-ttl';ttl.textContent=it.title;
-   var meta=document.createElement('div');meta.className='fats-meta';
-   var dlLine=document.createElement('span');
-   var dlB=document.createElement('b');dlB.textContent=it.downloads===null?'n/a':fatsFmtNum(it.downloads);
-   dlLine.appendChild(document.createTextNode(fatsTr('fatsDl','Downloads: ')));
-   dlLine.appendChild(dlB);
-   var ctLine=document.createElement('span');ctLine.textContent=fatsTr('fatsBy','By ')+it.contributor;
-   meta.appendChild(dlLine);meta.appendChild(ctLine);
+   var dlLine=document.createElement('div');dlLine.className='fats-dl';
+   dlLine.textContent=it.downloads===null?'n/a':(fatsFmtNum(it.downloads)+' '+fatsTr('fatsDlWord','downloads'));
+   var ctLine=document.createElement('div');ctLine.className='fats-contrib';ctLine.textContent=it.contributor;
 
    var acts=document.createElement('div');acts.className='fats-acts';
-   var openBtn=document.createElement('a');openBtn.className='btn c';openBtn.textContent=fatsTr('fatsOpen','Open');
+   var openBtn=document.createElement('a');openBtn.className='fats-lnk';openBtn.textContent=fatsTr('fatsOpen','Open');
    if(it.url){openBtn.href=it.url;openBtn.target='_blank';openBtn.rel='noopener noreferrer'}
    else{openBtn.href='#';openBtn.onclick=function(e){e.preventDefault();fatsToast('No asset link available.')}}
-   var kwBtn=document.createElement('button');kwBtn.type='button';kwBtn.className='btn';kwBtn.textContent=fatsTr('fatsSendKw','Send keywords');
+   var kwBtn=document.createElement('button');kwBtn.type='button';kwBtn.className='fats-lnk';kwBtn.textContent=fatsTr('fatsSendKw','Send keywords');
    kwBtn.onclick=function(){fatsSendKeywords(it)};
    acts.appendChild(openBtn);acts.appendChild(kwBtn);
 
-   body.appendChild(ttl);body.appendChild(meta);body.appendChild(acts);
+   body.appendChild(ttl);body.appendChild(dlLine);body.appendChild(ctLine);body.appendChild(acts);
    card.appendChild(thw);card.appendChild(body);
    g.appendChild(card);
   });
@@ -7984,17 +8655,17 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
  async function fatsRunSearch(){
   if(fatsBusy)return;
   var q=(fatsEl('fatsQuery')&&fatsEl('fatsQuery').value||'').trim();
-  if(!q){fatsSetStatus(fatsTr('fatsErrEmptyQ','Please enter a keyword first.'),'er');fatsEl('fatsQuery').focus();return}
+  if(!q){fatsSetStatus(fatsTr('fatsErrEmptyQ','Please enter a keyword first.'),'er');if(fatsEl('fatsQuery'))fatsEl('fatsQuery').focus();return}
   var keys=fatsGetKeys();
   if(!keys.length){
-   fatsSetStatus(fatsTr('fatsErrNoKey','No Apify API key saved. Open Settings below to add your key.'),'er');
-   fatsRenderMsg(fatsTr('fatsErrNoKey','Add at least one Apify API key inside Settings to search top sellers.'),'er');
-   var det=fatsEl('fatsSettings');if(det)det.open=true;
+   fatsSetStatus(fatsTr('fatsErrNoKey','Add an Apify API key in Settings below to search top sellers.'),'er');
+   fatsRenderMsg(fatsTr('fatsErrNoKey','Add an Apify API key in Settings below to search top sellers.'),'er');
+   var det=fatsEl('fatsSettings');if(det){det.open=true;det.scrollIntoView({behavior:'smooth',block:'nearest'})}
    return;
   }
   var actorNorm=fatsNormActor(fatsGetActor());
   if(!actorNorm){
-   fatsSetStatus(fatsTr('fatsErrActor','Invalid Apify Actor ID format. Example: apimy/adobe-stock-scraper'),'er');
+   fatsSetStatus(fatsTr('fatsErrActor','Invalid Apify Actor ID. Example: apimy/adobe-stock-scraper'),'er');
    return;
   }
   var fmt=typeof window.faTopFormat==='function'?window.faTopFormat():'vector';
@@ -8017,8 +8688,9 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   var quotaFail=false;
 
   for(var i=0;i<keys.length;i++){
-   if(keys.length>1)fatsSetStatus(fatsTr('fatsUsingKey','Using key ')+(i+1)+' of '+keys.length+'…','');
-   else fatsSetStatus(fatsTr('fatsSearching','Searching Adobe Stock via Apify…'),'');
+   fatsSyncKeyUi(i);
+   if(keys.length>1)fatsSetStatus(fatsTr('fatsUsingKey','Using key ')+(i+1)+fatsTr('fatsOf',' of ')+keys.length+'…','');
+   else fatsSetStatus(fatsTr('fatsSearching','Searching…'),'');
    var ctl=typeof AbortController!=='undefined'?new AbortController():null;
    var tm=ctl?setTimeout(function(){try{ctl.abort()}catch(e){}},65000):0;
    try{
@@ -8046,8 +8718,8 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
     break;
    }catch(e){
     if(tm)clearTimeout(tm);
-    if(e&&e.name==='AbortError'){lastErr=fatsTr('fatsErrTimeout','Request timed out. Please try again with a narrower keyword.');}
-    else{lastErr=fatsTr('fatsErrNet','Network error while reaching Apify. Check your internet connection or CORS settings.');}
+    if(e&&e.name==='AbortError'){lastErr=fatsTr('fatsErrTimeout','Request timed out. Please try again.');}
+    else{lastErr=fatsTr('fatsErrNet','Network error while reaching Apify. Check your connection.');}
     break;
    }
   }
@@ -8074,28 +8746,29 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
   var sliced=norm.slice(0,limit);
   fatsRenderResults(sliced,fmt);
   if(!sliced.length){
-   fatsSetStatus(fatsTr('fatsErrNoResults','No results returned for this search.'),'');
+   fatsSetStatus(fatsTr('fatsErrNoResults','No results found. Try a broader keyword or another format.'),'');
   }else if(noDlMedia){
    fatsSetStatus(fatsTr('fatsSortedRel','Download counts unavailable for this media type — sorted by relevance.'),'ok');
   }else{
-   fatsSetStatus(fatsTr('fatsDone','Loaded Top ')+sliced.length+' results.','ok');
+   fatsSetStatus(fatsTr('fatsDone','Loaded top ')+sliced.length+' '+fatsTr('fatsResultMany','results')+'.','ok');
   }
  }
 
  function fatsInit(){
   fatsApplyLabels();
   fatsSyncKeyUi();
-  var go=fatsEl('fatsGoBtn'),qi=fatsEl('fatsQuery'),sv=fatsEl('fatsSaveSet'),cl=fatsEl('fatsClearKeys'),cb=fatsEl('fatsCsvBtn'),lm=fatsEl('fatsLimit');
+  var go=fatsEl('fatsGoBtn'),qi=fatsEl('fatsQuery'),sv=fatsEl('fatsSaveSet'),cl=fatsEl('fatsClearKeys'),cb=fatsEl('fatsCsvBtn'),lm=fatsEl('fatsLimit'),pill=fatsEl('fatsKeyPill');
+  if(pill)pill.onclick=function(){var d=fatsEl('fatsSettings');if(d){d.open=!d.open;if(d.open)d.scrollIntoView({behavior:'smooth',block:'nearest'})}};
   if(go)go.onclick=fatsRunSearch;
   if(qi)qi.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();fatsRunSearch()}});
   if(sv)sv.onclick=function(){
    var ki=fatsEl('fatsKeysIn'),ai=fatsEl('fatsActorIn');
    var arr=fatsSetKeys(ki?ki.value:'');
    var act=String(ai?ai.value:'').trim()||DEF_ACTOR;
-   if(!fatsNormActor(act)){fatsToast(fatsTr('fatsErrActor','Invalid Apify Actor ID format.'));return}
+   if(!fatsNormActor(act)){fatsToast(fatsTr('fatsErrActor','Invalid Apify Actor ID. Example: apimy/adobe-stock-scraper'));return}
    try{localStorage.setItem(ACTOR_LS,act)}catch(e){}
    fatsSyncKeyUi();
-   fatsToast(fatsTr('fatsSaved','Settings saved')+' ('+arr.length+' keys).');
+   fatsToast(fatsTr('fatsSaved','Settings saved')+' ('+arr.length+')');
   };
   if(cl)cl.onclick=function(){
    fatsSetKeys('');
@@ -8108,9 +8781,15 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
    var c=fatsEl('fatsCost');
    var fmt=e&&e.detail&&e.detail.value;
    if(c)c.textContent=(fmt==='video'||fmt==='audio')
-    ?fatsTr('fatsCostMedia','Estimated cost: about $0.055 to $0.099 per 100 results. Note: video/audio download counts may be unavailable (sorted by relevance).')
-    :fatsTr('fatsCost','Estimated cost: about $0.055 to $0.099 per 100 results.');
+    ?fatsTr('fatsCostMedia','Cost est: ~$0.055–$0.099 per 100 results (video/audio may sort by relevance)')
+    :fatsTr('fatsCost','Cost est: ~$0.055–$0.099 per 100 results');
   });
+  /* Sync labels automatically when user changes app language */
+  if(window.FA_LANG&&typeof window.FA_LANG.set==='function'&&!window.__fatsLangWrapped){
+   window.__fatsLangWrapped=true;
+   var origSet=window.FA_LANG.set;
+   window.FA_LANG.set=function(){var r=origSet.apply(this,arguments);setTimeout(fatsApplyLabels,40);return r};
+  }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fatsInit);else fatsInit();
 })();
@@ -13773,7 +14452,7 @@ var TOOL_ICONS={
  rel:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4.5 4.5V20a1.8 1.8 0 0 1-1.8 1.8H6A1.8 1.8 0 0 1 4.2 20V4.8A1.8 1.8 0 0 1 6 3Z" fill="#fff"/><path d="M14 3v4.5h4.5" stroke="#065f46" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 14l2.4 2.4 5-5" stroke="#059669" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  season:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="#fff"/><path d="M3 7.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3v-2Z" fill="#b45309"/><path d="M8 2.5v3.2M16 2.5v3.2" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M12 11.4l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.14-2.17 1.14.42-2.4-1.75-1.7 2.4-.35 1.1-2.2Z" fill="#d97706"/></svg>',
  qa:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5L4 6v5.8c0 5.1 3.4 8.8 8 10 4.6-1.2 8-4.9 8-10V6l-8-3.5Z" fill="#fff"/><path d="M8.2 12.2l2.6 2.6 5.2-5.2" stroke="#be123c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- tops:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="13" width="4.5" height="8" rx="1.2" fill="#fff"/><rect x="9.75" y="9" width="4.5" height="12" rx="1.2" fill="#fff"/><rect x="16.5" y="11" width="4.5" height="10" rx="1.2" fill="#fff"/><path d="M12 2.2l1.1 2.2 2.4.35-1.75 1.7.42 2.4L12 7.7l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35L12 2.2Z" fill="#fbbf24"/></svg>'
+ tops:'<svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z" fill="#fff"/><path d="M7 6H4.5A1.5 1.5 0 0 0 3 7.5V8a3.5 3.5 0 0 0 3.5 3.5H7.6M17 6h2.5A1.5 1.5 0 0 1 21 7.5V8a3.5 3.5 0 0 1-3.5 3.5h-1.1" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><path d="M12 13v4M8.5 20h7M10 17h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
 };
 
 var TOOLS=[

@@ -4282,8 +4282,8 @@ html:root:root:root:root:root:root .plat button:nth-child(6n){--g1:#ffd23d;--g2:
 html:root:root:root:root:root:root .plat button.on,html:root:root:root:root:root:root .plat button.on.on{--g1:#2bff9a;--g2:#2de0ff;--g3:#6a7bff;background:linear-gradient(#17302b,#17302b) padding-box,linear-gradient(135deg,var(--g1),var(--g2),var(--g3)) border-box!important;border:2px solid transparent!important;color:#fff!important;font-weight:700!important;box-shadow:0 0 14px rgba(43,255,154,.4)!important;text-shadow:none!important}
 html:root:root:root:root:root:root .plat button.on::before,html:root:root:root:root:root:root .plat button.on.on::before{content:""!important;position:absolute!important;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#2bff4f!important;box-shadow:0 0 6px #2bff4f!important}
 html:root:root:root:root:root:root .plat button.on::after,html:root:root:root:root:root:root .plat button.on.on::after{content:"\2713"!important;display:inline-block!important;font-weight:900;font-size:15px;margin-left:2px;color:#2bff9a!important;background:none!important;position:static!important;opacity:1!important;transform:none!important;width:auto!important;height:auto!important;border:0!important}
-/* Custom Metadata Instruction: hide the long scrollbar line (text still scrolls) */
-#cu{scrollbar-width:none!important;-ms-overflow-style:none!important}
+/* Custom Metadata Instruction: compact box, small text, no scrollbar line, no resize handle */
+#cu{scrollbar-width:none!important;-ms-overflow-style:none!important;box-sizing:border-box!important;height:42px!important;min-height:42px!important;resize:none!important;font-size:10px!important;line-height:1.15!important;padding:6px 9px!important}
 #cu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 </style>
 </head>
@@ -9857,20 +9857,36 @@ useAcct();
   return FB_GOOGLE();
  };
  const ref=f=>f.fs.doc(f.db,'users',f.auth.currentUser.uid,'appData','state');
- const snapshot=em=>({wallet:localStorage.getItem('fam1:'+em),ai:'',plan:localStorage.getItem('fa-plan')});
+ const AI_SECRET=['fcg','fcg_keys'],AI_SETTINGS=['fa_setx','fa-theme','fa-skin','fa-text-size','fa-lang','fam_notif_prefs'];
+ const aiSnap=()=>{try{const o={k:{},s:{}};
+  AI_SECRET.forEach(n=>{const v=localStorage.getItem(n);if(v&&v!=='{}'&&v!=='null')o.k[n]=v});
+  AI_SETTINGS.forEach(n=>{const v=localStorage.getItem(n);if(v!==null)o.s[n]=v});
+  return(Object.keys(o.k).length||Object.keys(o.s).length)?JSON.stringify(o):''}catch(e){return''}};
+ const applyAi=raw=>{let o=null;try{o=JSON.parse(raw)}catch(e){}
+  if(!o||typeof o!=='object')return false;let visual=false;
+  try{Object.keys(o.k||{}).forEach(n=>{if(AI_SECRET.indexOf(n)>=0&&typeof o.k[n]==='string')localStorage.setItem(n,o.k[n])})}catch(e){}
+  try{Object.keys(o.s||{}).forEach(n=>{if(AI_SETTINGS.indexOf(n)>=0&&typeof o.s[n]==='string'&&localStorage.getItem(n)!==o.s[n]){localStorage.setItem(n,o.s[n]);if(n!=='fa_setx'&&n!=='fam_notif_prefs')visual=true}})}catch(e){}
+  return visual};
+ const snapshot=em=>({wallet:localStorage.getItem('fam1:'+em),ai:aiSnap(),plan:localStorage.getItem('fa-plan')});
  const put=(k,v)=>{if(v){localStorage.setItem(k,v);try{VAULT.set(k,v)}catch(e){}}};
  const showAi=()=>{try{const s=JSON.parse(localStorage.getItem('fcg')||'null');if(s&&s.k){if($('prov')&&s.p)$('prov').value=s.p;if($('apiKey'))$('apiKey').value=s.k;if($('model')&&s.m){const nm=(s.p||'gemini')==='gemini'&&typeof normalizeGeminiModel==='function'?normalizeGeminiModel(s.m):s.m;$('model').value=nm;if(nm!==s.m&&typeof saveSet==='function')saveSet()}if($('customEp')&&s.ep)$('customEp').value=s.ep;if($('remember'))$('remember').checked=true}if(typeof window.FA_SYNC_BYOK_UI==='function')window.FA_SYNC_BYOK_UI()}catch(e){}};
  async function pull(em){const f=await activeFB();if(!f||!f.auth||!f.auth.currentUser)return;const r=ref(f);let d=null;
   try{d=await f.fs.getDocFromServer(r)}catch(_){d=await f.fs.getDoc(r)}
-  if(d&&d.exists()){const x=d.data()||{};put('fam1:'+em,x.wallet);put('fa-plan',x.plan);sig=JSON.stringify(snapshot(em))}else sig='';
+  if(d&&d.exists()){const x=d.data()||{};put('fam1:'+em,x.wallet);put('fa-plan',x.plan);
+   const cloudAi=(typeof x.ai==='string')?x.ai:'';let visual=false;
+   if(cloudAi)visual=applyAi(cloudAi);
+   sig=JSON.stringify(snapshot(em));if(!cloudAi&&aiSnap())sig='';
+   if(visual){try{const last=+sessionStorage.getItem('fa_cloud_rl')||0;if(Date.now()-last>60000){sessionStorage.setItem('fa_cloud_rl',String(Date.now()));setTimeout(()=>{if(U&&cleanE(U.email)===cleanE(em))location.reload()},4500)}}catch(e){}}
+  }else sig='';
   ready=em;showAi()}
  async function push(){const f=await activeFB(),c=f&&f.auth&&f.auth.currentUser;if(!c||!ready||c.email!==ready)return;
   const data=snapshot(ready),n=JSON.stringify(data);if(n===sig)return;
   await f.fs.setDoc(ref(f),data,{merge:true});sig=n}
  const tick=()=>{if(U&&U.email===ready)push().catch(()=>{})};
  setInterval(tick,3000);document.addEventListener('visibilitychange',tick);
- $('so').addEventListener('click',()=>{const done=push().catch(()=>{});ready='';
-  localStorage.removeItem('fcg');localStorage.removeItem('fa-plan');if($('apiKey'))$('apiKey').value='';
+ async function pushAs(em,data){const f=await activeFB(),c=f&&f.auth&&f.auth.currentUser;if(!c||!em||cleanE(c.email)!==cleanE(em))return;const n=JSON.stringify(data);if(n===sig)return;await f.fs.setDoc(ref(f),data,{merge:true});sig=n}
+ $('so').addEventListener('click',()=>{const em0=ready,pre=em0?snapshot(em0):null;const done=(pre?pushAs(em0,pre):Promise.resolve()).catch(()=>{});ready='';
+  localStorage.removeItem('fcg');localStorage.removeItem('fcg_keys');localStorage.removeItem('fa-plan');if($('apiKey'))$('apiKey').value='';
   if(typeof window.FA_SYNC_BYOK_UI==='function')window.FA_SYNC_BYOK_UI();
   done.then(()=>(fbGoogleReady?fbGoogleReady.au.signOut(fbGoogleReady.auth):Promise.resolve())).catch(()=>{})},true);
  const why=er=>({'auth/invalid-credential':'Wrong email or password. New here? Tap Sign up.','auth/user-not-found':'No account found with this email. Tap Sign up.','auth/wrong-password':'Wrong password. Try again or tap Forgot password.','auth/invalid-email':'Enter a valid Gmail / email address.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'This email already has an account. Please log in.','auth/operation-not-allowed':'Enable Email/Password in Firebase Console (Default Gemini Project → Authentication → Sign-in method).','auth/network-request-failed':'No internet connection. Check your network and retry.','auth/too-many-requests':'Too many attempts. Try again later.'}[er&&er.code]||('Could not continue: '+((er&&(er.code||er.message))||'Unknown error')));

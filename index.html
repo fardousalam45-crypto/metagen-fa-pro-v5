@@ -23117,11 +23117,14 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
    var id='nr_'+activeM+'_'+idx;
    var isOpen=openId===id;
    return '<div class="nr-row'+(isOpen?' open':'')+'" data-id="'+id+'">'
-    +'<button type="button" class="nr-row-btn">'
+    +'<div style="display:flex;align-items:center">'
+     +'<button type="button" class="nr-row-btn" style="flex:1;min-width:0">'
     +'<span class="nr-num">'+(idx+1)+'</span>'
     +'<span class="nr-name">'+esc(item.t)+'</span>'
     +(item.hot?'<span class="nr-hot">🔥 Trending</span>':'')
-    +'</button>'
+     +'</button>'
+     +'<button type="button" class="btn c" data-cp="one" data-notr aria-label="Copy niche" style="flex:0 0 auto;width:auto;margin:0 8px 0 0;padding:8px 10px;font-size:14px">📋</button>'
+     +'</div>'
     +'<div class="nr-det">'
     +'<p><b>🖋 Vector:</b> '+esc(item.v)+'</p>'
     +'<p><b>🎨 Illustration:</b> '+esc(item.i)+'</p>'
@@ -23141,7 +23144,9 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
    };
    var bName=row.querySelector('[data-cp="name"]');
    var bKw=row.querySelector('[data-cp="kw"]');
-   if(bName)bName.onclick=function(ev){ev.stopPropagation();cpTxt(item.t+'\nVector: '+item.v+'\nIllustration: '+item.i+'\nPhoto: '+item.p,ev.currentTarget,'📋 Copy Niche')};
+   var bOne=row.querySelector('[data-cp="one"]');
+    if(bOne)bOne.onclick=function(ev){ev.stopPropagation();cpTxt(item.t,ev.currentTarget,'📋')};
+    if(bName)bName.onclick=function(ev){ev.stopPropagation();cpTxt(item.t+'\nVector: '+item.v+'\nIllustration: '+item.i+'\nPhoto: '+item.p,ev.currentTarget,'📋 Copy Niche')};
    if(bKw)bKw.onclick=function(ev){ev.stopPropagation();cpTxt(item.k,ev.currentTarget,'🔑 Copy Keywords')};
   });
  }
@@ -23159,10 +23164,11 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     +'<div class="nr-tsec"><b>🎨 Illustration:</b> '+esc(item.i)+'</div>'
     +'<div class="nr-tsec"><b>📷 Photo:</b> '+esc(item.p)+'</div>'
     +'<div class="nr-kws"><b>Keywords:</b> '+esc(item.k)+'</div>'
-    +'<div class="act"><button type="button" class="btn c" data-tcp="'+idx+'" style="padding:5px 10px;font-size:11.5px">🔑 Copy Keywords</button></div>'
+    +'<div class="act"><button type="button" class="btn c" data-ntcp="'+idx+'" style="padding:5px 10px;font-size:11.5px">📋 Copy Niche</button><button type="button" class="btn c" data-tcp="'+idx+'" style="padding:5px 10px;font-size:11.5px">🔑 Copy Keywords</button></div>'
     +'</div>';
   }).join('');
-  tGrid.querySelectorAll('[data-tcp]').forEach(function(btn){
+  tGrid.querySelectorAll('[data-ntcp]').forEach(function(b){var it=hotItems[Number(b.getAttribute('data-ntcp'))];if(it)b.onclick=function(ev){cpTxt(it.t||'',ev.currentTarget,'📋 Copy Niche')}});
+     tGrid.querySelectorAll('[data-tcp]').forEach(function(btn){
    var it=hotItems[Number(btn.getAttribute('data-tcp'))];
    if(it)btn.onclick=function(ev){cpTxt(it.k,ev.currentTarget,'🔑 Copy Keywords')};
   });
@@ -23208,10 +23214,11 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       +'<div class="nr-tsec"><b>🎨 Illustration:</b> '+esc(item.i)+'</div>'
       +'<div class="nr-tsec"><b>📷 Photo:</b> '+esc(item.p)+'</div>'
       +'<div class="nr-kws"><b>Keywords:</b> '+esc(item.k)+'</div>'
-      +'<div class="act"><button type="button" class="btn c" data-aicp="'+idx+'" style="padding:5px 10px;font-size:11.5px">🔑 Copy Keywords</button></div>'
+      +'<div class="act"><button type="button" class="btn c" data-naicp="'+idx+'" style="padding:5px 10px;font-size:11.5px">📋 Copy Niche</button><button type="button" class="btn c" data-aicp="'+idx+'" style="padding:5px 10px;font-size:11.5px">🔑 Copy Keywords</button></div>'
       +'</div>';
     }).join('');
-    tGrid.querySelectorAll('[data-aicp]').forEach(function(b){
+    tGrid.querySelectorAll('[data-naicp]').forEach(function(b){var it=trends[Number(b.getAttribute('data-naicp'))];if(it)b.onclick=function(ev){cpTxt(it.t||'',ev.currentTarget,'📋 Copy Niche')}});
+     tGrid.querySelectorAll('[data-aicp]').forEach(function(b){
      var it=trends[Number(b.getAttribute('data-aicp'))];
      if(it)b.onclick=function(ev){cpTxt(it.k||'',ev.currentTarget,'🔑 Copy Keywords')};
     });
@@ -23555,4 +23562,56 @@ all()})();</script>
 </script>
 <div id="faOfflineBadge" style="display:none;position:fixed;left:16px;bottom:16px;z-index:2147483647;background:#f59e0b;color:#0b0a14;padding:6px 12px;border-radius:12px;font:600 12px sans-serif">Offline Mode — Using cached app</div>
 <script>(function(){var b=document.getElementById('faOfflineBadge');function s(){b.style.display=navigator.onLine?'none':'block'}addEventListener('online',s);addEventListener('offline',s);s()})();</script>
+<script id="faToolTr">
+(function(){
+var BOX=['upTool','atTool','ivTool','nicheTool','ptiTool','ptvTool','ptcTool','qaTool','relTool','seasonTool','topsTool','seoTool'];
+var SKIP='script,style,textarea,input,select,code,pre,svg,[contenteditable="true"],[data-notr],.nr-kws,#atOut,#ptiOut,#ptvOut,#ptcOut,#qaOut,#ptvResTxt,#ptcResTxt,#atCsv';
+var NAMES={bn:'Bengali',hi:'Hindi',ar:'Arabic',es:'Spanish',pt:'Portuguese',id:'Indonesian',zh:'Simplified Chinese',ru:'Russian'};
+var BASE={bn:{'Niche Research':'নিশ রিসার্চ','Vector:':'ভেক্টর:','Illustration:':'ইলাস্ট্রেশন:','Photo:':'ফটো:','Keywords:':'কিওয়ার্ড:','Copy Niche':'নিশ কপি','Copy Keywords':'কিওয়ার্ড কপি','Trending':'ট্রেন্ডিং','Trending Niche':'ট্রেন্ডিং নিশ'},
+hi:{'Niche Research':'निश रिसर्च','Vector:':'वेक्टर:','Illustration:':'इलस्ट्रेशन:','Photo:':'फ़ोटो:','Keywords:':'कीवर्ड:','Copy Niche':'निश कॉपी','Copy Keywords':'कीवर्ड कॉपी','Trending':'ट्रेंडिंग','Trending Niche':'ट्रेंडिंग निश'}};
+var done=new Map(),busy=false,timer=null,wait=0;
+function lang(){try{return window.FA_LANG.effective()}catch(e){return 'en'}}
+function key(){var k='';try{var m=JSON.parse(localStorage.getItem('fcg_keys')||'{}')||{};k=(m.gemini&&m.gemini.k)||'';if(!k){var s=JSON.parse(localStorage.getItem('fcg')||'null');if(s&&s.p==='gemini')k=s.k||''}}catch(e){}return String(k).split(/[\s,;]+/).filter(Boolean)[0]||''}
+function cache(l){try{return JSON.parse(localStorage.getItem('fa_tooltr_'+l)||'{}')}catch(e){return{}}}
+function put(n,pre,t){var o=done.has(n)?done.get(n).o:n.nodeValue;var v=o.match(/^\s*/)[0]+pre+t+o.match(/\s*$/)[0];done.set(n,{o:o,v:v});n.nodeValue=v}
+async function ask(list,l,k){
+ var models=['gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash'];
+ for(var i=0;i<models.length;i++){try{
+  var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+models[i]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:'Translate each app interface string into '+NAMES[l]+'. Keep brand names, file formats, numbers and emojis. Return ONLY a JSON array of strings, same length and order.\n'+JSON.stringify(list)}]}],generationConfig:{responseMimeType:'application/json'}})});
+  if(!r.ok)continue;var j=await r.json();var a=JSON.parse(j.candidates[0].content.parts[0].text);if(Array.isArray(a)&&a.length===list.length)return a;
+ }catch(e){}}
+ return null;
+}
+async function run(){
+ var l=lang();if(!NAMES[l]||busy)return;
+ var c=cache(l),need=[],texts=[];
+ BOX.forEach(function(id){var box=document.getElementById(id);if(!box||!box.offsetParent)return;
+  var w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   var s=n.nodeValue;if(!/[A-Za-z]{2}/.test(s)||!n.parentNode||n.parentNode.closest(SKIP))continue;
+   var m=s.trim().match(/^([^A-Za-z0-9]*)([\s\S]*)$/),pre=m[1],t=m[2];
+   var hit=(BASE[l]&&BASE[l][t])||c[t];
+   if(hit){put(n,pre,hit);continue}
+   if(/[^\u0000-\u024F\u2000-\u2BFF\uD800-\uDFFF\uFE0F]/.test(t))continue;
+   need.push({n:n,pre:pre,t:t,s:s});if(texts.indexOf(t)<0&&texts.length<60)texts.push(t);
+  }
+ });
+ var k=key();if(!texts.length||!k||Date.now()<wait)return;
+ busy=true;
+ var a=await ask(texts,l,k);busy=false;
+ if(!a){wait=Date.now()+60000;return}
+ texts.forEach(function(t,i){c[t]=String(a[i])});
+ try{localStorage.setItem('fa_tooltr_'+l,JSON.stringify(c))}catch(e){}
+ if(lang()===l)need.forEach(function(x){if(c[x.t]&&x.n.nodeValue===x.s)put(x.n,x.pre,c[x.t])});
+ later();
+}
+function later(){clearTimeout(timer);timer=setTimeout(run,350)}
+document.addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('.fvpick-item[data-lang]')){done.forEach(function(r,n){if(n.nodeValue===r.v)n.nodeValue=r.o});done.clear();wait=0}
+ later();
+},true);
+new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','data-lang']});
+later();
+})();
+</script>
 </body></html>

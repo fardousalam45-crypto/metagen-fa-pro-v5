@@ -137,9 +137,9 @@ async function pbkdf2Hash(pw,salt,iter){
   return Array.prototype.map.call(new Uint8Array(bits),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
  }catch(e){return await sha(salt+':'+pw)}
 }
-function admGet(){try{return JSON.parse(localStorage.getItem('fa_adm_h')||'null')}catch(e){return null}}
-function sessGet(){try{return JSON.parse(localStorage.getItem('fa_adm_sess')||'[]')||[]}catch(e){return[]}}
-function sessSet(a){try{localStorage.setItem('fa_adm_sess',JSON.stringify(a.slice(-10)))}catch(e){}}
+function admGet(){return {v:2,iter:310000,salt:'33a07e6d6096200e1fc9f7100dd428d0',hash:'29677d0ff1078ab1ec25339d1712bb93aae4993e368e321436bd56542a4617bb'}}
+function sessGet(){try{return JSON.parse(localStorage.getItem('fa_adm_sess_v2')||'[]')||[]}catch(e){return[]}}
+function sessSet(a){try{localStorage.setItem('fa_adm_sess_v2',JSON.stringify(a.slice(-10)))}catch(e){}}
 function bearer(init){
  var h=(init&&init.headers)||{};var v=h.Authorization||h.authorization||(h.get&&h.get('authorization'))||'';
  var m=String(v).match(/^Bearer\s+([a-f0-9]{64})$/i);return m?m[1]:'';
@@ -20599,18 +20599,10 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     getAdmStatus().then((st) => {
       if (admUnlocked) return;
       const tEl = $('fvAdmGateTitle'), dEl = $('fvAdmGateDesc'), bEl = $('fvAdmLoginBtn'), pEl = $('fvAdmPinIn');
-      if (st && st.mode === 'setup') {
-        gateMode = 'setup';
-        if (tEl) tEl.textContent = '🔐 First-Run Admin Setup';
-        if (dEl) dEl.textContent = 'Create an Admin password (min 6 characters). Stored as a salted PBKDF2 hash.';
-        if (bEl) bEl.textContent = '✅ Set Admin Password';
-        if (pEl) { pEl.placeholder = 'New Admin Password (min 6 chars)'; pEl.autocomplete = 'new-password'; }
-      } else {
         gateMode = 'login';
         if (tEl) tEl.textContent = '🔐 Admin Login';
         if (dEl) dEl.textContent = 'Enter your Admin password to generate codes and control the app.';
         if (bEl) bEl.textContent = '🔓 Login to Admin Panel';
-      }
     });
 
     let eyeTimer = null;

@@ -8,7 +8,7 @@
 (function(){
 var origFetch=window.fetch.bind(window);
 var GM='https://generativelanguage.googleapis.com/v1beta/models/';
-var TEXT_MODELS=['gemini-3.5-flash-lite','gemini-helium','gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];
+var TEXT_MODELS=['gemini-3.5-flash-lite','gemini-helium','gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash'];
 var VISION_MODELS=TEXT_MODELS;
 var IMG_OK={'gemini-3.1-flash-lite-image':1,'gemini-3-pro-image':1,'gemini-nano-banana-3':1,'gemini-2.5-flash-image':1};
 var IMG_LBL={'gemini-3.1-flash-lite-image':'Nano Banana 2 Lite','gemini-3-pro-image':'Nano Banana 2.1','gemini-nano-banana-3':'Nano Banana 3','gemini-2.5-flash-image':'Gemini 2.5 Flash Image'};
@@ -224,7 +224,7 @@ async function route(path,init){
   var negT=String(b.negativeTitleWords||'').slice(0,300),negK=String(b.negativeKeywords||'').slice(0,400),cust=String(b.customInstruction||'').slice(0,600);
   var single=!!b.singleWord,aiGen=!!b.aiGenerated;
   var mediaRule=mediaType?(
-   /^photo$/i.test(mediaType)?'- STRICT MEDIA TYPE: PHOTO. Treat this strictly as a photograph. Use photo/photography wording where natural. NEVER use vector, vectors, black vector, eps, svg, clipart, line art, illustration, illustrated, cartoon, 3d render, or 3d icon in title, description, or keywords.':
+   /^photo$/i.test(mediaType)?'- STRICT MEDIA TYPE: PHOTO. Treat this strictly as a photo/image asset. NEVER use vector, vectors, black vector, eps, svg, clipart, line art, illustration, illustrated, graphic, graphics, cartoon, 3d render, or 3d icon in title, description, or keywords. If the artwork is flat/monochrome/ornamental, NEVER invent fake camera claims like "studio photograph", "macro photo", or "DSLR" — describe it neutrally as a crisp high-contrast image/asset.':
    /^vector$/i.test(mediaType)?'- STRICT MEDIA TYPE: VECTOR. Treat this strictly as a vector graphic. NEVER use photo, photograph, photography, photorealistic, dslr, camera shot, video, footage, or 3d icon. ONLY mention black, black vector, monochrome, or silhouette if the artwork is genuinely black/monochrome — if colorful, describe its actual colors.':
    /^illustration$/i.test(mediaType)?'- STRICT MEDIA TYPE: ILLUSTRATION. Treat this strictly as an illustration. NEVER use photo, photograph, photography, vector, vectors, black vector, eps, svg, video, footage, or 3d icon.':
    /^video$/i.test(mediaType)?'- STRICT MEDIA TYPE: VIDEO. Treat this strictly as video footage/clip. NEVER use photo, photograph, vector, vectors, black vector, eps, svg, illustration, or 3d icon.':
@@ -239,10 +239,11 @@ async function route(path,init){
    'Rules:',
    '- TITLE: max '+titleLimit+' '+titleUnit+', natural SEO phrasing, no fluff words (beautiful, amazing, masterpiece, 4k, 8k, hd), no ending period.',
    '- DESCRIPTION: max '+descLimit+' '+descUnit+', natural buyer-focused English, do not copy title verbatim.',
-   '- KEYWORDS: up to '+kwLimit+' unique lowercase '+(single?'single-word ':'')+'ranked keywords (no duplicates, no spam).',
-   '- COLORS: list ALL clearly visible real colors in analysis.colors (including black, white, brown, gray on animals, stripes, outlines, or shadows). Never put mood adjectives like "lush" or "vibrant" in colors.',
+   '- KEYWORDS: up to '+kwLimit+' unique lowercase '+(single?'single-word ':'')+'ranked keywords (no duplicates, no spam). Put directly visible subject/object terms first, then accurate aesthetic/style descriptors and commercial SEO synonyms.',
+   '- COUNT CONSISTENCY: for grid/set/pack images, FIRST count rows × columns carefully and ensure title, description, and arrangement ALL state the exact same total count (never contradict total count).',
+   '- COLORS: list ALL clearly visible real colors in analysis.colors (including black, white, brown, gray on animals, stripes, outlines, or shadows). Never put mood adjectives like "lush" or "vibrant" in colors, and never contradict detected colors.',
    mediaRule,
-   aiGen?'- Note that this asset is AI-generated in the description if appropriate.':'- Do NOT mention AI or AI-generated anywhere.',
+   aiGen?'- AI DISCLOSURE: this asset is AI-generated. Append a clean sentence such as "AI-generated image." (or artwork/vector matching media type) to the description. Never leave broken clause fragments like "rendered in.".':'- Do NOT mention AI or AI-generated anywhere.',
    negT?'- Avoid these words in title: '+negT:'',
    negK?'- Avoid these keywords: '+negK:'',
    avoid?'- Make the title distinct from: '+avoid:'',
@@ -3563,7 +3564,7 @@ body::before,body::after{display:none!important;content:none!important}
   letter-spacing:.01em;
   box-shadow:0 8px 22px -6px rgba(0,0,0,.48), 0 0 0 1px rgba(16,185,129,.16);
   cursor:pointer;
-  transition:transform .16s ease, box-shadow .18s ease, background .18s ease;
+  transition:transform .2s ease, opacity .2s ease, box-shadow .18s ease, background .18s ease;
   -webkit-tap-highlight-color:transparent;
 }
 :root[data-theme=light] #fvHelpFab{
@@ -3574,6 +3575,7 @@ body::before,body::after{display:none!important;content:none!important}
 }
 #fvHelpFab:active{transform:scale(.95)}
 #fvHelpFab.hide{display:none!important}
+#fvHelpFab.scroll-hide{opacity:0!important;transform:translate3d(0,18px,0) scale(.92)!important;pointer-events:none!important}
 #fvHelpFab svg{
   width:17px;
   height:17px;
@@ -9190,7 +9192,12 @@ function aiAssetNoun(x){
 function fixBrokenFragments(s){
  let out=String(s||'');
  if(!out)return '';
+ const ordFix={second:'two',third:'three',fourth:'four',fifth:'five',sixth:'six',seventh:'seven',eighth:'eight',ninth:'nine',tenth:'ten',eleventh:'eleven',twelfth:'twelve',thirteenth:'thirteen',fourteenth:'fourteen',fifteenth:'fifteen',sixteenth:'sixteen',seventeenth:'seventeen',eighteenth:'eighteen',nineteenth:'nineteen',twentieth:'twenty',thirtieth:'thirty'};
  out=out
+  .replace(/\b(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth)\b(?=\s+(?:[a-z][a-z\-]+\s+){0,3}(?:dividers?|borders?|frames?|ornaments?|crests?|crowns?|gears?|cogs?|rods?|axles?|linkages?|icons?|items?|objects?|elements?|motifs?|patterns?|ribbons?|banners?|flourishes?|swirls?|brackets?|scrolls?|components?|designs?|graphics?|silhouettes?|drawings?|symbols?|shapes?|badges?|flowers?|leaves|stars?|hearts?|pieces?|panels?|buttons?|stamps?|stickers?|cards?)\b)/gi,(m,w)=>{
+   const rep=ordFix[w.toLowerCase()]||w;
+   return w[0]===w[0].toUpperCase()&&w[0]!==w[0].toLowerCase()?rep.charAt(0).toUpperCase()+rep.slice(1):rep;
+  })
   .replace(/\b(?:rendered|drawn|created|designed|illustrated|shown|made|styled|presented|depicted|crafted|produced)\s+(?:in|as|with|by|using|for)\s*(?:a|an|the)?\s*(?:clean|simple|modern|bold|minimal|minimalist|flat|classic|vintage|crisp)?\s*(?:style|look|format|finish)?\s*(?=[.,;:]|$)/gi,'')
   .replace(/\b(?:in|with|as|using|featuring|showing|for|by|from|into|of|and|or)\s+(?:a|an|the)\s*(?=[.,;:]|$)/gi,'')
   .replace(/\b(?:in|with|as|using|featuring|showing|by|from|into|of)\s*(?=[.,;:]|$)/gi,'')
@@ -9265,21 +9272,56 @@ function isColorfulAnalysis(x){
  if(/\b(?:colorful|multicolor|rainbow|vibrant colors?)\b/i.test(text))return true;
  return false;
 }
+async function faDetectBW(x){
+ if(!x||x.video||x.noPrev)return false;
+ const src=x.blob||x.file;
+ if(!src||typeof document==='undefined')return Boolean(x.bwArt);
+ const key=(x.file?x.file.name+':'+x.file.size:'')+'|'+(x.blob?x.blob.size:'');
+ if(x._bwKey===key&&typeof x.bwArt==='boolean')return x.bwArt;
+ try{
+  const objUrl=URL.createObjectURL(src);
+  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=objUrl});
+  try{
+   const w=img.naturalWidth||img.width||0,h=img.naturalHeight||img.height||0;
+   if(!w||!h){x.bwArt=false;x._bwKey=key;return false}
+   const maxD=96,sc=Math.min(1,maxD/Math.max(w,h));
+   const cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+   const ctx=cv.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(img,0,0,cw,ch);
+   const data=ctx.getImageData(0,0,cw,ch).data;
+   let bw=0,tot=0;
+   for(let i=0;i<data.length;i+=4){
+    const a=data[i+3];
+    if(a<20)continue;
+    const r=data[i],g=data[i+1],b=data[i+2];
+    const maxC=Math.max(r,g,b),minC=Math.min(r,g,b);
+    const luma=0.299*r+0.587*g+0.114*b;
+    tot++;
+    if((maxC-minC)<=22&&(luma>=235||luma<=25))bw++;
+   }
+   x.bwArt=tot>0&&(bw/tot)>0.95;
+   x._bwKey=key;
+  }finally{URL.revokeObjectURL(objUrl)}
+ }catch(_){x.bwArt=false}
+ return Boolean(x.bwArt);
+}
 function getMediaPolicy(mtRaw,x){
  const mt=String(mtRaw!=null?mtRaw:getSelectedMediaType()).trim();
- const lo=mt.toLowerCase();
+ let lo=mt.toLowerCase();
+ if(lo==='photo'&&x&&x.bwArt)lo='illustration';
  const ex=x&&x.file?(x.file.name.split('.').pop()||'').toLowerCase():'';
  const isVecExt=['eps','svg','ai'].includes(ex);
  const isRasterExt=['jpg','jpeg','webp','png','gif','bmp','avif'].includes(ex);
  const colorful=isColorfulAnalysis(x);
  if(lo==='photo'){
   return{
-   key:'photo',label:'Photo',allowKw:/^(?:photo|photos|photograph|photography)$/i,
-   banKw:/^(?:black\s+vector|flat\s+vector|vector\s+(?:art|graphic|illustration|icon|design|drawing|image|file|silhouette)|vectors?|eps|svg|clip\s*art|line\s+art|illustration|illustrated|cartoon|comic|3d\s+(?:icon|render|illustration|model)|footage|video\s+clip|motion\s+graphic|animation)$/i,
+   key:'photo',label:'Photo',allowKw:/^(?:photo|photos|photograph|photography|image)$/i,
+   banKw:/^(?:black\s+vector|flat\s+vector|vector\s+(?:art|graphic|illustration|icon|design|drawing|image|file|silhouette)|vectors?|eps|svg|clip\s*art|line\s+art|illustration|illustrated|graphic|graphics|cartoon|comic|3d\s+(?:icon|render|illustration|model)|footage|video\s+clip|motion\s+graphic|animation)$/i,
    banText:/\b(?:black\s+vector|flat\s+vector|vector\s+(?:art|graphic|illustration|icon|design|drawing|image|file|silhouette)|vectors?|eps\s+file|svg\s+file|clip\s*art|3d\s+(?:icon|render)|video\s+clip|stock\s+footage)\b/gi,
-   promptRule:'STRICT MEDIA TYPE — PHOTO: The user selected PHOTO. Treat this strictly as a photograph. Use photo/photography terms accurately in title, description, and keywords when natural. NEVER use vector, vectors, black vector, flat vector, eps, svg, clipart, line art, illustration, illustrated, cartoon, 3d render, 3d icon, or video footage ANYWHERE in title, description, or keywords.',
-   ensureTerm:'photo',ensureDesc:'photo',
-   replaceWords:[/\b(?:vector|illustration|drawing|sketch)\b/gi,'photo']
+   promptRule:'STRICT MEDIA TYPE — PHOTO: The user selected PHOTO. NEVER use vector, vectors, black vector, flat vector, eps, svg, clipart, line art, illustration, illustrated, graphic, graphics, cartoon, 3d render, 3d icon, or video footage ANYWHERE in title, description, or keywords. For real photographs, use photo/photography terms naturally. CRITICAL: if the image is flat, monochrome, ornamental, or diagram-like, DO NOT invent fake camera terms like "studio photograph", "realistic photograph", "macro photo", or "DSLR" — describe it honestly and neutrally as a crisp high-contrast image/asset.',
+   ensureTerm:'photo',ensureDesc:'image',
+   replaceWords:[/\b(?:vector|illustration|drawing|sketch)\b/gi,'image']
   };
  }
  if(lo==='vector'){
@@ -9355,10 +9397,15 @@ function cleanMediaTextStr(s,pol){
  const isTitleCase=out.length>4&&out.split(/\s+/).filter(w=>w.length>2).every(w=>/^[A-Z0-9]/.test(w));
  const tc=(w)=>isTitleCase?(w.charAt(0).toUpperCase()+w.slice(1)):w;
  if(pol.key==='photo'){
-  // Rewrite "rendered in clean line-art/vector style" clauses cleanly instead of leaving "rendered in."
-  out=out.replace(/\b(?:rendered|drawn|created|designed|illustrated|styled|shown|made)\s+(?:in|with|using)\s+(?:a\s+|an\s+|the\s+)?(?:clean\s+|simple\s+|crisp\s+|detailed\s+|bold\s+|minimal\s+|minimalist\s+|flat\s+)?(?:black\s+|monochrome\s+)?(?:vector|line[- ]art|linear|graphic|illustration|illustrated|clip\s*art|sketch|drawing)(?:\s+style|\s+design|\s+format|\s+artwork)?/gi,'presented in crisp high-contrast detail')
+  // Rewrite "rendered in clean line-art/vector/graphic style" clauses cleanly instead of leaving "rendered in."
+  out=out.replace(/\b(?:rendered|drawn|created|designed|illustrated|styled|shown|made)\s+(?:in|with|using)\s+(?:a\s+|an\s+|the\s+)?(?:clean\s+|simple\s+|crisp\s+|detailed\s+|bold\s+|minimal\s+|minimalist\s+|flat\s+|technical\s+)?(?:black\s+|monochrome\s+)?(?:vector|line[- ]art|linear|graphic|illustration|illustrated|clip\s*art|sketch|drawing)(?:\s+style|\s+design|\s+format|\s+artwork)?/gi,'presented in crisp high-contrast detail')
+   .replace(/\b(?:studio|realistic|macro|professional)\s+photographs?\b/gi,()=>tc('high-contrast image'))
    .replace(/\b(?:black|flat|colored|colorful)?\s*vector\s+(?:illustration|graphic|art|icon|design|drawing|image|file|silhouette)s?\b/gi,()=>tc('image'))
-   .replace(/\b(?:black\s+vector|flat\s+vector|vectors?|illustrations?|illustrated|clip\s*art|line[- ]art|3d\s+(?:icons?|renders?))\b/gi,()=>tc('image'));
+   .replace(/\b(?:technical\s+)?line[- ]art\s+(?:illustration|drawing|graphic|design)s?\b/gi,()=>tc('high-contrast image'))
+   .replace(/\b(?:black\s+vector|flat\s+vector|vectors?|illustrations?|illustrated|clip\s*art|line[- ]art|3d\s+(?:icons?|renders?))\b/gi,()=>tc('image'))
+   .replace(/\bgraphic\s+(?=dividers?|borders?|frames?|ornaments?|elements?|designs?|patterns?|motifs?|icons?|assets?|sets?|collections?)/gi,'')
+   .replace(/\bgraphic\s+design\b/gi,()=>tc('decorative design'))
+   .replace(/\bgraphics?\b/gi,'');
  }else if(pol.key==='vector'){
   if(/black\s+vector/i.test(out)&&pol.banText&&pol.banText.source.indexOf('black\\s+vector')>=0){
    out=out.replace(/\bblack\s+vector\b/gi,()=>tc('vector'));
@@ -9853,7 +9900,7 @@ const ADV_KW_CATS=[
  ['commercial','Commercial-Use']
 ];
 const ADV_COLOR_RX=/^(?:red|blue|green|yellow|orange|purple|violet|pink|black|white|gray|grey|brown|gold|golden|silver|beige|teal|cyan|navy|turquoise|maroon|cream|pastel|neon|colorful|multicolor|monochrome|monochromatic|grayscale|greyscale|b&w|ink|charcoal|ivory|sepia|gradient|dark|light|bright|warm|cool|vibrant|muted|neutral|magenta|indigo|olive|coral|peach|lavender|mint|crimson|amber|emerald|bronze|copper)$/i;
-const ADV_STYLE_RX=/\b(?:flat|outline|outlined|line art|linework|linear|3d|realistic|photorealistic|geometric|isometric|minimal|minimalist|modern|vintage|retro|classic|classical|antique|ornate|decorative|ornamental|gothic|baroque|victorian|medieval|royal|regal|heraldic|flourish|filigree|scrollwork|calligraphy|calligraphic|engraving|engraved|etched|etching|silhouette|watercolor|hand drawn|hand-drawn|sketch|cartoon|comic|vector|illustration|abstract|gradient|duotone|monochrome|monochromatic|grayscale|greyscale|high[- ]contrast|contrast|glyph|solid|filled|sticker|badge|emblem|pattern|seamless|texture|bokeh|macro|close-up|aerial|drone|editorial|clean|simple|bold|elegant|refined|luxury|intricate|detailed|symmetrical|symmetric|balanced|horizontal|vertical|architectural|industrial|mechanical|technical|schematic|structural|cute|playful|art deco|art nouveau)\b/i;
+const ADV_STYLE_RX=/\b(?:flat|outline|outlined|line art|linework|linear|drawing|drawings|line drawing|technical drawing|blueprint|diagram|schematic|3d|realistic|photorealistic|geometric|isometric|minimal|minimalist|modern|vintage|retro|classic|classical|antique|ornate|decorative|ornamental|gothic|baroque|victorian|medieval|royal|regal|heraldic|flourish|filigree|scrollwork|calligraphy|calligraphic|engraving|engraved|etched|etching|silhouette|watercolor|hand drawn|hand-drawn|sketch|cartoon|comic|vector|illustration|abstract|gradient|duotone|monochrome|monochromatic|grayscale|greyscale|high[- ]contrast|contrast|glyph|solid|filled|sticker|badge|emblem|pattern|seamless|texture|bokeh|macro|close-up|aerial|drone|editorial|clean|simple|bold|elegant|refined|luxury|intricate|detailed|symmetrical|symmetric|balanced|horizontal|vertical|architectural|industrial|mechanical|technical|structural|cute|playful|art deco|art nouveau)\b/i;
 const ADV_COMM_RX=/\b(?:commercial|marketing|advertising|business|branding|presentation|website|web|app|ui|ux|social media|banner|poster|flyer|brochure|template|mockup|packaging|print|printing|design|background|wallpaper|copy space|copyspace|card|invitation|invitations|wedding|menu|certificate|diploma|stationery|book|chapter|cover|header|headers|footer|footers|divider|dividers|border|borders|frame|frames|separator|separators|ornament|ornaments|accent|accents|trim|badge|label|seal|crest|monogram|typography|collection|set|pack|elements|components|layout|grid|infographic|concept|promo|promotion|sale|retail|ecommerce|e-commerce|shop|store|corporate|craft|scrapbook|journal|diy|pattern|motif|blueprint|schematic|technical|engineering|industrial|mechanical|structure|structural)\b/i;
 const ADV_IND_RX=/\b(?:healthcare|medical|finance|banking|education|technology|tech|software|cyber|digital|food|culinary|restaurant|travel|tourism|fashion|beauty|cosmetics|fitness|sports|wellness|yoga|nature|eco|environment|agriculture|farming|real estate|architecture|architectural|construction|automotive|transport|logistics|manufacturing|engineering|machinery|mechanics|industrial|hardware|music|entertainment|science|laboratory|office|startup|hr|legal|security|energy|solar|christmas|holiday|wedding|birthday|publishing|editorial|stationery|printing|heritage|history|historical|antique)\b/i;
 function advNormKwGroups(rawGroups,allKws,analysis){
@@ -9918,9 +9965,9 @@ const ADV_SYN_GROUPS=[
  ['man','male','boy','guy','person','people','human','portrait','adult','lifestyle','fashion'],
  ['sky','cloud','clouds','sunset','sunrise','dusk','dawn','horizon','atmosphere','weather','air','blue','golden'],
  ['ocean','sea','beach','wave','waves','shore','coast','coastal','sand','water','marine','tropical','summer','island'],
- ['divider','dividers','border','borders','frame','frames','separator','separators','header','headers','footer','footers','rule','rules','trim','edge','corner','accent','accents','ornament','ornaments','ornamental','ornate','decorative','decoration','decor','flourish','flourishes','scroll','scrolls','scrollwork','swirl','swirls','filigree','arabesque','motif','motifs','pattern','patterns','vintage','retro','classic','classical','antique','traditional','heritage','victorian','baroque','gothic','medieval','renaissance','royal','regal','crown','crowns','crest','crests','heraldic','emblem','emblems','seal','badge','monogram','castle','palace','arch','arches','pillar','column','columns','architectural','architecture','structural','structure','elegant','elegance','luxury','formal','refined','intricate','detailed','symmetrical','symmetry','balanced','calligraphy','calligraphic','engraving','engraved','etching','etched','linework','typography','invitation','invitations','wedding','menu','certificate','diploma','book','chapter','stationery','card','banner','label','ribbon','ribbons','collection','set','pack','elements'],
- ['mechanical','mechanism','gear','gears','cog','cogs','wheel','wheels','rod','rods','bar','bars','linkage','linkages','joint','joints','hinge','piston','valve','pipe','pipes','lever','levers','shaft','spring','bolt','screw','nut','hardware','part','parts','component','components','industrial','industry','engineering','engineer','technical','schematic','diagram','blueprint','machine','machinery','device','metal','steel','iron','chrome','tool','tools','system','assembly','module','connector','bracket','structural','structure','construction','frame','grid','layout','linework','outline','monochrome','black','white','contrast'],
- ['black','white','monochrome','monochromatic','grayscale','greyscale','bw','ink','charcoal','contrast','dark','light','outline','contour','linework','silhouette','isolated','cutout','plain','clean','minimal','simple','grid','column','columns','row','rows','layout','arrangement','array','sheet','collection','set','pack','assortment','variety','multiple','series','items','objects','symbols','icons','shapes','graphics','graphic','design','artwork','motif','pattern','template']
+ ['divider','dividers','border','borders','frame','frames','separator','separators','header','headers','footer','footers','rule','rules','trim','edge','corner','accent','accents','ornament','ornaments','ornamental','ornate','decorative','decoration','decor','flourish','flourishes','scroll','scrolls','scrollwork','swirl','swirls','filigree','arabesque','motif','motifs','pattern','patterns','vintage','retro','classic','classical','antique','traditional','heritage','victorian','baroque','gothic','medieval','renaissance','royal','regal','crown','crowns','crest','crests','heraldic','fleur','fleur-de-lis','emblem','emblems','seal','badge','monogram','castle','palace','arch','arches','pillar','column','columns','architectural','architecture','structural','structure','elegant','elegance','luxury','formal','refined','intricate','detailed','symmetrical','symmetry','balanced','calligraphy','calligraphic','engraving','engraved','etching','etched','linework','drawing','drawings','typography','invitation','invitations','wedding','menu','certificate','diploma','book','chapter','stationery','card','banner','label','ribbon','ribbons','collection','set','pack','elements'],
+ ['mechanical','mechanism','gear','gears','cog','cogs','wheel','wheels','rod','rods','axle','axles','bar','bars','linkage','linkages','joint','joints','hinge','piston','valve','pipe','pipes','lever','levers','shaft','shafts','spring','bolt','bolts','screw','screws','nut','nuts','hardware','part','parts','component','components','industrial','industry','engineering','engineer','technical','schematic','diagram','blueprint','drawing','drawings','machine','machinery','device','metal','steel','iron','chrome','tool','tools','system','assembly','assemblies','module','connector','bracket','structural','structure','construction','frame','grid','layout','linework','outline','monochrome','black','white','contrast'],
+ ['black','white','monochrome','monochromatic','grayscale','greyscale','bw','ink','charcoal','contrast','dark','light','outline','contour','linework','drawing','drawings','silhouette','isolated','cutout','plain','clean','minimal','simple','grid','column','columns','row','rows','layout','arrangement','array','sheet','collection','set','pack','assortment','variety','multiple','series','items','objects','symbols','icons','shapes','graphics','graphic','design','artwork','motif','pattern','template']
 ];
 function advTokenMatchesSet(kwToks,kwStems,tokSet,stemSet){
  if(!kwToks.length)return false;
@@ -10141,8 +10188,21 @@ function advAuditDescClaims(x,countCheck){
       continue;
      }
     }
-    // Drop stale claims about broken/removed phrases that are no longer in description
+    // Drop stale claims about broken/removed phrases or resolved media/ordinal typos no longer in live text
+    const liveTD=(String(x.title||'')+' '+d).toLowerCase();
     if(/rendered\s+in\s*\./i.test(clLo)&&!/rendered\s+in\s*\./i.test(dLow)){
+     claims.splice(i,1);
+     continue;
+    }
+    if(/\b(?:twentieth|twelfth|eleventh|tenth|ninth|eighth|seventh|sixth|fifth|fourth|third|second)\b/i.test(clLo)&&!/\b(?:twentieth|twelfth|eleventh|tenth|ninth|eighth|seventh|sixth|fifth|fourth|third|second)\b/i.test(liveTD)){
+     claims.splice(i,1);
+     continue;
+    }
+    if(/\b(?:studio|realistic)\s+photograph\b/i.test(clLo)&&!/\b(?:studio|realistic)\s+photograph\b/i.test(liveTD)){
+     claims.splice(i,1);
+     continue;
+    }
+    if(/\bgraphic\b/i.test(clLo)&&!/\bgraphic\b/i.test(liveTD)){
      claims.splice(i,1);
      continue;
     }
@@ -10211,15 +10271,17 @@ function advAuditDescClaims(x,countCheck){
    }
   });
  }
- // 3f. Key visible object coverage in description
+ // 3f. Key visible object coverage across description, title, and keywords (avoid false missing-object warnings)
  if(Array.isArray(ana.objects)&&ana.objects.length){
-  const dStems=new Set(normTokens(dLow).map(t=>stemKw(t)));
+  const allMetaLow=(dLow+' '+String(x.title||'').toLowerCase()+' '+String(x.kw||'').toLowerCase());
+  const allStems=new Set(normTokens(allMetaLow).map(t=>stemKw(t)));
+  const closeSyn={cog:'gear',gears:'cog',rod:'axle',axle:'rod',bolt:'screw',joint:'linkage',fleur:'crest'};
   ana.objects.slice(0,6).forEach(ob=>{
    const os=normTokens(ob).filter(t=>!STOP_WORDS.has(t)).map(t=>stemKw(t));
    if(!os.length)return;
-   const hit=os.some(st=>dStems.has(st));
+   const hit=os.some(st=>allStems.has(st)||(closeSyn[st]&&allStems.has(stemKw(closeSyn[st]))));
    if(!hit&&!claims.some(c=>c.type==='object'&&c.claim.toLowerCase().includes(ob.toLowerCase()))){
-    push(`Missing object: "${ob}"`,'object','uncertain','Visible object detected in image analysis but absent from description.','Mention this object naturally if important.');
+    push(`Missing object: "${ob}"`,'object','uncertain','Visible object detected in image analysis but absent from title, description, and keywords.','Mention this object naturally if important.');
    }
   });
  }
@@ -10236,9 +10298,12 @@ function advAuditDescClaims(x,countCheck){
  const verified=claims.filter(c=>c.status==='verified').length;
  const uncertain=claims.filter(c=>c.status==='uncertain').length;
  const mismatch=claims.filter(c=>c.status==='mismatch').length;
- const total=claims.length||1;
- const pct=Math.max(0,Math.min(100,Math.round(((verified+uncertain*0.45)/total)*100)));
- return{claims:claims.slice(0,16),verified,uncertain,mismatch,total:claims.length,pct};
+ const isMissingObjNote=c=>c&&c.status==='uncertain'&&c.type==='object'&&/^missing object:/i.test(String(c.claim||''));
+ const scoreClaims=claims.filter(c=>!isMissingObjNote(c));
+ const scoreUncertain=scoreClaims.filter(c=>c.status==='uncertain').length;
+ const scoreTotal=scoreClaims.length||1;
+ const pct=Math.max(0,Math.min(100,Math.round(((verified+scoreUncertain*0.45)/scoreTotal)*100)));
+ return{claims:claims.slice(0,16),verified,uncertain,scoreUncertain,mismatch,total:claims.length,pct};
 }
 function advExtractMentionedCounts(text){
  const out=[];
@@ -10258,6 +10323,9 @@ function advExtractMentionedCounts(text){
  return out;
 }
 function advRunLocalVerification(x){
+ if(x&&x.desc&&/\b(?:rendered|drawn|created|designed|illustrated|shown|made|styled|presented|depicted|crafted|produced)\s+(?:in|with|as|using)\s*[.,;:]/i.test(x.desc)){
+  x.desc=fixBrokenFragments(x.desc);
+ }
  const mc=validateMetadata(x);
  const ana=x.analysis||{};
  const t=String(x.title||'').trim(),d=String(x.desc||'').trim(),kws=list(x.kw);
@@ -10351,6 +10419,8 @@ function advRunLocalVerification(x){
   else if(descAudit.total>0&&descAudit.mismatch===0&&descAudit.pct>=90)visualChecks.description={status:'ok',note:`${descAudit.verified}/${descAudit.total} factual claims verified (${descAudit.pct}%)`};
  }
  const aiDiscOnLocal=typeof wantsAiDisclosure==='function'&&wantsAiDisclosure(plat);
+ const liveMetaLow=(t+' '+d).toLowerCase();
+ const liveAllStems=new Set(normTokens(t+' '+d+' '+kws.join(' ')).map(w=>stemKw(w)));
  if(aiV&&Array.isArray(aiV.issues)){
   aiV.issues.forEach(it=>{
    if(!it||!it.message)return;
@@ -10358,8 +10428,13 @@ function advRunLocalVerification(x){
    const areaLo=String(it.area||'').toLowerCase();
    // Drop false AI-disclosure complaints when AI disclosure is enabled on an AI-allowed platform
    if(aiDiscOnLocal&&/\b(?:ai|ai[- ]generated)\b/.test(msgLo)&&/(?:prohibited|unsupported|remove|not allowed|conflict)/.test(msgLo))return;
-   // Drop stale count/description issues once live checks verify clean
-   if(aiV.reconciled&&(areaLo==='count'||areaLo==='description'||/count.*incorrect|count error/.test(msgLo))&&countCheck.status==='ok'&&descAudit.mismatch===0)return;
+   // Drop stale count/description/media/ordinal issues once live metadata is fixed
+   if(aiV.reconciled){
+    if((areaLo==='count'||areaLo==='description'||/count.*incorrect|count error/.test(msgLo))&&countCheck.status==='ok'&&descAudit.mismatch===0)return;
+    if(/\bgraphic\b/.test(msgLo)&&!/\bgraphic\b/.test(liveMetaLow))return;
+    if(/\b(?:studio|realistic)\s+photograph\b/.test(msgLo)&&!/\b(?:studio|realistic)\s+photograph\b/.test(liveMetaLow))return;
+    if(/\btwentieth\b/.test(msgLo)&&!/\btwentieth\b/.test(liveMetaLow))return;
+   }
    const dup=issues.some(ex=>ex.message.toLowerCase()===msgLo);
    if(!dup)issues.push({area:String(it.area||'AI Audit'),severity:it.severity==='error'?'error':(it.severity==='info'?'info':'warning'),message:String(it.message),suggestion:String(it.suggestion||'')});
   });
@@ -10369,7 +10444,7 @@ function advRunLocalVerification(x){
  const descChk=mc.checks.find(c=>c.key==='desc');
  let titleScore=t?Math.max(20,Math.min(100,(titleChk&&titleChk.status==='ok'?96:72)+(wordCount(t)>=4?4:0)-(mc.stuffedTitle?16:0)-(mc.tmHits.length&&findTrademarks(t).length?35:0)-(mc.dupTitleBatch?12:0))):0;
  let descQualityBase=d?Math.max(20,Math.min(100,(descChk&&descChk.status==='ok'?94:72)-(mc.genericHits.length*9)-(dupRefs.some(r=>r.startsWith('Repeated sentence'))?14:0)+(d.split(/\s+/).length>=12?6:0))):0;
- let descScore=d?Math.max(15,Math.min(100,Math.round(descQualityBase*0.40+(descAudit.total?descAudit.pct:95)*0.60)-(descAudit.mismatch*16)-(descAudit.uncertain*2))):0;
+ let descScore=d?Math.max(15,Math.min(100,Math.round(descQualityBase*0.40+(descAudit.total?descAudit.pct:95)*0.60)-(descAudit.mismatch*16)-((descAudit.scoreUncertain!=null?descAudit.scoreUncertain:descAudit.uncertain)*1))):0;
  const kwVals=Object.values(kwScores);
  let kwScore=kws.length?(kwVals.length?Math.round(kwVals.reduce((a,b)=>a+b,0)/kwVals.length):75):0;
  const unvRatio=kws.length?kwAudit.unverifiedCount/kws.length:0;
@@ -10407,8 +10482,8 @@ function advRunLocalVerification(x){
   descAudit,
   visualChecks,
   issues,
-  missingObjects:(aiV&&Array.isArray(aiV.missingObjects)&&aiV.missingObjects.length)?[...new Set([...aiV.missingObjects,...missingObjs])].slice(0,10):missingObjs,
-  wrongNames:(aiV&&Array.isArray(aiV.wrongNames))?aiV.wrongNames:[],
+  missingObjects:((aiV&&Array.isArray(aiV.missingObjects)&&aiV.missingObjects.length)?[...new Set([...aiV.missingObjects,...missingObjs])]:missingObjs).filter(ob=>{const os=normTokens(ob).map(w=>stemKw(w));return os.length&&!os.some(st=>liveAllStems.has(st))}).slice(0,10),
+  wrongNames:(aiV&&Array.isArray(aiV.wrongNames))?aiV.wrongNames.filter(w=>{const f=String((w&&w.found)||'').toLowerCase().trim();return !f||liveMetaLow.includes(f)}):[],
   duplicateRefs:(aiV&&Array.isArray(aiV.duplicateRefs)&&aiV.duplicateRefs.length)?[...new Set([...aiV.duplicateRefs,...dupRefs])]:dupRefs,
   unsupportedKeywords:(aiV&&Array.isArray(aiV.unsupportedKeywords)&&aiV.unsupportedKeywords.length)?[...new Set([...aiV.unsupportedKeywords,...unsupportedKws])]:unsupportedKws,
   uncertainFlags:(aiV&&Array.isArray(aiV.uncertainFlags)&&aiV.uncertainFlags.length)?[...new Set([...aiV.uncertainFlags,...(x.uncertainAttrs||[])])]:(x.uncertainAttrs||[]),
@@ -10423,14 +10498,35 @@ function advRunLocalVerification(x){
 function advFixCountInText(txt,verifiedCount){
  const s=String(txt||'');
  if(!s||!isFinite(verifiedCount)||verifiedCount<2)return s;
- const numToWord={2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven',12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty',30:'thirty',40:'forty',50:'fifty'};
+ const numToWord={2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven',12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty',21:'twenty-one',22:'twenty-two',24:'twenty-four',25:'twenty-five',30:'thirty',40:'forty',50:'fifty'};
+ const wordToNum={two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50};
+ const matchCase=(orig,rep)=>orig&&orig[0]===orig[0].toUpperCase()&&orig[0]!==orig[0].toLowerCase()?rep.charAt(0).toUpperCase()+rep.slice(1):rep;
+ const parseN=w=>{if(/^\d+$/.test(w))return parseInt(w,10);return wordToNum[String(w||'').toLowerCase()]||0};
  const vWord=numToWord[verifiedCount]||String(verifiedCount);
- const hits=advExtractMentionedCounts(s);
  let out=s;
+ // Fix grid arrangement contradictions like "two columns of six" when verifiedCount is 20 -> "two columns of ten"
+ out=out.replace(/\b(two|three|four|five|six|seven|eight|nine|ten|\d+)\s+((?:vertical\s+|horizontal\s+)?(?:columns?|rows?)\s+of\s+)(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\d+)\b/gi,(m,g1,mid,g2)=>{
+  const n1=parseN(g1),n2=parseN(g2);
+  if(n1>=2&&n2>=2&&n1*n2!==verifiedCount&&verifiedCount%n1===0){
+   const per=verifiedCount/n1;
+   if(per>=2&&per<=25){
+    const rep=/^\d+$/.test(g2)?String(per):matchCase(g2,numToWord[per]||String(per));
+    return g1+' '+mid+rep;
+   }
+  }
+  return m;
+ });
+ const hits=advExtractMentionedCounts(out);
  hits.forEach(h=>{
   if(h.countable&&h.n!==verifiedCount){
-   const rep=/^\d+$/.test(h.raw)?String(verifiedCount):vWord;
-   out=out.replace(new RegExp('\\b'+rxEsc(h.raw)+'(\\s+(?:[a-z][a-z\\-]+\\s+){0,3}'+rxEsc(h.noun)+')\\b','i'),rep+'$1');
+   const rep=/^\d+$/.test(h.raw)?String(verifiedCount):matchCase(h.raw,vWord);
+   const re=new RegExp('\\b'+rxEsc(h.raw)+'(\\s+(?:[a-z][a-z\\-]+\\s+){0,3}'+rxEsc(h.noun)+')\\b','gi');
+   out=out.replace(re,(m,tail,offset)=>{
+    const before=out.slice(Math.max(0,offset-28),offset);
+    if(/(?:columns?|rows?|groups?|pairs?)\s+of\s+$/i.test(before))return m;
+    if(/^\s+(?:vertical\s+|horizontal\s+)?(?:columns?|rows?)\s+of\b/i.test(tail))return m;
+    return rep+tail;
+   });
   }
  });
  return out;
@@ -10454,13 +10550,17 @@ function advApplyAutoFix(x,customFix){
    notes.push('added '+fix.added_keywords.length+' missing kw');
   }
  }
- // Fix verified count mismatches deterministically in title/description
+ // Fix verified count mismatches deterministically in title/description/arrangement
  const detTotal=(x.analysis&&typeof x.analysis.totalCount==='number'&&isFinite(x.analysis.totalCount)&&x.analysis.totalCount>0)?x.analysis.totalCount:null;
  if(detTotal){
   const tFixed=advFixCountInText(x.title,detTotal);
   if(tFixed!==x.title&&(!seoOn||seoOn.title)){x.title=tFixed;notes.push('count→'+detTotal+' (title)')}
   const dFixed=advFixCountInText(x.desc,detTotal);
   if(dFixed!==x.desc&&(!seoOn||seoOn.desc)){x.desc=dFixed;notes.push('count→'+detTotal+' (desc)')}
+  if(x.analysis&&x.analysis.arrangement){
+   const aFixed=advFixCountInText(x.analysis.arrangement,detTotal);
+   if(aFixed!==x.analysis.arrangement){x.analysis.arrangement=aFixed;notes.push('count→'+detTotal+' (arrangement)')}
+  }
  }
  // Always run deterministic hygiene, grammar repair & marketplace policy cleanup
  x.title=titleClean(x.title);
@@ -10480,6 +10580,8 @@ function advApplyAutoFix(x,customFix){
  // Reconcile stale AI verification state so fixed errors & scores update immediately
  if(x.aiVerification){
   const curKwSet=new Set(list(x.kw).map(k=>k.toLowerCase()));
+  const curMetaLow=(String(x.title||'')+' '+String(x.desc||'')).toLowerCase();
+  const curAllStems=new Set(normTokens(curMetaLow+' '+list(x.kw).join(' ')).map(w=>stemKw(w)));
   const aiKeep=typeof wantsAiDisclosure==='function'&&wantsAiDisclosure(plat);
   x.aiVerification.reconciled=true;
   if(Array.isArray(x.aiVerification.unsupportedKeywords)){
@@ -10494,6 +10596,37 @@ function advApplyAutoFix(x,customFix){
     const lo=String((it&&(it.kw||it.keyword))||'').toLowerCase().trim();
     if(aiKeep&&typeof AI_KW_RX!=='undefined'&&AI_KW_RX.test(lo))return false;
     return curKwSet.has(lo);
+   });
+  }
+  if(Array.isArray(x.aiVerification.wrongNames)){
+   x.aiVerification.wrongNames=x.aiVerification.wrongNames.filter(w=>{
+    const f=String((w&&w.found)||'').toLowerCase().trim();
+    return f&&curMetaLow.includes(f);
+   });
+  }
+  if(Array.isArray(x.aiVerification.missingObjects)){
+   x.aiVerification.missingObjects=x.aiVerification.missingObjects.filter(ob=>{
+    const os=normTokens(ob).map(w=>stemKw(w));
+    return os.length&&!os.some(st=>curAllStems.has(st));
+   });
+  }
+  if(Array.isArray(x.aiVerification.descClaims)){
+   x.aiVerification.descClaims=x.aiVerification.descClaims.filter(c=>{
+    if(!c||c.status==='verified')return true;
+    const clLo=String(c.claim||'').toLowerCase();
+    if(/\b(?:studio|realistic)\s+photograph\b/.test(clLo)&&!/\b(?:studio|realistic)\s+photograph\b/.test(curMetaLow))return false;
+    if(/\btwentieth\b/.test(clLo)&&!/\btwentieth\b/.test(curMetaLow))return false;
+    if(/\bgraphic\b/.test(clLo)&&!/\bgraphic\b/.test(curMetaLow))return false;
+    return true;
+   });
+  }
+  if(Array.isArray(x.aiVerification.issues)){
+   x.aiVerification.issues=x.aiVerification.issues.filter(it=>{
+    const mLo=String((it&&it.message)||'').toLowerCase();
+    if(/\bgraphic\b/.test(mLo)&&!/\bgraphic\b/.test(curMetaLow))return false;
+    if(/\b(?:studio|realistic)\s+photograph\b/.test(mLo)&&!/\b(?:studio|realistic)\s+photograph\b/.test(curMetaLow))return false;
+    if(/\btwentieth\b/.test(mLo)&&!/\btwentieth\b/.test(curMetaLow))return false;
+    return true;
    });
   }
   x.aiVerification.scores=null;
@@ -10513,6 +10646,7 @@ async function verifyItemWithAI(x,opts){
  if(!x||x.noPrev||x.follow)return null;
  const upd=msg=>{x.msg=msg;if(x.el){x.el.className='st';x.el.textContent=msg}if(opts&&opts.onStatus)opts.onStatus(msg)};
  upd('Stage 2/2: Independently verifying image, counts & metadata…');
+ if(typeof faDetectBW==='function')await faDetectBW(x);
  const rule=getMpRule(plat),kn=Math.min(+$('kl').value||30,rule.kwMax),dl=+$('dl').value||200,tl=+$('tl').value||100;
  const ana=x.analysis||{};
  const mtPolV=typeof getMediaPolicy==='function'?getMediaPolicy(getSelectedMediaType(),x):null;
@@ -10536,7 +10670,7 @@ Rules:
 - COUNT CONSISTENCY: for grid/set/pack images, FIRST count rows × columns carefully and confirm exact total_count. Ensure title, description, arrangement, and object_counts ALL state the exact same count (never "twelve" or "two columns of six" when total is 20!).
 - KEYWORD_AUDIT: evaluate EVERY keyword accurately. Use tier="direct" (literally visible), "context" (legitimate SEO synonym, aesthetic/style descriptor such as ornate/flourish/vintage/classic/retro/elegant/antique/monochrome/borders/pattern/structural, taxonomy, or commercial/industry use tied to asset), or "unsupported" (genuinely absent object, brand/TM, spam, or contradicts media type). NEVER mark strong commercial/aesthetic stock SEO keywords as unsupported.
 - AI DISCLOSURE COMPLIANCE: ${wantsAiDisclosure(plat)?'AI disclosure is ENABLED — NEVER mark "ai", "ai generated", or "AI-generated image/artwork/vector." as unsupported, prohibited, or mismatch!':'AI disclosure is OFF — flag any AI mentions.'}
-- MEDIA TYPE COMPLIANCE: flag keywords/claims that contradict the selected media type and fix them in corrections. When rewriting a description sentence to remove prohibited media terms, ALWAYS rewrite the full clause into smooth natural English — NEVER leave broken fragments like "rendered in."!
+- MEDIA TYPE COMPLIANCE: flag keywords/claims that contradict the selected media type and fix them in corrections. When rewriting a description sentence to remove prohibited media terms, ALWAYS rewrite the full clause into smooth natural English — NEVER leave broken fragments like "rendered in."! ${mtPolV&&mtPolV.key==='photo'?'CRITICAL FOR PHOTO MODE: If the image is flat/line-art/monochrome/diagram-like, NEVER write "studio photograph" or "realistic photograph" — AND NEVER propose prohibited words like "illustration", "line art", "vector", or "graphic" in corrections/wrong_names! Rewrite offending camera wording neutrally to "high-contrast image" or "detailed monochrome image".':''}
 - Set corrections.apply=true ONLY when you found real factual/media-type/count/color/style/missing-object/unsupported-keyword errors and have high confidence.
 - When corrections.apply=true, provide clean factually accurate, grammatically complete title, description (removing every unsupported claim with smooth wording), and ranked unique keywords (<= ${kn}).
 - Score honestly (0-100) as realistic AI estimates — give 95-100 when genuinely accurate, verified, and marketplace-ready; never inflate scores if real errors exist.`;
@@ -10578,6 +10712,44 @@ Rules:
    error:'',
    ts:Date.now()
   };
+  // Sanitize corrections & strip false AI-disclosure/color/media-contradiction complaints before saving
+  const aiKeepV=typeof wantsAiDisclosure==='function'&&wantsAiDisclosure(plat);
+  const detPalV=[...((x.analysis&&(x.analysis.dominantColors||x.analysis.colors))||[]),x.analysis&&x.analysis.background||''].join(' ').toLowerCase();
+  if(aiV.corrections&&typeof aiV.corrections.description==='string'&&aiV.corrections.description.trim()){
+   let cd=aiV.corrections.description;
+   if(mtPolV&&typeof cleanMediaTextStr==='function')cd=cleanMediaTextStr(cd,mtPolV);
+   if(typeof fixBrokenFragments==='function')cd=fixBrokenFragments(cd);
+   aiV.corrections.description=cd;
+  }
+  if(aiV.corrections&&typeof aiV.corrections.title==='string'&&aiV.corrections.title.trim()){
+   let ct=aiV.corrections.title;
+   if(mtPolV&&typeof cleanMediaTextStr==='function')ct=cleanMediaTextStr(ct,mtPolV);
+   if(typeof fixBrokenFragments==='function')ct=fixBrokenFragments(ct);
+   aiV.corrections.title=ct;
+  }
+  if(mtPolV&&mtPolV.key==='photo'&&Array.isArray(aiV.wrongNames)){
+   aiV.wrongNames=aiV.wrongNames.filter(w=>{
+    const cor=String((w&&w.corrected)||'').toLowerCase();
+    return !/\b(?:vector|illustration|line[- ]?art|graphic|clip\s*art)\b/.test(cor);
+   });
+  }
+  if(aiKeepV){
+   const isAiComplaint=s=>/\b(?:ai[- ]?generated|ai\s+disclosure|remove\s+['"]?ai|prohibited.*['"]?ai)\b/i.test(String(s||''));
+   aiV.unsupportedKeywords=aiV.unsupportedKeywords.filter(k=>!(typeof AI_KW_RX!=='undefined'&&AI_KW_RX.test(String(k||'').trim())));
+   aiV.issues=aiV.issues.filter(it=>!isAiComplaint((it&&it.message)||'')&&!isAiComplaint((it&&it.suggestion)||''));
+   aiV.descClaims=aiV.descClaims.map(c=>((c&&c.claim&&/\bai[- ]?generated\b/i.test(c.claim))?Object.assign({},c,{status:'verified',evidence:'Required AI disclosure matches platform policy.',fix:''}):c));
+  }
+  if(detPalV){
+   aiV.descClaims=aiV.descClaims.map(c=>{
+    if(c&&c.type==='color'&&c.status!=='verified'){
+     const cm=String(c.claim||'').toLowerCase().match(/\b(black|white|red|blue|green|yellow|orange|purple|violet|pink|brown|gray|grey|gold|golden|silver|beige|teal|cyan|navy|maroon|cream)\b/);
+     if(cm&&(detPalV.includes(cm[1])||(cm[1]==='gray'&&detPalV.includes('grey'))||(cm[1]==='grey'&&detPalV.includes('gray')))){
+      return Object.assign({},c,{status:'verified',evidence:'Matches detected image color palette.',fix:''});
+     }
+    }
+    return c;
+   });
+  }
   x.aiVerification=aiV;
   if(aiV.countCheck&&typeof aiV.countCheck.verifiedCount==='number'&&x.analysis){
    x.analysis.totalCount=aiV.countCheck.verifiedCount;
@@ -10595,6 +10767,8 @@ Rules:
    aiV.autoApplied=false;
   }
   if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
+  applyAiPolicyToItem(x,plat);
+  x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
   x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
   x.verifiedReport=advRunLocalVerification(x);
   return aiV;
@@ -11508,6 +11682,7 @@ async function one(x,opt){
 async function oneCore(x,opt){
  if(x.noPrev){const e=new Error('No preview. Upload a JPG or PNG with the same name as this EPS.');e.skip=true;throw e}
  x.err=0;x.msg='Stage 1: Analyzing image & generating metadata…';if(x.el){x.el.className='st';x.el.textContent=x.msg}
+ if(typeof faDetectBW==='function')await faDetectBW(x);
  const runPass=async(passOpt)=>{
   let j;
   const updSt=msg=>{x.msg=msg;if(x.el){x.el.className='st';x.el.textContent=msg}setSt(msg)};
@@ -11578,8 +11753,9 @@ async function oneCore(x,opt){
    x.aiVerification=null;
    x.autoFixSnapshot=null;
    x.autoFixSummary='';
-   applyAiPolicyToItem(x,plat);
    if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
+   applyAiPolicyToItem(x,plat);
+   x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
    x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
    Object.keys(seoOn).forEach(k=>{if(!seoOn[k])x[k]=keep[k]||''});
   }
@@ -11938,7 +12114,7 @@ function csvRows(overridePreset){
  const _pAi=x=>applyAiPolicyToText({title:x.title,desc:x.desc,kw:x.kw},preset,x);
  const K=x=>list(_pAi(x).kw).slice(0,mpRule.kwMax).join(', '),T=x=>_pAi(x).title,D=x=>_pAi(x).desc,N=x=>faGetExportName(x);
  const M={
-  adobe:{h:['Filename','Title','Keywords','Category'],f:x=>[N(x),T(x),K(x),x.cat?CATS.indexOf(x.cat)+1:'']},
+  adobe:{h:['Filename','Title','Keywords','Category'],f:x=>{const ci=x.cat?CATS.indexOf(x.cat):-1;return[N(x),T(x),K(x),ci>=0?ci+1:'']}},
   shutter:{h:['Filename','Description','Keywords','Categories','Editorial','Mature content','illustration'],f:x=>[N(x),D(x)||T(x),K(x),x.cat,ds[2],'no','no']},
   freepik:{h:['File name','Title','Keywords'],f:x=>[N(x),T(x),K(x)],sep:';'},
   vecteezy:{h:['Filename','Title','Description','Keywords'],f:x=>[N(x),T(x),D(x),K(x)]},
@@ -11947,7 +12123,7 @@ function csvRows(overridePreset){
   dream:{h:['Filename','Title','Description','Keywords','Category','Free','AI','Editorial'],f:x=>[N(x),T(x),D(x),K(x),x.cat,...ds]},
   istock:{h:['Title','Description','Keywords','File Name','Categories'],f:x=>[T(x),D(x)||T(x),K(x),N(x),x.cat]},
   getty:{h:['Title','Description','Keywords','File Name','Categories'],f:x=>[T(x),D(x)||T(x),K(x),N(x),x.cat]},
-  alamy:{h:['Filename','Caption','Tags','Supertags','Additional Info'],f:x=>[N(x),T(x),K(x),list(x.kw).slice(0,10).join(', '),D(x)]},
+  alamy:{h:['Filename','Caption','Tags','Supertags','Additional Info'],f:x=>[N(x),T(x),K(x),list(K(x)).slice(0,10).join(', '),D(x)]},
   depositphotos:{h:['Filename','Description','Keywords'],f:x=>[N(x),D(x)||T(x),K(x)]},
   creativefabrica:{h:['Product Name','Description','Tags','Category','AI Generated'],f:x=>[T(x),D(x)||T(x),K(x),x.cat,AIY]},
   envato:{h:['Item Title','Description','Tags','Category'],f:x=>[T(x),D(x)||T(x),K(x),x.cat]},
@@ -12029,7 +12205,9 @@ async function exportJson(){
   count:expList.length,
   items:expList.map(x=>{
    if(mode==='prompt')return{filename:faGetExportName(x),prompt:x.prompt||''};
-   const kw=list(x.kw).slice(0,mpRule.kwMax);
+   const ex=applyAiPolicyToText({title:x.title,desc:x.desc,kw:x.kw},preset,x);
+   const kw=list(ex.kw).slice(0,mpRule.kwMax);
+   const ci=x.cat?CATS.indexOf(x.cat):-1;
    const qc=validateMetadata(x);
    return{
     filename:faGetExportName(x),
@@ -12037,16 +12215,16 @@ async function exportJson(){
     video:!!x.video,
     durationSec:x.video&&x.dur?Math.round(x.dur*10)/10:null,
     hasAudio:typeof x.hasAudio==='boolean'?x.hasAudio:null,
-    title:x.title||'',
+    title:ex.title||'',
     altTitles:Array.isArray(x.altTitles)?x.altTitles:[],
-    description:x.desc||'',
+    description:ex.desc||'',
     altDescriptions:Array.isArray(x.altDescs)?x.altDescs:[],
     keywords:kw,
     top10Keywords:kw.slice(0,10),
     category:x.cat||'',
-    categoryId:preset==='adobe'&&x.cat?CATS.indexOf(x.cat)+1:null,
+    categoryId:preset==='adobe'&&ci>=0?ci+1:null,
     mediaType:($('media')&&$('media').value)||'auto',
-    aiGenerated:!!($('aiOn')&&$('aiOn').checked),
+    aiGenerated:typeof wantsAiDisclosure==='function'?wantsAiDisclosure(preset):!!($('aiOn')&&$('aiOn').checked),
     editorial:!!($('dsEd')&&$('dsEd').checked),
     analysis:x.analysis||null,
     confirmedFacts:Array.isArray(x.confirmedFacts)?x.confirmedFacts:[],
@@ -12075,16 +12253,18 @@ async function exportTxt(){
  const expList=getExportItems();
  const blocks=expList.map((x,idx)=>{
   if(mode==='prompt')return `[${idx+1}] Filename: ${faGetExportName(x)}\nPrompt: ${x.prompt||''}`;
-  const kw=list(x.kw).slice(0,mpRule.kwMax);
+  const ex=applyAiPolicyToText({title:x.title,desc:x.desc,kw:x.kw},preset,x);
+  const kw=list(ex.kw).slice(0,mpRule.kwMax);
+  const ci=x.cat?CATS.indexOf(x.cat):-1;
   const qc=validateMetadata(x);
   return [
    `[${idx+1}] Filename: ${faGetExportName(x)}`+(x.dims?` (${x.dims.w}x${x.dims.h}, ${x.dims.orientation})`:''),
    `Marketplace: ${mpRule.label}`,
-   `Title (${(x.title||'').length} chars): ${x.title||''}`,
-   `Description: ${x.desc||''}`,
+   `Title (${(ex.title||'').length} chars): ${ex.title||''}`,
+   `Description: ${ex.desc||''}`,
    `Top 10 Keywords: ${kw.slice(0,10).join(', ')}`,
    `All Keywords (${kw.length}): ${kw.join(', ')}`,
-   `Category: ${x.cat||'-'}`+(preset==='adobe'&&x.cat?` (ID ${CATS.indexOf(x.cat)+1})`:''),
+   `Category: ${x.cat||'-'}`+(preset==='adobe'&&ci>=0?` (ID ${ci+1})`:''),
    x.verifiedReport?`Quality Scores (AI Estimate): Overall ${x.verifiedReport.scores.overall}/100 | Title ${x.verifiedReport.scores.titleAccuracy} | Desc ${x.verifiedReport.scores.descriptionAccuracy} | Keywords ${x.verifiedReport.scores.keywordRelevance} | Visual ${x.verifiedReport.scores.visualMatch} | Consistency ${x.verifiedReport.scores.consistency}`:`QC Score: ${qc.score}% (${qc.passed}/6 checks passed)`
   ].join('\n');
  });
@@ -12347,10 +12527,13 @@ async function askServer(prompt,blob,signal,jsonMode){
  }catch(e){recordAiCall('server','gemini-helium',false,Date.now()-t0,0,0);throw e}
 }
 async function askServerMetadata(x,signal,opt,onStatus){
+ if(typeof faDetectBW==='function')await faDetectBW(x);
  const ab=x.blob?await apiVisionBlob(x.blob):null;
  const d=ab?await b64(ab):'';
  if(!d)throw new Error('Could not read image preview.');
  const ex=x&&x.file?(x.file.name.split('.').pop()||'').toLowerCase():'';
+ const rawMt=$('media')?$('media').value:'';
+ const effMt=(String(rawMt||'').toLowerCase()==='photo'&&x&&x.bwArt)?'illustration':rawMt;
  const avoidTitles=items.filter(it=>it!==x&&it.title&&!it.follow).map(it=>it.title).slice(-25);
  const body={
   imageBase64:d,
@@ -12361,7 +12544,7 @@ async function askServerMetadata(x,signal,opt,onStatus){
   kwLimit:+$('kl').value||30,
   descLimit:+$('dl').value||200,
   descUnit:dlUnit,
-  mediaType:$('media')?$('media').value:'',
+  mediaType:effMt,
   fileExt:ex,
   isVideo:!!x.video,
   singleWord:!!($('single')&&$('single').checked),
@@ -12695,20 +12878,7 @@ $('claim').onclick=()=>{if(W.last===today()){wmsg('Already claimed today. Come b
 const h53=(t,sd=0)=>{let a=0xdeadbeef^sd,b=0x41c6ce57^sd;for(let i=0,c;i<t.length;i++){c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0)};
 const sig=(t,v,id)=>h53(`${t}|${v}|${id}|${CFG.SECRET}`).toString(36).toUpperCase().slice(0,6);
 window.FA_REDEEM=raw=>{
- roll();const c=String(raw||'').trim().toUpperCase(),p=c.split('-');
- if(p.length!==4||!['PRO','PTS'].includes(p[0])||!(+p[1]>0)||sig(p[0],p[1],p[2])!==p[3])return{ok:false,msg:'Invalid code. Check and try again.'};
- /* Security hardening: reject forged client-side codes signed with the default placeholder secret when Cloud mode is active */
- try{
-  const isCloud=Boolean(window.FA_ADMIN_CLOUD&&typeof window.FA_ADMIN_CLOUD.isReady==='function'&&window.FA_ADMIN_CLOUD.isReady());
-  if(isCloud&&CFG.SECRET==='CHANGE-THIS-SECRET')return{ok:false,msg:'This code is not valid in Cloud mode. Please use an official Admin promo code.'};
- }catch(_){}
- if(!Array.isArray(W.codes))W.codes=[];
- if(W.codes.includes(c))return{ok:false,msg:'This code was already used on this device.'};
- const v=+p[1];W.codes.push(c);
- let msg='';
- if(p[0]==='PTS'){W.pts+=v;msg=`+${v} bonus points added.`}
- else{const was=proOn(),base=was?W.pro:Date.now();if(!was||!W.proStart)W.proStart=Date.now();W.pro=base+v*CFG.PRO_DAYS*864e5;W.proDays=Math.max(1,Math.round((W.pro-W.proStart)/864e5));W.left=(was?W.left:0)+v*CFG.PRO_QUOTA;msg=`Pro activated for ${v} month(s): ${CFG.PRO_QUOTA>=99999?'∞ Unlimited':(v*CFG.PRO_QUOTA)+' tasks'}.`}
- wRender();return{ok:true,msg,type:p[0]};
+ return{ok:false,msg:'Offline codes are disabled. Please sign in with verified Gmail and use an official Cloud promo code.'};
 };
 $('redeem').onclick=async()=>{
  const raw=$('code').value;
@@ -12716,9 +12886,10 @@ $('redeem').onclick=async()=>{
   try{
    const cr=await window.FA_ADMIN_CLOUD.redeemCloudCode(raw);
    if(cr&&!cr.skipped){wmsg(cr.msg,!cr.ok);if(cr.ok)$('code').value='';return}
+   if(cr&&cr.msg){wmsg(cr.msg,1);return}
   }catch(e){}
  }
- const r=window.FA_REDEEM(raw);wmsg(r.msg,!r.ok);if(r.ok)$('code').value='';
+ wmsg('Offline codes are disabled. Please sign in with verified Gmail and use an official Cloud promo code.',1);
 };
 $('subBtn').onclick=()=>{
  const run=window.FA_RUN_TRANSITION||((o,f)=>f());
@@ -13802,7 +13973,7 @@ async function atGeminiLookup(info){
    const j=await r.json().catch(()=>null);
    const txt=((((j&&j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');
    const mm=String(txt).match(/\{[\s\S]*\}/);
-   if(mm){const d=JSON.parse(mm[0]);if(d&&(d.title||d.contributor||d.description||(d.keywords&&d.keywords.length)))return d}
+   if(mm){let d=null;try{d=JSON.parse(mm[0])}catch(_){try{d=JSON.parse(mm[0].replace(/,\s*([}\]])/g,'$1'))}catch(__){d=null}}if(d&&(d.title||d.contributor||d.description||(d.keywords&&d.keywords.length)))return d}
   }
  }catch(_){}
  return null;
@@ -15508,7 +15679,7 @@ async function upBuildBlob(u,f){
       var out=await ask(prompt,jb,null);
       var m=String((out&&out.text)||'').match(/\{[\s\S]*\}/);
       if(m){
-       var j=JSON.parse(m[0]);
+       var j=null;try{j=JSON.parse(m[0])}catch(_){j=JSON.parse(m[0].replace(/,\s*([}\]])/g,'$1'))}
        var aiIss=Array.isArray(j.issues)?j.issues.map(String).filter(Boolean):[];
        if(j.needsModelRelease&&!aiIss.some(function(s){return /model release/i.test(s)}))aiIss.push('Recognizable person visible — attach signed Model Release PDF.');
        if(j.needsPropertyRelease&&!aiIss.some(function(s){return /property release/i.test(s)}))aiIss.push('Recognizable private property/artwork — attach Property Release PDF.');
@@ -15994,7 +16165,7 @@ async function upBuildBlob(u,f){
    var out=await ask(PROMPT,jb,null);
    var m=String((out&&out.text)||'').match(/\{[\s\S]*\}/);
    if(!m)throw new Error('AI returned no filename');
-   var j=JSON.parse(m[0]),s=slug(j.filename||j.name||j.title,80);
+   var j=null;try{j=JSON.parse(m[0])}catch(_){j=JSON.parse(m[0].replace(/,\s*([}\]])/g,'$1'))}var s=slug(j.filename||j.name||j.title,80);
    if(!s)throw new Error('AI returned an empty filename');
    it.seo=s;
    it.title=String(j.title||s.replace(/-/g,' ')).trim();
@@ -16848,10 +17019,9 @@ q('fvPdBuy').onclick=function(){
  });
 };
 if(q('fvCodeBtn'))q('fvCodeBtn').onclick=async function(){
- if(!window.FA_REDEEM)return;
  var codeVal=q('fvCodeIn').value;
  var st=q('fvCodeSt');
- if(window.FA_SHOW_TRANSITION)window.FA_SHOW_TRANSITION({tag:'ACTIVATION CODE',title:'Verifying code...',sub:'Applying Pro activation.'});
+ if(window.FA_SHOW_TRANSITION)window.FA_SHOW_TRANSITION({tag:'ACTIVATION CODE',title:'Verifying code...',sub:'Checking Cloud promo code.'});
  var t0=Date.now();
  var done=function(ok,msg){
   var wait=Math.max(0,380-(Date.now()-t0));
@@ -16866,14 +17036,13 @@ if(q('fvCodeBtn'))q('fvCodeBtn').onclick=async function(){
   try{
    var cr=await window.FA_ADMIN_CLOUD.redeemCloudCode(codeVal);
    if(cr&&!cr.skipped){
-    if(cr.ok&&!cr.applied&&window.FA_REDEEM)window.FA_REDEEM(codeVal);
     done(!!cr.ok,cr.msg);
     return;
    }
+   if(cr&&cr.msg){done(false,cr.msg);return;}
   }catch(e){}
  }
- var r=window.FA_REDEEM(codeVal);
- done(!!r.ok,r.msg);
+ done(false,'Offline codes are disabled. Please sign in with verified Gmail and use an official Cloud promo code.');
 };
 var confirmModal=document.createElement('div');confirmModal.id='fvConfirmModal';confirmModal.className='fvmod';
 confirmModal.innerHTML='<div class="p mc" role="dialog" aria-modal="true" aria-labelledby="fvCfT">'
@@ -18536,6 +18705,18 @@ var tt=document.createElement('div');tt.id='fvToast';tt.setAttribute('role','sta
 // hide the bar and floating Help button while the keyboard is open
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|password|email|search|number|url|tel)$/i.test(t.type)))){nav.classList.add('hide');helpFab.classList.add('hide')}});
 document.addEventListener('focusout',function(){nav.classList.remove('hide');helpFab.classList.remove('hide')});
+// auto-hide Help button on scroll down, show on scroll up
+var _hfLastY=new WeakMap(),_hfWinY=window.scrollY||0;
+document.addEventListener('scroll',function(ev){
+ var tgt=ev&&ev.target;
+ var isDoc=!tgt||tgt===document||tgt===window||tgt===document.documentElement||tgt===document.body;
+ var y=isDoc?(window.scrollY||document.documentElement.scrollTop||0):(tgt.scrollTop||0);
+ var prev=isDoc?_hfWinY:(_hfLastY.has(tgt)?_hfLastY.get(tgt):y);
+ var dy=y-prev;
+ if(y<=40||dy<-8){helpFab.classList.remove('scroll-hide')}
+ else if(dy>8){helpFab.classList.add('scroll-hide')}
+ if(isDoc)_hfWinY=y;else _hfLastY.set(tgt,y);
+},{passive:true,capture:true});
 
 renderGrid();applyLangUI();renderProfilePlan();syncPtsUi();paint();
 window.FA_ON_ACCT_CHANGE=function(){try{renderGrid();renderProfilePlan();if(view==='plan')renderPlan();paint()}catch(e){}};
@@ -18909,7 +19090,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       const initDoc = {
         ownerId: u.uid,
         name: localSnap.name,
-        pts: Math.min(2000, localSnap.pts),
+        pts: 0,
         used: localSnap.used,
         day: localSnap.day,
         last: localSnap.last,
@@ -18971,14 +19152,12 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         ? (Number(lastCloudDoc.pts) || 0)
         : Math.max(Number(lastCloudDoc.pts) || 0, Math.min((Number(lastCloudDoc.pts) || 0) + 200, localSnap.pts));
       if (!cloudHasNewerAdminEdit && (
-        mergedPts > (Number(lastCloudDoc.pts) || 0) ||
         localSnap.used > (Number(lastCloudDoc.used) || 0) ||
         localSnap.day !== lastCloudDoc.day ||
         localSnap.refCount > (Number(lastCloudDoc.refCount) || 0)
       )) {
         const upd = {
           name: localSnap.name,
-          pts: mergedPts,
           used: localSnap.used,
           day: localSnap.day,
           last: localSnap.last || String(lastCloudDoc.last || ''),
@@ -18988,6 +19167,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
           refCount: Math.max(localSnap.refCount, Number(lastCloudDoc.refCount) || 0),
           updatedAt: serverTimestamp()
         };
+        if (isVerifiedAdmin(u)) upd.pts = mergedPts;
         await updateDoc(ref, upd).catch((e) => handleFirestoreError(e, OperationType.UPDATE, userPath));
         lastCloudDoc = { ...lastCloudDoc, ...upd };
       }
@@ -19016,7 +19196,6 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
       const clampedPts = isVerifiedAdmin(fbUser) ? targetPts : Math.min(targetPts, prevPts + 200);
       const payload = {
         name: cleanName(p.name || localSnap.name),
-        pts: clampedPts,
         used: Math.max(0, Math.min(10000000, Math.round(typeof p.used === 'number' ? p.used : localSnap.used))),
         day: cleanDate(p.day || localSnap.day) || localSnap.day,
         last: cleanDate(p.last != null ? p.last : localSnap.last),
@@ -19026,6 +19205,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
         refCount: Math.max(0, Math.min(100000, Math.round(typeof p.refCount === 'number' ? p.refCount : localSnap.refCount))),
         updatedAt: serverTimestamp()
       };
+      if (isVerifiedAdmin(fbUser)) payload.pts = clampedPts;
       const sigStr = JSON.stringify([payload.name, payload.pts, payload.used, payload.day, payload.last, payload.refCount, payload.refBy]);
       if (sigStr === lastWrittenSignature) return;
       await updateDoc(doc(db, 'users', uid), payload);
@@ -19472,79 +19652,32 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
     },
     redeemCloudCode: async (rawCode) => {
       const code = String(rawCode || '').trim().toUpperCase();
-      if (!/^[A-Z0-9_\-]{4,64}$/.test(code)) return { skipped: true };
-      if (!cloudReady || !fbUser || !fbUser.emailVerified) return { skipped: true };
-      const codePath = 'promoCodes/' + code;
-      const codeRef = doc(db, 'promoCodes', code);
-      let snap = null;
+      if (!/^[A-Z0-9_\-]{4,64}$/.test(code)) {
+        return { ok: false, applied: true, msg: 'Invalid promo code format. Please check and try again.' };
+      }
+      if (!cloudReady || !fbUser || !fbUser.emailVerified) {
+        return { ok: false, applied: true, msg: 'Please sign in with your verified Gmail account first to redeem a Cloud promo code.' };
+      }
+      const fnBase = window.FA_FUNCTIONS_URL || 'https://us-central1-' + (cfg.projectId || 'gen-lang-client-0890936121') + '.cloudfunctions.net';
       try {
-        snap = await getDoc(codeRef);
+        const idToken = await fbUser.getIdToken();
+        const res = await fetch(fnBase + '/redeemPromoCode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+          body: JSON.stringify({ code })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return { ok: false, applied: true, msg: (j && (j.error || j.msg)) || ('Promo verification failed (' + res.status + '). Make sure Cloud Functions are deployed.') };
+        }
+        if (j && j.user) {
+          lastCloudDoc = { ...(lastCloudDoc || {}), ...j.user, _fromLive: true };
+          window.dispatchEvent(new CustomEvent('fa-cloud-user-synced', { detail: lastCloudDoc }));
+        }
+        return { ok: Boolean(j && j.ok), applied: true, msg: (j && j.msg) || 'Promo code applied!' };
       } catch (err) {
-        handleFirestoreError(err, OperationType.GET, codePath);
-        return { skipped: true };
+        return { ok: false, applied: true, msg: 'Cloud verification service unreachable. Check connection or deploy Cloud Functions.' };
       }
-      if (!snap.exists()) return { skipped: true };
-      const cdata = snap.data();
-      if (!cdata.active) {
-        return { ok: false, applied: true, msg: 'This promo code has already been redeemed.' };
-      }
-      await ensureUserDoc(fbUser);
-      const userRef = doc(db, 'users', fbUser.uid);
-      const uSnap = await getDoc(userRef).catch((e) => handleFirestoreError(e, OperationType.GET, 'users/' + fbUser.uid));
-      const uData = uSnap.data() || {};
-      const now = Date.now();
-      const val = Math.max(1, Math.round(Number(cdata.value) || 1));
-      const dynCfg = typeof window.FA_GET_CFG === 'function' ? window.FA_GET_CFG() : {};
-      let nextPts = Number(uData.pts) || 0;
-      let nextPlan = uData.plan || 'free';
-      let nextProTill = Number(uData.proTill) || 0;
-      let nextProLeft = Number(uData.proLeft) || 0;
-      let msg = '';
-
-      if (cdata.kind === 'pts') {
-        nextPts = Math.min(10000000, nextPts + val);
-        msg = '+' + val + ' cloud bonus points added!';
-      } else {
-        const proDays = Math.max(1, Math.min(3650, Math.round(Number(dynCfg.PRO_DAYS) || 30)));
-        const proQuota = Math.max(1, Math.min(10000000, Math.round(Number(dynCfg.PRO_QUOTA) || 999999)));
-        const base = (nextPlan === 'pro' && nextProTill > now) ? nextProTill : now;
-        nextPlan = 'pro';
-        nextProTill = base + val * proDays * 86400000;
-        nextProLeft = Math.min(100000000, (nextProLeft > 0 ? nextProLeft : 0) + val * proQuota);
-        msg = 'Cloud Pro activated for ' + val + ' month(s)!';
-      }
-
-      const batch = writeBatch(db);
-      batch.update(codeRef, {
-        active: false,
-        usedBy: fbUser.uid,
-        usedAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      batch.update(userRef, {
-        pts: nextPts,
-        plan: nextPlan,
-        proTill: nextProTill,
-        proLeft: nextProLeft,
-        lastRedeemedCode: code,
-        updatedAt: serverTimestamp()
-      });
-      try {
-        await batch.commit();
-      } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, codePath);
-      }
-      const synced = {
-        ...uData,
-        pts: nextPts,
-        plan: nextPlan,
-        proTill: nextProTill,
-        proLeft: nextProLeft,
-        lastRedeemedCode: code
-      };
-      lastCloudDoc = synced;
-      window.dispatchEvent(new CustomEvent('fa-cloud-user-synced', { detail: synced }));
-      return { ok: true, applied: true, msg };
     },
     isSignedIn: () => Boolean(cloudReady && fbUser && fbUser.emailVerified),
     ensureSignedIn: ensureCloudSignedIn,
@@ -21592,6 +21725,10 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
   }
 
   window.FA_OPEN_ADMIN = () => {
+    if (!isVerifiedAdmin(fbUser)) {
+      if (typeof window.FA_TOAST === 'function') window.FA_TOAST('🔒 Admin panel requires signing in with a verified Admin Gmail.');
+      return;
+    }
     admModal.classList.add('on');
     renderAdminModal();
   };
@@ -22689,7 +22826,7 @@ try{var __t0=new URLSearchParams(location.search).get('tool');if(__t0)openTool(_
    var out=await ask(prompt,null,null);
    var raw=String((out&&out.text)||'');
    var m=raw.match(/\{[\s\S]*\}/);
-   var parsed=m?JSON.parse(m[0]):{};
+   var parsed={};if(m){try{parsed=JSON.parse(m[0])}catch(_){try{parsed=JSON.parse(m[0].replace(/,\s*([}\]])/g,'$1'))}catch(__){parsed={}}}}
    var trends=Array.isArray(parsed.trends)?parsed.trends:[];
    if(!trends.length)throw new Error('No trends returned.');
    if(tGrid){

@@ -1,4 +1,4 @@
-const CACHE_VERSION = '20261222-0300';
+const CACHE_VERSION = '20261222-0600';
 const CACHE_NAME = 'metagen-fa-pro-' + CACHE_VERSION;
 const CORE_ASSETS = [
   './',

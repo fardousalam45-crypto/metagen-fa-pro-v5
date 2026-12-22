@@ -4865,6 +4865,7 @@ img{-webkit-user-drag:none}
   
  </div>
  <div class="act" style="margin-top:10px"><button class="btn y" id="stop" disabled>Stop</button><button class="btn g" id="gen" disabled>Generate Metadata</button><button class="btn" id="seoBtn" type="button" disabled>SEO</button><button class="btn y sx" id="retryFailedBtn" type="button">🔄 Retry Failed (0)</button></div>
+ <div class="act" id="faBatchFixRow" style="margin-top:10px"><button class="btn y" id="regenIssuesBtn" type="button" disabled title="Re-generate and fix title, description, tags, and all unverified/flagged keywords for items with issues">🔄 Regenerate (0)</button><span class="fac fac-p" id="unvStatusPill" title="Total unverified and flagged keywords across uploaded files">⚠️ Unverified <b id="facUnv">0</b> <i id="facUnvF"></i></span></div>
  <div class="act" id="faCntRow" style="margin-top:10px"><span class="fac fac-u" title="Uploaded files">📁 Uploaded <b id="facU">0</b></span><span class="fac fac-p" title="Processing now (done / total)">⏳ Processing <b id="facP">0</b> <i id="facD">(0/0)</i></span><span class="fac fac-s" title="Successful">✅ Success <b id="facS">0</b></span><span class="fac fac-r" title="Rejected / failed">❌ Rejected <b id="facR">0</b></span><button class="btn r sx" id="metaRmDupBtn" type="button">🗑️ Remove Duplicates</button></div>
   
  <div class="act" style="margin-top:10px"><button class="btn" id="csv" disabled>Download CSV</button><button class="btn c" id="emb" disabled>Download Embedded File</button></div>
@@ -9551,7 +9552,7 @@ loadLim();
 $('mM').onclick=()=>setMode('meta');$('mP').onclick=()=>setMode('prompt');
 const DROP_S=$('dropS').textContent;
 function setMode(m){mode=m;$('mM').classList.toggle('on',m==='meta');$('mP').classList.toggle('on',m==='prompt');$('gen').textContent=m==='meta'?'Generate Metadata':'Generate All Prompts';
- $('metaCtl').style.display=m==='meta'?'':'none';['emb','csv','altExpRow','fmtL','csvPresetL','cleanAllMeta','seoBtn','faCntRow','dupCheckBtn','metaQaBtn','metaCloudSave','metaCloudLoad'].forEach(i=>{if($(i))$(i).style.display=m==='meta'?'':'none'});
+ $('metaCtl').style.display=m==='meta'?'':'none';['emb','csv','altExpRow','fmtL','csvPresetL','cleanAllMeta','seoBtn','faBatchFixRow','faCntRow','dupCheckBtn','metaQaBtn','metaCloudSave','metaCloudLoad'].forEach(i=>{if($(i))$(i).style.display=m==='meta'?'':'none'});
  if($('retryFailedBtn'))$('retryFailedBtn').classList.toggle('sx',m!=='meta'||!items.some(x=>x.err&&!x.noPrev&&!x.follow));
  if($('metaRmDupBtn'))$('metaRmDupBtn').classList.toggle('on',m==='meta'&&items.some(x=>x.dupMatch&&!x.dupKeep));
  $('dropT').textContent=m==='meta'?'☁ Choose images or videos':'☁ Choose an image to get its prompt';
@@ -10976,25 +10977,62 @@ function embedEps(b,x){
  return new Blob([b.subarray(0,q),new TextEncoder().encode(L.length?L.join(eol)+eol:''),hb,b.subarray(q+cut)],{type:'application/postscript'})}
 // list
 let __faCntSig='';
+function faGetItemReport(x){
+ if(!x||x.follow||x.noPrev||mode!=='meta')return null;
+ if(!(x.title||x.desc||x.kw))return null;
+ if(!x.verifiedReport&&typeof advRunLocalVerification==='function'){
+  try{x.verifiedReport=advRunLocalVerification(x)}catch(_){}
+ }
+ return x.verifiedReport||null;
+}
+function faNeedsRegen(x){
+ if(!x||x.follow||x.noPrev||mode!=='meta')return false;
+ if(x.err)return true;
+ const hasAny=Boolean(x.title||x.desc||x.kw);
+ if(!hasAny)return false;
+ if(!String(x.title||'').trim()||!String(x.desc||'').trim()||!String(x.kw||'').trim())return true;
+ const rep=faGetItemReport(x);
+ if(!rep)return false;
+ if(Array.isArray(rep.issues)&&rep.issues.some(it=>it&&it.severity==='error'))return true;
+ if(rep.descAudit&&rep.descAudit.mismatch>0)return true;
+ if(rep.metaCheck&&Array.isArray(rep.metaCheck.tmHits)&&rep.metaCheck.tmHits.length>0)return true;
+ if(rep.kwAudit&&(rep.kwAudit.flaggedCount>0||rep.kwAudit.unverifiedCount>0))return true;
+ if(rep.scores&&(rep.scores.titleAccuracy<85||rep.scores.descriptionAccuracy<85||rep.scores.keywordRelevance<80||rep.scores.overall<85))return true;
+ return false;
+}
 function faCnt(){
  if(!$('facU'))return;
- const n=items.length;let b=0,ok=0,bad=0,retryable=0;
+ const n=items.length;let b=0,ok=0,bad=0,retryable=0,regenCnt=0,unvTotal=0,unvFiles=0;
  for(let i=0;i<n;i++){
   const x=items[i];
   if(x.busy){b++;continue}
   if(x.queued)continue;
-  if(x.err){bad++;if(!x.noPrev&&!x.follow)retryable++}
-  else if(x.title||x.desc||x.kw||x.prompt)ok++;
+  if(x.err){bad++;if(!x.noPrev&&!x.follow){retryable++;regenCnt++}}
+  else if(x.title||x.desc||x.kw||x.prompt){
+   ok++;
+   if(mode==='meta'&&!x.noPrev&&!x.follow){
+    if(faNeedsRegen(x))regenCnt++;
+    const rep=faGetItemReport(x);
+    if(rep&&rep.kwAudit){
+     const fc=(rep.kwAudit.flaggedCount||0)+(rep.kwAudit.unverifiedCount||0);
+     if(fc>0){unvTotal+=fc;unvFiles++}
+    }
+   }
+  }
  }
- const sig=n+'|'+b+'|'+ok+'|'+bad+'|'+retryable+'|'+mode+'|'+(genBusy?1:0);
+ const sig=n+'|'+b+'|'+ok+'|'+bad+'|'+retryable+'|'+regenCnt+'|'+unvTotal+'|'+unvFiles+'|'+mode+'|'+(genBusy?1:0);
  if(sig===__faCntSig)return;
  __faCntSig=sig;
  $('facU').textContent=n;$('facP').textContent=b;$('facD').textContent='('+(ok+bad)+'/'+n+')';$('facS').textContent=ok;$('facR').textContent=bad;
  if($('retryFailedBtn')){$('retryFailedBtn').textContent=`🔄 Retry Failed (${retryable})`;$('retryFailedBtn').classList.toggle('sx',mode!=='meta'||!retryable);$('retryFailedBtn').disabled=genBusy||!retryable}
+ if($('regenIssuesBtn')){$('regenIssuesBtn').textContent=`🔄 Regenerate (${regenCnt})`;$('regenIssuesBtn').disabled=genBusy||!regenCnt}
+ if($('facUnv'))$('facUnv').textContent=unvTotal;
+ if($('facUnvF'))$('facUnvF').textContent=unvFiles?`(${unvFiles} file${unvFiles===1?'':'s'})`:'';
+ if($('unvStatusPill'))$('unvStatusPill').className='fac '+(unvTotal?'fac-r':'fac-s');
 }
 setInterval(()=>{if(!document.hidden&&(items.length||genBusy))faCnt()},1500);
 let genBusy=false,genProg='';
-function genLock(){const b=$('gen');b.disabled=genBusy||!items.length;b.textContent=genBusy?'⏳ Generating…'+genProg:mode==='meta'?'Generate Metadata':'Generate All Prompts';if($('retryFailedBtn'))$('retryFailedBtn').disabled=genBusy||!items.some(x=>x.err&&!x.noPrev&&!x.follow)}
+function genLock(){const b=$('gen');b.disabled=genBusy||!items.length;b.textContent=genBusy?'⏳ Generating…'+genProg:mode==='meta'?'Generate Metadata':'Generate All Prompts';if($('retryFailedBtn'))$('retryFailedBtn').disabled=genBusy||!items.some(x=>x.err&&!x.noPrev&&!x.follow);if($('regenIssuesBtn'))$('regenIssuesBtn').disabled=genBusy||!items.some(x=>faNeedsRegen(x))}
 function stats(){
  faCnt();
  const n=items.length;
@@ -11655,7 +11693,8 @@ function buildPrompt(x,opt){
   :($('aiOn').checked&&!isAiAllowedPlat(plat)
    ?`STRICT NO-AI RULE (${rule.label}): NEVER mention AI, AI-generated, generative AI, artificial intelligence, Midjourney, DALL-E, or any AI tool anywhere in title, description, or keywords.`
    :`NO AI MENTIONS: Do NOT mention AI, AI-generated, generative AI, artificial intelligence, or any AI tool anywhere in title, description, or keywords.`);
- const extra=[platHint,mtRuleTxt,eh&&!mt?eh:'',$('single').checked?'Every keyword must be a single word (no spaces).':'',$('ntOn').checked&&$('nt').value?`Never use these words in the title: ${$('nt').value}.`:'',$('nkOn').checked&&$('nk').value?`Never use these keywords: ${$('nk').value}.`:'',$('cu').value.trim()?`Extra instruction from the contributor: ${$('cu').value.trim()}`:'',aiRule,avoidTitles.length?`Batch uniqueness — DO NOT reuse or closely imitate these titles already used in this batch; differentiate THIS image using its own visible action, angle, colors, objects, or composition: ${avoidTitles.join(' | ')}`:'',opt&&opt.optimize&&(x.title||x.kw)?`Quality optimization mode — re-inspect the image pixels and upgrade this draft for accuracy, uniqueness, marketplace compliance, and zero assumptions: Title="${x.title||''}", Desc="${x.desc||''}", Keywords="${x.kw||''}".`:''].filter(Boolean).join(' ');
+ const fixNote=(opt&&opt.fixIssues&&x)?(()=>{const rp=typeof faGetItemReport==='function'?faGetItemReport(x):x.verifiedReport;const badKws=rp&&rp.kwMeta?Object.values(rp.kwMeta).filter(m=>m&&(m.tier==='flagged'||m.tier==='unverified')).map(m=>m.kw).slice(0,20):[];const iss=rp&&Array.isArray(rp.issues)?rp.issues.filter(it=>it&&it.severity!=='info').map(it=>it.message).slice(0,6):[];return `FULL REGENERATE & CORRECTION REQUIRED — Re-inspect the image pixels carefully and return fresh, accurate metadata fixing EVERY issue in title, description, tags, and keywords. Replace every unverified, flagged, or weak keyword with clearly visible, directly grounded stock keywords (maintain the full requested keyword count).${badKws.length?` Previously unverified/flagged keywords to replace or verify strictly against visible pixels: ${badKws.join(', ')}.`:''}${iss.length?` Issues to resolve: ${iss.join(' | ')}.`:''}`;})():'';
+ const extra=[platHint,mtRuleTxt,eh&&!mt?eh:'',$('single').checked?'Every keyword must be a single word (no spaces).':'',$('ntOn').checked&&$('nt').value?`Never use these words in the title: ${$('nt').value}.`:'',$('nkOn').checked&&$('nk').value?`Never use these keywords: ${$('nk').value}.`:'',$('cu').value.trim()?`Extra instruction from the contributor: ${$('cu').value.trim()}`:'',aiRule,avoidTitles.length?`Batch uniqueness — DO NOT reuse or closely imitate these titles already used in this batch; differentiate THIS image using its own visible action, angle, colors, objects, or composition: ${avoidTitles.join(' | ')}`:'',opt&&opt.optimize&&(x.title||x.kw)?`Quality optimization mode — re-inspect the image pixels and upgrade this draft for accuracy, uniqueness, marketplace compliance, and zero assumptions: Title="${x.title||''}", Desc="${x.desc||''}", Keywords="${x.kw||''}".`:'',fixNote].filter(Boolean).join(' ');
  if(mode==='prompt')return `Look closely at this image and write one text-to-image prompt (about 80 words, in English) that could recreate it. Describe only what is really visible: main subject, other objects, people (age group and clothing, never names), action, setting, composition, style, camera angle, lighting, colors and mood. Reply with ONLY one JSON object, no markdown: {"prompt":"the prompt"}`;
  const detDesc=$('faDetDescOn')?$('faDetDescOn').checked:true;
  const descRule=detDesc
@@ -11826,19 +11865,23 @@ async function oneCore(x,opt){
  x.msg=x.aiVerification&&x.aiVerification.verified?(x.aiVerification.autoApplied?'Done · AI Verified & Auto-Corrected':'Done · AI Verified'):'Done'}
 $('gen').onclick=async(mode_)=>{
  const onlyFailed=mode_==='retryFailed';
- const seoRun=!onlyFailed&&(mode_==='seo'||window.faSeoMode===true);
+ const onlyIssues=mode_==='regenIssues';
+ const seoRun=!onlyFailed&&!onlyIssues&&(mode_==='seo'||window.faSeoMode===true);
  if(!hasReadyAi()){if(typeof window.FA_ASK_KEY==='function')window.FA_ASK_KEY(()=>$('gen').onclick(mode_));else setSt('Enter your API key in AI Settings first.',1);return}
  const isDone=x=>!x.err&&(mode==='meta'?Object.keys(seoOn).every(k=>!seoOn[k]||Boolean(x[k])):Boolean(x.prompt));
  const todo=onlyFailed
   ?items.filter(x=>x.err&&!x.noPrev&&!x.follow)
+  :onlyIssues
+  ?items.filter(x=>faNeedsRegen(x))
   :items.filter(x=>!x.follow&&((mode_==='seo')?true:!isDone(x)));
  if(onlyFailed&&!todo.length){setSt('No failed tasks to retry.');return}
+ if(onlyIssues&&!todo.length){setSt('✅ All uploaded items already have clean, accurate metadata.');return}
  if(!todo.length){setSt('Everything already has results.');return}
  if(!avail()){paywall();return}
  if(typeof clearTransientCool==='function')clearTransientCool(false);
  // Strictly sequential one-by-one queue + clean queued state so counters stay 100% accurate
  todo.forEach(x=>{x.queued=true;x.busy=false;x.err=0;x.errReason='';x.msg='Waiting in queue…'});
- stopped=false;ctl=new AbortController();genBusy=true;$('gen').disabled=true;$('stop').disabled=false;if($('retryFailedBtn'))$('retryFailedBtn').disabled=true;
+ stopped=false;ctl=new AbortController();genBusy=true;$('gen').disabled=true;$('stop').disabled=false;if($('retryFailedBtn'))$('retryFailedBtn').disabled=true;if($('regenIssuesBtn'))$('regenIssuesBtn').disabled=true;
  const keyCnt=typeof keysList==='function'?keysList().length:0;
  const paceGap=keyCnt>1?200:500;
  const total=todo.length;
@@ -11860,10 +11903,10 @@ $('gen').onclick=async(mode_)=>{
   const src=avail();
   if(!src){fatal='__NOPTS__';break}
   x.queued=false;x.busy=true;x.err=0;
-  updateProg((onlyFailed?'Retrying ':'Generating ')+`${i+1} of ${total}… (${x.file.name.slice(0,26)})`);
+  updateProg((onlyFailed?'Retrying ':onlyIssues?'Regenerating ':'Generating ')+`${i+1} of ${total}… (${x.file.name.slice(0,26)})`);
   for(let attempt=0;!stopped&&!fatal;attempt++){
    try{
-    await one(x,seoRun&&x.title?{optimize:true}:undefined);
+    await one(x,onlyIssues?{optimize:true,fixIssues:true}:(seoRun&&x.title?{optimize:true}:undefined));
     charge(src);n++;x.err=0;x.errReason='';if(!x.msg||!/AI Verified/i.test(x.msg))x.msg='Done';
     break;
    }catch(e){
@@ -11918,6 +11961,7 @@ $('gen').onclick=async(mode_)=>{
  setSt(stopped?`Stopped (${n} done, ${failed} rejected).`:failed?`Finished: ${n} success, ${failed} rejected (${uniqReasons}). Tap "Retry Failed (${failed})" to retry.`:n?`Finished all ${n} file(s) cleanly (${n} point${n===1?'':'s'} used). Review SEO before exporting.`:'Everything already has results.',!!failed);
  $('gen').disabled=false;$('stop').disabled=true;stats()};
 if($('retryFailedBtn'))$('retryFailedBtn').onclick=()=>{if(!genBusy)$('gen').onclick('retryFailed')};
+if($('regenIssuesBtn'))$('regenIssuesBtn').onclick=()=>{if(!genBusy)$('gen').onclick('regenIssues')};
 $('stop').onclick=()=>{stopped=true;if(ctl)ctl.abort();$('stop').disabled=true};
 (function(){
  const NOTIF_KEY='fam_notif_prefs';

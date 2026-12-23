@@ -2057,6 +2057,37 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .cp-lbl{font-size:10.5px;color:var(--mut);font-weight:700;margin-right:2px}
 .cp-b{padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3}
 .cp-b:hover{border-color:var(--cy)}
+.fa-qc100{margin:8px 0;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--card);display:grid;gap:7px}
+.fa-qc100.ok{border-color:var(--ok-bd,rgba(34,229,140,.45));background:linear-gradient(180deg,rgba(34,229,140,.08),transparent)}
+.fa-qc100.warn{border-color:var(--warn-bd,rgba(255,180,84,.45));background:linear-gradient(180deg,rgba(255,180,84,.08),transparent)}
+.fa-qc100.bad{border-color:var(--bad-bd,rgba(255,107,129,.5));background:linear-gradient(180deg,rgba(255,107,129,.09),transparent)}
+.fa-qc100-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fa-qc100-title{font-size:12px;font-weight:800;color:var(--txt);display:flex;align-items:center;gap:6px}
+.fa-qc100-tot{font-size:13px;font-weight:900;padding:2px 9px;border-radius:999px;font-variant-numeric:tabular-nums;border:1px solid currentColor}
+.fa-qc100.ok .fa-qc100-tot{color:var(--ok,#22e58c);background:rgba(34,229,140,.12)}
+.fa-qc100.warn .fa-qc100-tot{color:var(--warn,#ffb454);background:rgba(255,180,84,.12)}
+.fa-qc100.bad .fa-qc100-tot{color:var(--bad,#ff6b81);background:rgba(255,107,129,.12)}
+.fa-qc100-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+@media(max-width:480px){.fa-qc100-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fa-qc100-it{padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:3px;min-width:0}
+.fa-qc100-it-top{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;color:var(--mut);font-weight:700}
+.fa-qc100-it-top b{font-size:11px;font-variant-numeric:tabular-nums}
+.fa-qc100-it.ok b{color:var(--ok,#22e58c)}
+.fa-qc100-it.warn b{color:var(--warn,#ffb454)}
+.fa-qc100-it.bad b{color:var(--bad,#ff6b81)}
+.fa-qc100-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.fa-qc100-bar i{display:block;height:100%;border-radius:999px}
+.fa-qc100-it.ok .fa-qc100-bar i{background:var(--ok,#22e58c)}
+.fa-qc100-it.warn .fa-qc100-bar i{background:var(--warn,#ffb454)}
+.fa-qc100-it.bad .fa-qc100-bar i{background:var(--bad,#ff6b81)}
+.fa-qc-fail{margin:0;padding:6px 8px;border-radius:8px;background:rgba(255,107,129,.08);border:1px solid rgba(255,107,129,.28);font-size:10.5px;color:var(--txt);display:grid;gap:3px}
+.fa-qc-fail b{color:var(--bad,#ff6b81);font-size:10.5px}
+.fa-qc-fail small{color:var(--mut);font-size:10px}
+.fa-mp-sw{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;align-items:center}
+.fa-mp-sw-lbl{font-size:10.5px;color:var(--mut);font-weight:700;margin-right:2px}
+.fa-mp-btn{padding:3px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;line-height:1.3}
+.fa-mp-btn.on{border-color:var(--cy);background:rgba(0,229,255,.12);color:var(--cy,#00e5ff)}
+.fa-mp-meta{font-size:10.5px;color:var(--mut);padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 /* ===== Advanced Metadata System Upgrade Styles ===== */
 .adv-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}
 @media(max-width:480px){.adv-scores{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -4874,9 +4905,14 @@ img{-webkit-user-drag:none}
     <div class="uni-mode-lbl"><span>Metadata Generation Mode</span><small id="faGenModeHint">Detailed &amp; ranked</small></div>
     <div class="seg" id="faGenMode" style="margin:0"><button type="button" data-gm="standard">Standard</button><button type="button" data-gm="advanced" class="on">Advanced</button><button type="button" data-gm="professional">Professional</button></div>
    </div>
+   <div class="uni-mode-wrap" style="margin-top:8px">
+    <div class="uni-mode-lbl"><span>SEO Focus &amp; Uniqueness Style</span><small id="faMetaStyleHint">Balanced SEO + accuracy</small></div>
+    <div class="seg" id="faMetaStyle" style="margin:0;flex-wrap:wrap"><button type="button" data-ms="balanced" class="on">Balanced</button><button type="button" data-ms="buyer">Buyer SEO</button><button type="button" data-ms="literal">Ultra-Literal</button><button type="button" data-ms="unique">Unique Batch</button></div>
+   </div>
+   <div class="tg"><span>Auto 100/100 Quality Perfecter (Zero-Dup · Top-10 Lock)</span><input type="checkbox" class="sw" id="faAutoPerfect" checked></div>
    <div class="tg"><span>AI Self-Verification Pass (2-Stage Accuracy Check · slower)</span><input type="checkbox" class="sw" id="faVerifyOn"></div>
    <div class="tg"><span>Detailed Description Mode (Objects, Count &amp; Style)</span><input type="checkbox" class="sw" id="faDetDescOn" checked></div>
-   <div class="st">Off by default for 2× faster generation. Turn on (or choose Professional Mode) to run an extra Stage 2 image re-inspection pass.</div>
+   <div class="st">Automatically purifies keywords, guarantees unique titles &amp; description openers across batches, and runs Stage 2 verification if any issue remains.</div>
   </div>
   <label class="f" style="margin-top:10px">Custom Metadata Instruction</label><textarea id="cu" placeholder="Example: Titles must start with 'AI Generated'. Use short SEO titles. Keywords must be simple and popular."></textarea>
  </div>
@@ -4894,7 +4930,7 @@ img{-webkit-user-drag:none}
   
  </div>
  <div class="act" style="margin-top:10px"><button class="btn y" id="stop" disabled>Stop</button><button class="btn g" id="gen" disabled>Generate Metadata</button><button class="btn" id="seoBtn" type="button" disabled>SEO</button><button class="btn y sx" id="retryFailedBtn" type="button">🔄 Retry Failed (0)</button></div>
- <div class="act" id="faBatchFixRow" style="margin-top:10px"><button class="btn y" id="regenIssuesBtn" type="button" disabled title="Re-generate and fix title, description, tags, and all unverified/flagged keywords for items with issues">🔄 Regenerate (0)</button><span class="fac fac-p" id="unvStatusPill" title="Total unverified and flagged keywords across uploaded files">⚠️ Unverified <b id="facUnv">0</b> <i id="facUnvF"></i></span></div>
+ <div class="act" id="faBatchFixRow" style="margin-top:10px"><button class="btn y" id="regenIssuesBtn" type="button" disabled title="Re-generate and fix title, description, tags, and all unverified/flagged keywords for items with issues">🔄 Regenerate (0)</button><span class="fac fac-p" id="unvStatusPill" title="Total unverified and flagged keywords across uploaded files">⚠️ Unverified <b id="facUnv">0</b> <i id="facUnvF"></i></span><span class="fac fac-s sx" id="faAvgScorePill" title="Average internal AI quality score across finished files">🎯 Avg <b id="facAvg">0</b>/100</span></div>
  <div class="act" id="faCntRow" style="margin-top:10px"><span class="fac fac-u" title="Uploaded files">📁 Uploaded <b id="facU">0</b></span><span class="fac fac-p" title="Processing now (done / total)">⏳ Processing <b id="facP">0</b> <i id="facD">(0/0)</i></span><span class="fac fac-s" title="Successful">✅ Success <b id="facS">0</b></span><span class="fac fac-r" title="Rejected / failed">❌ Rejected <b id="facR">0</b></span><button class="btn r sx" id="metaRmDupBtn" type="button">🗑️ Remove Duplicates</button></div>
   
  <div class="act" style="margin-top:10px"><button class="btn" id="csv" disabled>Download CSV</button><button class="btn c" id="emb" disabled>Download Embedded File</button></div>
@@ -9706,25 +9742,81 @@ function stripTrademarks(str){
  return s.replace(/\s*,\s*,+/g,',').replace(/^[,\s]+|[,\s]+$/g,'').replace(/\s{2,}/g,' ').trim();
 }
 const RISK_PEOPLE_RX=/\b(?:person|people|woman|women|man|men|girl|boy|child|children|kid|kids|baby|toddler|infant|teenager|portrait|selfie|face|faces|crowd|model|athlete|doctor|nurse|teacher|student|chef|worker|businesswoman|businessman|couple|family|friends|bride|groom|elderly|senior|human)\b/gi;
-const RISK_NOFACE_RX=/\b(?:silhouette|back view|rear view|from behind|no face|unrecognizable|anonymous|headless|hand only|hands only|feet only|shadow|icon|symbol|cartoon|flat icon|clipart|diagram|infographic|stick figure)\b/i;
-const RISK_PROP_RX=/\b(?:building|architecture|house|home|villa|apartment|interior|living room|bedroom|kitchen|hotel|restaurant|cafe|museum|gallery|stadium|bridge|tower|skyscraper|palace|temple|mosque|church|cathedral|monument|landmark|eiffel|statue of liberty|colosseum|taj mahal|big ben|burj khalifa|golden gate|opera house|storefront|boutique|mall|office interior|billboard|signage|neon sign|street sign|license plate)\b/gi;
-const RISK_EDIT_RX=/\b(?:protest|rally|march|news event|election|celebrity|politician|concert|festival|sports event|marathon|parade|disaster|flood|wildfire|earthquake|crime|accident|police|military|courtroom|red carpet|press conference)\b/gi;
+const RISK_NOFACE_RX=/\b(?:silhouette|back view|rear view|from behind|no face|unrecognizable|anonymous|headless|hand only|hands only|feet only|shadow|icon|symbol|cartoon|flat icon|clipart|diagram|infographic|stick figure|line art|linework|sketch|outline|emblem|badge|crest)\b/i;
+const RISK_REAL_LANDMARK_RX=/\b(?:eiffel tower|eiffel|statue of liberty|colosseum|taj mahal|big ben|burj khalifa|golden gate bridge|golden gate|sydney opera house|opera house|louvre|empire state building|empire state|stonehenge|machu picchu|acropolis|parthenon|sagrada familia|notre dame|kremlin|white house|mount rushmore|hollywood sign|niagara falls|cn tower|tokyo tower|tower bridge|brooklyn bridge|petra|giza pyramids|great wall of china|kaaba|al-?aqsa|al-?masjid|blue mosque|hagia sophia|st\.?\s*peter'?s basilica|westminster abbey|buckingham palace|disneyland|disney world|times square|la scala)\b/gi;
+const RISK_PROP_RX=/\b(?:building|architecture|house|home|villa|apartment|interior|living room|bedroom|kitchen|hotel|restaurant|cafe|museum|gallery|stadium|bridge|tower|skyscraper|palace|temple|mosque|church|cathedral|monument|landmark|storefront|boutique|mall|office interior|billboard|signage|neon sign|street sign|license plate)\b/gi;
+const RISK_REAL_EDITORIAL_RX=/\b(?:protest|rally|news event|election|celebrity|politician|concert|sports event|marathon|parade|disaster|flood|wildfire|earthquake|crime|accident|police|military|courtroom|red carpet|press conference|olympics|world cup|super bowl)\b/gi;
+const RISK_FEST_RX=/\b(?:festival|ramadan|eid|christmas|holiday|carnival|celebration|diwali|halloween|easter|new year|valentine)\b/i;
+const RISK_NONPHOTO_ART_RX=/\b(?:vector|icon|symbol|silhouette|clipart|diagram|infographic|seamless pattern|pattern|illustration|illustrated|artwork|drawing|calligraphy|lettering|typography|emblem|crest|badge|line art|linework|sketch|watercolor|cartoon|comic|3d render|digital art|ornament|ornamental|monochrome|outline|motif|greeting card|poster|banner|stylized|abstract|fantasy|fictional|graphic design|template|decorative)\b/i;
 function analyzeCommercialRisks(x){
  const t=String(x.title||''),d=String(x.desc||''),k=String(x.kw||'');
- const anaTxt=x.analysis?[x.analysis.subject,x.analysis.action,x.analysis.scene,x.analysis.background,x.analysis.commercialContext,Array.isArray(x.analysis.objects)?x.analysis.objects.join(' '):x.analysis.objects].filter(Boolean).join(' '):'';
+ const ana=x.analysis||{};
+ const anaTxt=[ana.subject,ana.action,ana.scene,ana.background,ana.visualStyle,ana.artworkType,ana.commercialContext,Array.isArray(ana.objects)?ana.objects.join(' '):ana.objects].filter(Boolean).join(' ');
  const all=(t+' '+d+' '+k+' '+anaTxt).trim();
  if(!all)return[];
  const risks=[];
  const tmHits=[...new Set([...findTrademarks(t),...findTrademarks(d),...findTrademarks(k)])];
- if(tmHits.length)risks.push({type:'trademark',level:'high',title:'Trademark / Brand Term',detail:'Detected: '+tmHits.slice(0,5).join(', ')+(tmHits.length>5?'…':'')+'. Remove or submit as Editorial if allowed.',action:'fix_tm',actionLabel:'Remove Brands'});
+ if(tmHits.length){
+  risks.push({
+   type:'trademark',level:'high',title:'Trademark / Brand Term',
+   reason:'Matches known commercial brand/trademark terms that stock agencies restrict.',
+   detail:'Detected: '+tmHits.slice(0,5).join(', ')+(tmHits.length>5?'…':'')+'. Reason: Branded names or logos usually require brand clearance or Editorial use.',
+   action:'fix_tm',actionLabel:'Remove Brands'
+  });
+ }
+ const artType=String(ana.artworkType||'').toLowerCase();
+ const isExplicitPhoto=artType==='photograph'||(/\b(?:photo|photograph|realistic portrait|candid shot|dslr|street photography)\b/i.test(all)&&!/\b(?:illustration|vector|line art|emblem|calligraphy|lettering|typography|sketch|drawing|cartoon|clipart|3d render|fictional)\b/i.test(all));
+ const isNonPhotoArt=(artType&&artType!=='photograph'&&artType!=='photo')||(!isExplicitPhoto&&RISK_NONPHOTO_ART_RX.test(all))||ana.isFictionalArchitecture===true;
  const noFace=RISK_NOFACE_RX.test(all);
- const isFlatVec=/\b(?:vector|icon|symbol|silhouette|clipart|diagram|infographic|seamless pattern)\b/i.test(all)&&!/photo|photograph|realistic portrait/i.test(all);
  const pHits=[...new Set((all.match(RISK_PEOPLE_RX)||[]).map(w=>w.toLowerCase()))];
- if(pHits.length&&!noFace&&!isFlatVec)risks.push({type:'model',level:'warn',title:'Possible Recognizable Person',detail:'Terms: '+pHits.slice(0,4).join(', ')+'. Commercial stock usually needs a signed Model Release if faces are recognizable.',action:'release_model',actionLabel:'Model Release'});
- const prHits=[...new Set((all.match(RISK_PROP_RX)||[]).map(w=>w.toLowerCase()))];
- if(prHits.length&&!isFlatVec)risks.push({type:'property',level:'warn',title:'Possible Private Property / Landmark',detail:'Terms: '+prHits.slice(0,4).join(', ')+'. Check if a Property Release or Editorial status is required.',action:'release_prop',actionLabel:'Property Release'});
- const eHits=[...new Set((all.match(RISK_EDIT_RX)||[]).map(w=>w.toLowerCase()))];
- if(eHits.length)risks.push({type:'editorial',level:'warn',title:'Possible Editorial Subject',detail:'Terms: '+eHits.slice(0,4).join(', ')+'. Real-world events or public figures typically require Editorial use.',action:'none',actionLabel:''});
+ if(pHits.length&&!noFace&&!isNonPhotoArt){
+  risks.push({
+   type:'model',level:'warn',title:'Possible Recognizable Person',
+   reason:'Real photographs showing recognizable people typically require a signed Model Release.',
+   detail:'Terms: '+pHits.slice(0,4).join(', ')+'. Reason: Check if any real face or identifiable person is visible; commercial licensing requires a Model Release.',
+   action:'release_model',actionLabel:'Model Release'
+  });
+ }
+ // Always warn for famous real-world landmarks (even in illustrations), unless purely fictional
+ const lmHits=[...new Set((all.match(RISK_REAL_LANDMARK_RX)||[]).map(w=>w.toLowerCase()))];
+ if(lmHits.length){
+  risks.push({
+   type:'property',level:'high',title:'Recognizable Real Landmark / Property',
+   reason:'Specific real-world landmarks or protected architecture may require Property Release or Editorial submission.',
+   detail:'Landmark(s): '+lmHits.slice(0,4).join(', ')+'. Reason: Recognizable real locations are often restricted for commercial stock use.',
+   action:'release_prop',actionLabel:'Property Release'
+  });
+ }else{
+  // Generic architecture terms (e.g., mosque, building, house) ONLY warn for real-world photos, NOT fictional/stylized/emblem art
+  const prHits=[...new Set((all.match(RISK_PROP_RX)||[]).map(w=>w.toLowerCase()))];
+  if(prHits.length&&!isNonPhotoArt&&ana.isFictionalArchitecture!==true){
+   risks.push({
+    type:'property',level:'warn',title:'Possible Private Property',
+    reason:'Real photographs of distinctive private buildings/interiors may need a Property Release.',
+    detail:'Terms: '+prHits.slice(0,4).join(', ')+'. Reason: Confirm this is a real private property (stylized or fictional art rarely triggers release requirements).',
+    action:'release_prop',actionLabel:'Property Release'
+   });
+  }
+ }
+ // Editorial: strictly real-world news/events/celebrities — never false-flag decorative holiday/festival art
+ const eHits=[...new Set((all.match(RISK_REAL_EDITORIAL_RX)||[]).map(w=>w.toLowerCase()))];
+ if(eHits.length&&!isNonPhotoArt){
+  risks.push({
+   type:'editorial',level:'warn',title:'Possible Editorial Subject',
+   reason:'Real-world public events, news scenes, or public figures typically require Editorial-only submission.',
+   detail:'Terms: '+eHits.slice(0,4).join(', ')+'. Reason: Commercial buyers cannot use editorial event photography without proper clearance.',
+   action:'none',actionLabel:''
+  });
+ }else if(eHits.length&&isNonPhotoArt&&/\b(?:celebrity|politician|election|protest|news event)\b/i.test(eHits.join(' '))){
+  risks.push({
+   type:'editorial',level:'warn',title:'Possible Public Figure / Real Event Reference',
+   reason:'Depicting real public figures or news events may restrict commercial use even in artwork.',
+   detail:'Terms: '+eHits.slice(0,4).join(', ')+'. Reason: Verify this does not depict an identifiable real person or active news event.',
+   action:'none',actionLabel:''
+  });
+ }
+ // Note: decorative holiday/festival artwork (e.g., Ramadan, Eid, greeting emblems) is intentionally NOT flagged as editorial.
+ void RISK_FEST_RX;
  return risks;
 }
 function stemKw(w){
@@ -10009,15 +10101,31 @@ function validateMetadata(x){
 function scoreMetadata(x){return validateMetadata(x)}
 /* ===== Advanced Metadata System Upgrade: Analysis, Verification, Scoring & Auto-Correction ===== */
 const ADV_PREF_KEY='fam_adv_meta_prefs';
+const FA_STYLE_HINTS={balanced:'Balanced SEO + accuracy',buyer:'Buyer search intent & conversion',literal:'Strict pixel-only accuracy',unique:'Maximum batch uniqueness'};
+let faMetaStyle='balanced';
 function loadAdvPrefs(){
- try{const p=JSON.parse(localStorage.getItem(ADV_PREF_KEY)||'{}')||{};return{verify:p.verify===true,detDesc:p.detDesc!==false}}catch(_){return{verify:false,detDesc:true}}
+ try{const p=JSON.parse(localStorage.getItem(ADV_PREF_KEY)||'{}')||{};return{verify:p.verify===true,detDesc:p.detDesc!==false,autoPerfect:p.autoPerfect!==false,style:/^(balanced|buyer|literal|unique)$/.test(p.style||'')?p.style:'balanced'}}catch(_){return{verify:false,detDesc:true,autoPerfect:true,style:'balanced'}}
 }
 function saveAdvPrefs(p){try{localStorage.setItem(ADV_PREF_KEY,JSON.stringify(p))}catch(_){}}
 (function(){
  const p=loadAdvPrefs();
- const v=$('faVerifyOn'),d=$('faDetDescOn');
- if(v){v.checked=!!p.verify;v.addEventListener('change',()=>saveAdvPrefs({verify:!!v.checked,detDesc:d?!!d.checked:true}))}
- if(d){d.checked=!!p.detDesc;d.addEventListener('change',()=>saveAdvPrefs({verify:v?!!v.checked:false,detDesc:!!d.checked}))}
+ faMetaStyle=p.style||'balanced';
+ const v=$('faVerifyOn'),d=$('faDetDescOn'),ap=$('faAutoPerfect'),ms=$('faMetaStyle'),mh=$('faMetaStyleHint');
+ const persist=()=>saveAdvPrefs({verify:v?!!v.checked:false,detDesc:d?!!d.checked:true,autoPerfect:ap?!!ap.checked:true,style:faMetaStyle});
+ if(v){v.checked=!!p.verify;v.addEventListener('change',persist)}
+ if(d){d.checked=!!p.detDesc;d.addEventListener('change',persist)}
+ if(ap){ap.checked=p.autoPerfect!==false;ap.addEventListener('change',persist)}
+ if(ms){
+  ms.querySelectorAll('button[data-ms]').forEach(btn=>btn.classList.toggle('on',btn.dataset.ms===faMetaStyle));
+  if(mh)mh.textContent=FA_STYLE_HINTS[faMetaStyle]||FA_STYLE_HINTS.balanced;
+  ms.addEventListener('click',e=>{
+   const b=e.target.closest('button[data-ms]');if(!b)return;
+   faMetaStyle=b.dataset.ms||'balanced';
+   ms.querySelectorAll('button[data-ms]').forEach(btn=>btn.classList.toggle('on',btn===b));
+   if(mh)mh.textContent=FA_STYLE_HINTS[faMetaStyle]||FA_STYLE_HINTS.balanced;
+   persist();
+  });
+ }
 })();
 const ADV_KW_CATS=[
  ['main','Main Keywords'],
@@ -10209,35 +10317,35 @@ function advKwAnalyze(allKws,rawScores,x){
    reason='Directly visible in image pixels';
   }else if(inDirect){
    tier='direct';
-   score=Math.min(98,85+(inTitle?6:0)+(inDesc?4:0));
+   score=Math.min(100,90+(inTitle?6:0)+(inDesc?4:0));
    reason='Matched to visible object, color, or style';
   }else if(aiEntry&&aiEntry.tier==='direct'){
    tier='direct';
-   score=aiEntry.score||88;
+   score=Math.min(100,Math.max(90,aiEntry.score||92));
    reason=aiEntry.reason||'Verified directly in Stage 2 AI audit';
   }else if(inTitle||inDesc){
    tier='direct';
-   score=Math.min(95,84+(inTitle?6:0)+(inDesc?4:0));
+   score=Math.min(100,88+(inTitle?6:0)+(inDesc?6:0));
    reason='Directly described in title/description';
   }else if(aiEntry&&aiEntry.tier==='context'){
    tier='context';
-   score=Math.min(90,aiEntry.score||80);
+   score=Math.min(96,Math.max(84,aiEntry.score||86));
    reason=aiEntry.reason||'Contextual relevance verified in Stage 2';
   }else if(inSyn){
    tier='context';
-   score=Math.min(88,78+(typeof rawMap[lo]==='number'?Math.round((rawMap[lo]-60)*0.25):0)+(idx<15?4:0));
+   score=Math.min(95,84+(typeof rawMap[lo]==='number'?Math.round((rawMap[lo]-60)*0.25):0)+(idx<15?4:0));
    reason='Closely related visual concept/synonym';
   }else if(isCommOrInd||(isStyleOrColor&&(inCtx||inSyn))||ADV_STYLE_RX.test(lo)){
    tier='context';
-   score=Math.min(86,74+(inCtx?6:0)+(ADV_STYLE_RX.test(lo)?2:0));
+   score=Math.min(94,82+(inCtx?6:0)+(ADV_STYLE_RX.test(lo)?4:0));
    reason=isCommOrInd?'Relevant commercial/industry use-case':(ADV_STYLE_RX.test(lo)?'Accurate aesthetic/style descriptor':'Supported by composition/context');
   }else if(inCtx){
    tier='context';
-   score=Math.min(82,70+(typeof rawMap[lo]==='number'?Math.round((rawMap[lo]-50)*0.2):0));
+   score=Math.min(92,80+(typeof rawMap[lo]==='number'?Math.round((rawMap[lo]-50)*0.2):0));
    reason='Mentioned in description/context';
   }else if(typeof rawMap[lo]==='number'&&rawMap[lo]>=62){
    tier='context';
-   score=Math.min(82,Math.round(rawMap[lo]*0.9));
+   score=Math.min(90,Math.round(rawMap[lo]*0.95));
    reason='High AI visual relevance score';
   }else{
    tier='unverified';
@@ -10245,9 +10353,9 @@ function advKwAnalyze(allKws,rawScores,x){
    reason='No visual evidence in analysis, title, or description';
   }
   if(aiEntry&&typeof aiEntry.score==='number'&&tier!=='flagged'&&!isAiAllowedKw){
-   score=Math.max(15,Math.min(100,Math.round(score*0.5+aiEntry.score*0.5)));
+   score=Math.max(15,Math.min(100,Math.round(score*0.55+aiEntry.score*0.45)));
   }else if(typeof rawMap[lo]==='number'&&tier!=='flagged'&&tier!=='unverified'&&!isAiAllowedKw){
-   score=Math.max(20,Math.min(100,Math.round(score*0.7+rawMap[lo]*0.3)));
+   score=Math.max(20,Math.min(100,Math.round(score*0.75+rawMap[lo]*0.25)));
   }
   if(tier==='direct')directCount++;
   else if(tier==='context')contextCount++;
@@ -10579,16 +10687,20 @@ function advRunLocalVerification(x){
  const descChk=mc.checks.find(c=>c.key==='desc');
  let titleScore=t?Math.max(20,Math.min(100,(titleChk&&titleChk.status==='ok'?96:72)+(wordCount(t)>=4?4:0)-(mc.stuffedTitle?16:0)-(mc.tmHits.length&&findTrademarks(t).length?35:0)-(mc.dupTitleBatch?12:0))):0;
  let descQualityBase=d?Math.max(20,Math.min(100,(descChk&&descChk.status==='ok'?94:72)-(mc.genericHits.length*9)-(dupRefs.some(r=>r.startsWith('Repeated sentence'))?14:0)+(d.split(/\s+/).length>=12?6:0))):0;
- let descScore=d?Math.max(15,Math.min(100,Math.round(descQualityBase*0.40+(descAudit.total?descAudit.pct:95)*0.60)-(descAudit.mismatch*16)-((descAudit.scoreUncertain!=null?descAudit.scoreUncertain:descAudit.uncertain)*1))):0;
+ let descScore=d?Math.max(15,Math.min(100,Math.round(descQualityBase*0.45+(descAudit.total?descAudit.pct:100)*0.55)-(descAudit.mismatch*16)-((descAudit.mismatch===0&&descAudit.pct>=90)?0:((descAudit.scoreUncertain!=null?descAudit.scoreUncertain:descAudit.uncertain)*1)))):0;
  const kwVals=Object.values(kwScores);
  let kwScore=kws.length?(kwVals.length?Math.round(kwVals.reduce((a,b)=>a+b,0)/kwVals.length):75):0;
  const unvRatio=kws.length?kwAudit.unverifiedCount/kws.length:0;
  kwScore=Math.max(15,Math.min(100,kwScore-(kwAudit.flaggedCount*6)-Math.min(18,Math.round(unvRatio*22))-(mc.dupCount*4)-(kwAudit.top10Total>=5&&kwAudit.top10Grounded<Math.ceil(kwAudit.top10Total*0.8)?6:0)));
- if(kws.length&&kwAudit.flaggedCount===0&&kwAudit.unverifiedCount===0&&mc.dupCount===0&&kwAudit.top10Grounded>=Math.min(8,kwAudit.top10Total))kwScore=Math.max(kwScore,92);
- let visualScore=Math.max(20,Math.min(100,86+(ana.subject?4:0)+(ana.visualStyle?4:0)+(ana.background?3:0)+(detTotal?3:0)-(missingObjs.length*4)-(descAudit.mismatch*10)-(countCheck.status==='ok'?0:12)-((mc.uncertainLeaks||[]).length*8)));
+ if(kws.length&&kwAudit.flaggedCount===0&&kwAudit.unverifiedCount===0&&mc.dupCount===0&&kwAudit.top10Grounded===kwAudit.top10Total){
+  const directBonus=Math.round((kwAudit.directCount/Math.max(1,kws.length))*10);
+  kwScore=Math.min(100,Math.max(kwScore,92+directBonus));
+ }
+ const hasVisualDetail=Boolean(detTotal||ana.composition||(Array.isArray(ana.objects)&&ana.objects.length));
+ let visualScore=Math.max(20,Math.min(100,86+(ana.subject?4:0)+(ana.visualStyle?4:0)+(ana.background?3:0)+(hasVisualDetail?3:0)-(missingObjs.length*4)-(descAudit.mismatch*10)-(countCheck.status==='ok'?0:12)-((mc.uncertainLeaks||[]).length*8)));
  const overlapTD=(t&&d)?textOverlap(t,d):0;
  const top10Match=mc.top10.length?mc.top10.filter(k=>normTokens(k).some(tk=>refToks.has(tk))).length/mc.top10.length:0;
- let consScore=Math.max(20,Math.min(100,Math.round(70+overlapTD*16+top10Match*16)-(dupRefs.length*5)-(kwAudit.flaggedCount*5)-Math.min(12,Math.round(unvRatio*14))-(descAudit.mismatch*8)-(countCheck.status==='ok'?0:10)));
+ let consScore=Math.max(20,Math.min(100,Math.round(70+Math.min(1,overlapTD/0.42)*14+top10Match*16)-(dupRefs.length*5)-(kwAudit.flaggedCount*5)-Math.min(12,Math.round(unvRatio*14))-(descAudit.mismatch*8)-(countCheck.status==='ok'?0:10)));
  if(aiV&&aiV.scores&&!aiV.reconciled){
   const blend=(loc,ai)=>{const n=Number(ai);return(isFinite(n)&&n>0)?Math.max(10,Math.min(100,Math.round(loc*0.55+n*0.45))):loc};
   titleScore=blend(titleScore,aiV.scores.title_accuracy);
@@ -10627,7 +10739,7 @@ function advRunLocalVerification(x){
  const kwOrdering=kws.length?Math.max(20,Math.min(100,Math.round((kwAudit.top10Grounded/_top10Den)*60+(_top10Prio/_top10Den)*40))):0;
  const kwAccuracy=kws.length?Math.max(15,Math.min(100,Math.round(((kwAudit.directCount+kwAudit.contextCount*0.85)/kws.length)*100)-(kwAudit.flaggedCount*8)-(unsupSeason.length*5))):0;
  const dupScore=Math.max(15,Math.min(100,100-(mc.dupCount*12)-(dupRefs.length*10)-(mc.dupTitleBatch?18:0)-(mc.dupKwBatch?15:0)));
- const catAccuracy=x.cat?(CATS.some(c=>c.toLowerCase()===String(x.cat).toLowerCase())?96:72):(mc.mpRule.reqCat?35:70);
+ const catAccuracy=x.cat?(CATS.some(c=>c.toLowerCase()===String(x.cat).toLowerCase())?100:72):(mc.mpRule.reqCat?35:70);
  const suggestions=[];
  if(titleReadability<85)suggestions.push('Make the title concise, natural, and free of repeated words.');
  if(descDetail<80)suggestions.push('Add more visible details (subject, colors, style, composition, background) to the description.');
@@ -10636,6 +10748,7 @@ function advRunLocalVerification(x){
  if(mc.dupCount>0||dupRefs.length>0)suggestions.push('Remove duplicate keywords or repetitive phrasing.');
  if(!x.cat&&mc.mpRule.reqCat)suggestions.push(`Select a valid category for ${mc.mpRule.label}.`);
  if(unsupSeason.length)suggestions.push(`Verify seasonal keyword(s): ${unsupSeason.slice(0,3).join(', ')}.`);
+ const qc100=faComputeQc100(x,{titleScore,titleReadability,descScore,descDetail,kwScore,kwDiversity,kwOrdering,kwAccuracy,dupScore,visualScore,consScore,catAccuracy,overall,kwAudit,descAudit,dupRefs,issues,unsupSeason,countCheck,missingObjs,suggestions},mc);
  return{
   scores:{
    titleAccuracy:titleScore,
@@ -10652,6 +10765,7 @@ function advRunLocalVerification(x){
    categoryAccuracy:catAccuracy,
    overall
   },
+  qc100,
   suggestions,
   kwScores,
   kwMeta,
@@ -10671,6 +10785,141 @@ function advRunLocalVerification(x){
   suggestedFix:(aiV&&aiV.corrections)||null,
   metaCheck:mc
  };
+}
+const FA_GRAMMAR_TYPOS=Object.assign({},typeof FA_KW_TYPOS==='object'?FA_KW_TYPOS:{},{teh:'the',recieve:'receive',seperate:'separate',occured:'occurred',definately:'definitely',enviroment:'environment',goverment:'government',profesional:'professional',architecure:'architecture',architechture:'architecture',caligraphy:'calligraphy',calligaphy:'calligraphy',ramdan:'ramadan',ramadn:'ramadan',ornamet:'ornament',symetry:'symmetry',symetrical:'symmetrical',geometic:'geometric',pattrn:'pattern',textur:'texture',colr:'color',bckground:'background',shaddow:'shadow',hightlight:'highlight',photograh:'photograph',portait:'portrait',ilustrator:'illustrator'});
+const FA_DANGLING_END_RX=/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into|using|featuring|showing|near|over|under|between|through|without|as|via|per|v|w|b|c|d|e|f|g|h|j|k|l|m|n|p|q|r|s|t|u|x|y|z)$/i;
+function faCheckSpellingGrammar(txt){
+ const s=String(txt||'').trim();
+ if(!s)return[];
+ const out=[];
+ const words=s.match(/[A-Za-z]+/g)||[];
+ const badTypos=[];
+ words.forEach(w=>{const lo=w.toLowerCase();if(FA_GRAMMAR_TYPOS[lo]&&FA_GRAMMAR_TYPOS[lo]!==lo&&!badTypos.includes(lo))badTypos.push(lo)});
+ if(badTypos.length)out.push({type:'spelling',msg:`Possible typo(s): ${badTypos.slice(0,4).map(w=>`"${w}" → "${FA_GRAMMAR_TYPOS[w]}"`).join(', ')}`});
+ const rep=s.match(/\b([a-z]{3,})\s+\1\b/i);
+ if(rep)out.push({type:'grammar',msg:`Repeated adjacent word: "${rep[1]} ${rep[1]}"`});
+ if(/\s{2,}|\.\.|,,|,\./.test(s))out.push({type:'grammar',msg:'Extra spaces or double punctuation detected'});
+ const qCnt=(s.match(/"/g)||[]).length;
+ if(qCnt%2===1)out.push({type:'grammar',msg:'Unclosed quotation mark'});
+ const opP=(s.match(/\(/g)||[]).length,clP=(s.match(/\)/g)||[]).length;
+ if(opP!==clP)out.push({type:'grammar',msg:'Unmatched parenthesis'});
+ if(FA_DANGLING_END_RX.test(s.replace(/[.!?]+$/,'')))out.push({type:'incomplete',msg:'Ends with a dangling or cut-off word'});
+ return out;
+}
+function faRepairSpellingGrammar(txt){
+ let s=String(txt||'');
+ if(!s)return s;
+ s=s.replace(/\b([A-Za-z]+)\b/g,m=>{
+  const lo=m.toLowerCase();
+  const rep=FA_GRAMMAR_TYPOS[lo];
+  if(!rep||rep===lo)return m;
+  return m[0]===m[0].toUpperCase()?rep.charAt(0).toUpperCase()+rep.slice(1):rep;
+ });
+ s=s.replace(/\b([a-z]{3,})\s+\1\b/gi,'$1').replace(/\s{2,}/g,' ').replace(/\.\.+/g,'.').replace(/,\s*,+/g,',').replace(/,\./g,'.').trim();
+ return s;
+}
+function faComputeQc100(x,m,mc){
+ const t=String(x.title||'').trim(),d=String(x.desc||'').trim(),kws=list(x.kw||'');
+ const ana=x.analysis||{};
+ const rule=(mc&&mc.mpRule)||getMpRule(plat);
+ const tIssues=faCheckSpellingGrammar(t);
+ const dIssues=faCheckSpellingGrammar(d);
+ const failedChecks=[];
+ const tips=[...(m.suggestions||[])];
+ const addFail=(area,reason,fix)=>{failedChecks.push({area,reason});if(fix&&!tips.includes(fix))tips.push(fix)};
+ // 1. Visual Quality (0–25)
+ let visualQuality=25;
+ const qm=ana.qualityMetrics||null;
+ const aiDet=ana.aiDetection||null;
+ if(x.qaTech){
+  if(x.qaTech.mp>0&&x.qaTech.mp<4){visualQuality-=7;addFail('Visual Quality',`Low resolution (${x.qaTech.mp} MP < 4 MP minimum).`,'Upscale or upload a higher-resolution source file.')}
+  if(x.qaTech.blurVar<45){visualQuality-=8;addFail('Visual Quality',`Soft focus or motion blur detected (sharpness ${x.qaTech.blurVar}).`,'Inspect sharpness at 100% zoom before submitting.')}
+  else if(x.qaTech.blurVar<95){visualQuality-=3;addFail('Visual Quality',`Slightly soft focus (sharpness ${x.qaTech.blurVar}).`,'Verify subject edges are crisp.')}
+  if(x.qaTech.clipHi>22){visualQuality-=3;addFail('Visual Quality',`Blown highlights (${x.qaTech.clipHi}%).`,'Recover highlights if possible.')}
+  if(x.qaTech.clipLo>25){visualQuality-=3;addFail('Visual Quality',`Crushed dark shadows (${x.qaTech.clipLo}%).`,'Lift dark shadows slightly.')}
+  if(x.qaTech.noise>18){visualQuality-=3;addFail('Visual Quality',`High noise/grain detected (${x.qaTech.noise}).`,'Apply subtle noise reduction.')}
+ }else if(!ana.visualStyle&&!ana.composition){
+  visualQuality-=4;
+ }
+ if(aiDet&&Array.isArray(aiDet.artifactsDetected)&&aiDet.artifactsDetected.length){
+  const pen=Math.min(8,aiDet.artifactsDetected.length*4);
+  visualQuality-=pen;
+  addFail('Visual Quality',`Possible AI visual artifact(s): ${aiDet.artifactsDetected.slice(0,3).join(', ')}.`,'Inspect and clean up artifacts before marketplace upload.');
+ }
+ if(qm&&Array.isArray(qm.visualDefects)&&qm.visualDefects.length){
+  visualQuality-=Math.min(6,qm.visualDefects.length*3);
+  addFail('Visual Quality',`Detected visual defect(s): ${qm.visualDefects.slice(0,3).join(', ')}.`,'Clean up visible defects or choose a sharper image.');
+ }
+ if(!ana.composition&&!ana.background)visualQuality-=1;
+ visualQuality=Math.max(0,Math.min(25,Math.round(visualQuality)));
+ // 2. Title Quality (0–15)
+ let titleQuality=t?15:0;
+ if(!t){addFail('Title Quality','Missing title.','Generate or enter a complete descriptive title.')}
+ else{
+  if(tIssues.some(i=>i.type==='incomplete')){titleQuality-=4;addFail('Title Quality','Title ends with a cut-off or dangling word.', 'Click "Fix Metadata Automatically" to complete the title cleanly.')}
+  if(tIssues.some(i=>i.type==='spelling'||i.type==='grammar')){titleQuality-=2;addFail('Title Quality',tIssues.map(i=>i.msg).join('; '),'Fix spelling/grammar issues in the title.')}
+  if(mc.stuffedTitle){titleQuality-=4;addFail('Title Quality','Title appears keyword-stuffed or repetitive.','Write a natural descriptive phrase.')}
+  if(mc.tmHits&&findTrademarks(t).length){titleQuality-=6;addFail('Title Quality','Title contains trademark/brand terms.','Remove brand names for commercial stock.')}
+  if(mc.dupTitleBatch){titleQuality-=3;addFail('Title Quality','Title duplicates another image in this batch.','Differentiate using visible details.')}
+  if(plat==='adobe'&&tlUnit==='chars'&&t.length>70){titleQuality-=2;addFail('Title Quality',`Adobe title length (${t.length} chars) exceeds ideal 70 chars.`,'Shorten title to 70 chars or fewer.')}
+  if(t.length>rule.titleMax){titleQuality-=3;addFail('Title Quality',`Title exceeds ${rule.label} limit (${t.length}/${rule.titleMax}).`,'Trim title to fit marketplace limit.')}
+  if(wordCount(t)<rule.titleMinWords){titleQuality-=3;addFail('Title Quality',`Title is too short (${wordCount(t)} words).`,'Describe the main subject and key visible detail.')}
+ }
+ titleQuality=Math.max(0,Math.min(15,Math.round(titleQuality)));
+ // 3. Description Quality (0–15)
+ let descriptionQuality=d?15:0;
+ if(!d){addFail('Description Quality','Missing description.','Generate a pixel-accurate natural description.')}
+ else{
+  if(dIssues.some(i=>i.type==='spelling'||i.type==='grammar')){descriptionQuality-=2;addFail('Description Quality',dIssues.filter(i=>i.type!=='incomplete').map(i=>i.msg).join('; '),'Fix spelling or punctuation errors in the description.')}
+  if(mc.genericHits&&mc.genericHits.length){descriptionQuality-=3;addFail('Description Quality','Contains generic promotional fluff.','Replace hype phrases with visible factual details.')}
+  if(m.dupRefs&&m.dupRefs.some(r=>r.startsWith('Repeated sentence'))){descriptionQuality-=3;addFail('Description Quality','Contains repeated phrases/sentences.','Trim duplicate phrasing.')}
+  if(wordCount(d)<rule.descMinWords){descriptionQuality-=4;addFail('Description Quality',`Description is too short (${wordCount(d)} words).`,'Include composition, colors, style, background, and purpose.')}
+  if(d.length>rule.descMax){descriptionQuality-=2;addFail('Description Quality',`Description exceeds ${rule.label} limit (${d.length}/${rule.descMax}).`,'Shorten description to fit marketplace limits.')}
+  const hasAiTxt=/\b(?:ai[- ]?generated|generated (?:by|with) ai|artificial intelligence)\b/i.test(d);
+  if(!isAiAllowedPlat(plat)&&hasAiTxt){descriptionQuality-=4;addFail('Description Quality',`${rule.label} prohibits AI mentions in description.`,'Remove AI mentions for this marketplace.')}
+  if(wantsAiDisclosure(plat)&&!hasAiTxt){descriptionQuality-=2;addFail('Description Quality','AI disclosure is enabled but missing from description.','Click "Fix Metadata Automatically" to add disclosure.')}
+ }
+ descriptionQuality=Math.max(0,Math.min(15,Math.round(descriptionQuality)));
+ // 4. Keyword Relevance (0–20) — never penalize <49 when all kept keywords are grounded & clean!
+ let keywordRelevance=kws.length?20:0;
+ if(!kws.length){addFail('Keyword Relevance','No keywords generated.','Generate relevant keywords for this image.')}
+ else{
+  if(kws.length>rule.kwMax){keywordRelevance-=3;addFail('Keyword Relevance',`Too many keywords (${kws.length}/${rule.kwMax} max for ${rule.label}).`,'Cap keywords to marketplace max.')}
+  else if(kws.length<rule.kwMin){keywordRelevance-=5;addFail('Keyword Relevance',`Too few keywords (${kws.length} < ${rule.kwMin} min).`,'Add clearly visible subject/style keywords.')}
+  if(m.kwAudit&&m.kwAudit.flaggedCount>0){keywordRelevance-=Math.min(8,m.kwAudit.flaggedCount*3);addFail('Keyword Relevance',`${m.kwAudit.flaggedCount} flagged/weak/unsupported keyword(s).`,'Remove flagged keywords or auto-fix.')}
+  if(m.kwAudit&&m.kwAudit.unverifiedCount>0){keywordRelevance-=Math.min(6,Math.ceil(m.kwAudit.unverifiedCount*1.2));addFail('Keyword Relevance',`${m.kwAudit.unverifiedCount} keyword(s) lack clear visible evidence.`,'Review or remove unverified terms.')}
+  if(mc.dupCount>0){keywordRelevance-=Math.min(4,mc.dupCount*2);addFail('Keyword Relevance',`${mc.dupCount} duplicate keyword(s) detected.`,'Click "Remove Dups" to deduplicate.')}
+  if(m.kwAudit&&m.kwAudit.top10Total>=5&&m.kwAudit.top10Grounded<Math.ceil(m.kwAudit.top10Total*0.8)){keywordRelevance-=3;addFail('Keyword Relevance',`Top 10 priority check: ${m.kwAudit.top10Grounded}/${m.kwAudit.top10Total} grounded.`,'Click "Sort Top 10" to prioritize main subjects.')}
+  if(m.unsupSeason&&m.unsupSeason.length){keywordRelevance-=2;addFail('Keyword Relevance',`Possibly unsupported seasonal keyword(s): ${m.unsupSeason.slice(0,3).join(', ')}.`,'Remove seasonal words not visibly present.')}
+  const kwSpell=kws.filter(k=>k.split(/\s+/).some(w=>FA_GRAMMAR_TYPOS[w.toLowerCase()]&&FA_GRAMMAR_TYPOS[w.toLowerCase()]!==w.toLowerCase()));
+  if(kwSpell.length){keywordRelevance-=2;addFail('Keyword Relevance',`Keyword spelling issue(s): ${kwSpell.slice(0,3).join(', ')}.`,'Fix spelling typos automatically.')}
+ }
+ keywordRelevance=Math.max(0,Math.min(20,Math.round(keywordRelevance)));
+ // 5. Visual Accuracy (0–15)
+ let visualAccuracy=15;
+ if(m.descAudit&&m.descAudit.mismatch>0){visualAccuracy-=Math.min(9,m.descAudit.mismatch*4);addFail('Visual Accuracy',`${m.descAudit.mismatch} description claim(s) conflict with visible pixels.`,'Re-verify description against image pixels.')}
+ if(m.countCheck&&m.countCheck.status!=='ok'){visualAccuracy-=4;addFail('Visual Accuracy',m.countCheck.note||'Object count mismatch.','Align exact count across title and description.')}
+ if(mc.uncertainLeaks&&mc.uncertainLeaks.length){visualAccuracy-=Math.min(5,mc.uncertainLeaks.length*2);addFail('Visual Accuracy',`Uncertain detail(s) included as facts: ${mc.uncertainLeaks.slice(0,3).join(', ')}.`,'Remove unconfirmed claims.')}
+ if(m.missingObjs&&m.missingObjs.length>1){visualAccuracy-=2;addFail('Visual Accuracy',`Visible object(s) omitted: ${m.missingObjs.slice(0,3).join(', ')}.`,'Include primary visible objects in description or keywords.')}
+ const ta=ana.textAudit||null;
+ if(ta&&ta.hasText&&(ta.spellingOk===false||ta.readable===false||(Array.isArray(ta.issues)&&ta.issues.length))){
+  visualAccuracy-=3;
+  addFail('Visual Accuracy',`Text/typography issue detected${ta.issues&&ta.issues.length?': '+ta.issues.slice(0,2).join(', '):' (readability/spelling)'}.`,'Inspect embedded text carefully before upload.');
+ }
+ visualAccuracy=Math.max(0,Math.min(15,Math.round(visualAccuracy)));
+ // 6. Metadata Consistency (0–10)
+ let metadataConsistency=10;
+ const tdOv=(t&&d)?textOverlap(t,d):0;
+ if(t&&d&&tdOv<0.22&&wordCount(d)>=6){metadataConsistency-=3;addFail('Metadata Consistency','Title and description share very few core terms.','Align main subject across title and description.')}
+ if(!x.cat&&rule.reqCat){metadataConsistency-=3;addFail('Metadata Consistency',`Missing required category for ${rule.label}.`,'Select a valid marketplace category.')}
+ else if(x.cat&&!CATS.some(c=>c.toLowerCase()===String(x.cat).toLowerCase())){metadataConsistency-=2;addFail('Metadata Consistency','Category does not match official list.','Choose a standard marketplace category.')}
+ if(m.dupRefs&&m.dupRefs.length){metadataConsistency-=Math.min(3,m.dupRefs.length*1.5);addFail('Metadata Consistency',m.dupRefs[0],'Eliminate repeated text patterns.')}
+ const riskHigh=(mc.risks||[]).filter(rk=>rk.level==='high').length;
+ if(riskHigh>0){metadataConsistency-=2;addFail('Metadata Consistency',`${riskHigh} high commercial/copyright risk warning(s).`,'Review risk alert or click Clear Image.')}
+ metadataConsistency=Math.max(0,Math.min(10,Math.round(metadataConsistency)));
+ const total=Math.max(0,Math.min(100,visualQuality+titleQuality+descriptionQuality+keywordRelevance+visualAccuracy+metadataConsistency));
+ const status=total>=85?'ok':(total>=65?'warn':'bad');
+ return{visualQuality,titleQuality,descriptionQuality,keywordRelevance,visualAccuracy,metadataConsistency,total,status,failedChecks,suggestions:tips.slice(0,8),spellingIssues:[...tIssues,...dIssues]};
 }
 function advFixCountInText(txt,verifiedCount){
  const s=String(txt||'');
@@ -10739,18 +10988,18 @@ function advApplyAutoFix(x,customFix){
    if(aFixed!==x.analysis.arrangement){x.analysis.arrangement=aFixed;notes.push('count→'+detTotal+' (arrangement)')}
   }
  }
- // Always run deterministic hygiene, grammar repair & marketplace policy cleanup
- x.title=titleClean(x.title);
+ // Always run deterministic hygiene, spelling/grammar repair & marketplace policy cleanup
+ x.title=titleClean(faRepairSpellingGrammar(x.title));
  if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
-  x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
+  x.title=titleClean(cut(x.title,70));
  }
- x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
+ x.desc=cleanDescription(faRepairSpellingGrammar(x.desc),x.title,$('dl').value,dlUnit);
  const det=prioritizeKeywords(x.kw,x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts);
  x.kw=det.list.join(', ');
  if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
  applyAiPolicyToItem(x,plat);
  // Final grammar sweep so media-type + AI disclosure concatenation never leaves broken fragments
- x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
+ x.desc=cleanDescription(faRepairSpellingGrammar(x.desc),x.title,$('dl').value,dlUnit);
  x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
  const changed=prev.title!==x.title||prev.desc!==x.desc||prev.kw!==x.kw;
  if(changed&&!x.autoFixSnapshot)x.autoFixSnapshot=prev;
@@ -10847,9 +11096,10 @@ Rules:
 - COUNT CONSISTENCY: for grid/set/pack images, FIRST count rows × columns carefully and confirm exact total_count. Ensure title, description, arrangement, and object_counts ALL state the exact same count (never "twelve" or "two columns of six" when total is 20!).
 - KEYWORD_AUDIT: evaluate EVERY keyword accurately. Use tier="direct" (literally visible), "context" (legitimate SEO synonym, aesthetic/style descriptor such as ornate/flourish/vintage/classic/retro/elegant/antique/monochrome/borders/pattern/structural, taxonomy, or commercial/industry use tied to asset), or "unsupported" (genuinely absent object, brand/TM, spam, or contradicts media type). NEVER mark strong commercial/aesthetic stock SEO keywords as unsupported.
 - AI DISCLOSURE COMPLIANCE: ${wantsAiDisclosure(plat)?'AI disclosure is ENABLED — NEVER mark "ai", "ai generated", or "AI-generated image/artwork/vector." as unsupported, prohibited, or mismatch!':'AI disclosure is OFF — flag any AI mentions.'}
+- SMART AUDIT: Distinguish fictional/stylized illustrations & emblems from real-world properties (do NOT flag decorative Ramadan/Eid/holiday emblems as real property/editorial). Check embedded text readability/spelling and AI visual artifacts.
 - MEDIA TYPE COMPLIANCE: flag keywords/claims that contradict the selected media type and fix them in corrections. When rewriting a description sentence to remove prohibited media terms, ALWAYS rewrite the full clause into smooth natural English — NEVER leave broken fragments like "rendered in."! ${mtPolV&&mtPolV.key==='photo'?'CRITICAL FOR PHOTO MODE: If the image is flat/line-art/monochrome/diagram-like, NEVER write "studio photograph" or "realistic photograph" — AND NEVER propose prohibited words like "illustration", "line art", "vector", or "graphic" in corrections/wrong_names! Rewrite offending camera wording neutrally to "high-contrast image" or "detailed monochrome image".':''}
 - Set corrections.apply=true ONLY when you found real factual/media-type/count/color/style/missing-object/unsupported-keyword errors and have high confidence.
-- When corrections.apply=true, provide clean factually accurate, grammatically complete title, description (removing every unsupported claim with smooth wording), and ranked unique keywords (<= ${kn}).
+- When corrections.apply=true, provide clean factually accurate, grammatically complete title (no dangling/cut-off ending), description (removing every unsupported claim with smooth wording), and ranked unique keywords (<= ${kn}, NEVER pad with irrelevant terms).
 - Score honestly (0-100) as realistic AI estimates — give 95-100 when genuinely accurate, verified, and marketplace-ready; never inflate scores if real errors exist.`;
  try{
   let out,v;
@@ -10967,11 +11217,25 @@ function titleClean(t){
  if(segs.length>=4)t=segs.slice(0,3).join(' ')+' '+segs.slice(3,5).join(' ');
  if($('ntOn').checked)list($('nt').value).forEach(w=>{t=t.replace(new RegExp('\\b'+rxEsc(w)+'\\b','gi'),'')});
  t=stripTrademarks(t).replace(/\b([a-z]{3,})\s+\1\b/gi,'$1').replace(/[,;:\-]+$/,'').replace(/\s+/g,' ').trim();
+ // Repair unclosed quotes/parens
+ if(((t.match(/"/g)||[]).length)%2===1)t=t.replace(/"/g,'').trim();
+ if((t.match(/\(/g)||[]).length!==(t.match(/\)/g)||[]).length)t=t.replace(/[()]/g,'').trim();
  const rule=getMpRule(plat),userLim=Math.max(1,+$('tl').value||100);
  const lim=tlUnit==='words'?userLim:Math.min(userLim,rule.titleMax);
  let body=tlUnit==='words'?cutWords(t,lim):cut(t,lim);
- if(body.length<t.length)body=body.replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
- return body.charAt(0).toUpperCase()+body.slice(1);
+ // Always strip dangling prepositions, articles, conjunctions, or stray cut-off single letters (e.g. "emblem v")
+ const stripDangling=s=>{
+  let out=String(s||'').replace(/[,;:\-–—\s]+$/,'').trim();
+  for(let i=0;i<3;i++){
+   const next=out.replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into|using|featuring|showing|near|over|under|between|through|without|as|via|per|v|w|b|c|d|e|f|g|h|j|k|l|m|n|p|q|r|s|t|u|x|y|z)$/i,'').replace(/[,;:\-–—\s]+$/,'').trim();
+   if(next===out)break;
+   out=next;
+  }
+  return out;
+ };
+ body=stripDangling(body);
+ if(!body)body=t.replace(/[,;:\-–—\s]+$/,'').trim();
+ return body?body.charAt(0).toUpperCase()+body.slice(1):'';
 }
 if($('csvPreset')&&$('csvPreset2')){
  $('csvPreset').addEventListener('change',()=>{$('csvPreset2').value=$('csvPreset').value});
@@ -11267,9 +11531,85 @@ function faNeedsRegen(x){
  if(rep.scores&&(rep.scores.titleAccuracy<85||rep.scores.descriptionAccuracy<85||rep.scores.keywordRelevance<80||rep.scores.overall<85))return true;
  return false;
 }
+function faAutoPerfectMetadata(x){
+ if(!x||mode!=='meta'||x.follow||x.noPrev)return;
+ const rule=getMpRule(plat);
+ // 1. Clean title + Adobe <= 70 char enforcement + remove duplicate words
+ if(x.title){
+  const seenW=new Set();
+  const ded=String(x.title).split(/\s+/).filter(w=>{
+   const k=w.toLowerCase().replace(/[^a-z0-9]/g,'');
+   if(!k||k.length<=2)return true;
+   if(seenW.has(k))return false;
+   seenW.add(k);return true;
+  }).join(' ');
+  x.title=titleClean(ded);
+  if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
+   x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
+  }
+ }
+ // 2. Ensure unique description opener across batch (avoid _repOpener penalty)
+ if(x.desc){
+  const openerOf=s=>String(s||'').toLowerCase().split(/\s+/).slice(0,5).join(' ');
+  const isDupOp=cand=>{
+   const op=openerOf(cand);
+   if(op.split(/\s+/).length<5)return false;
+   return items.some(it=>it!==x&&it.follow!==x&&x.follow!==it&&it.desc&&openerOf(it.desc)===op);
+  };
+  if(isDupOp(x.desc)){
+   let replaced=false;
+   if(Array.isArray(x.altDescs)){
+    for(const alt of x.altDescs){
+     const cl=cleanDescription(alt,x.title,$('dl').value,dlUnit);
+     if(cl&&!isDupOp(cl)){x.desc=cl;replaced=true;break}
+    }
+   }
+   if(!replaced&&x.analysis){
+    const leadHints=[x.analysis.composition,x.analysis.visualStyle,x.analysis.background,x.analysis.scene,x.analysis.arrangement].map(v=>String(v||'').trim()).filter(v=>v&&v.length>=4&&v.length<=38);
+    for(const lh of leadHints){
+     const base=stripAiText(x.desc).trim();
+     const lc=base.charAt(0).toLowerCase()+base.slice(1);
+     const cand=cleanDescription(lh.charAt(0).toUpperCase()+lh.slice(1)+', '+lc,x.title,$('dl').value,dlUnit);
+     if(cand&&!isDupOp(cand)){x.desc=cand;replaced=true;break}
+    }
+   }
+  }
+ }
+ // 3. Ensure every key visible object (top 6) is represented in title/desc/keywords
+ if(x.analysis&&Array.isArray(x.analysis.objects)&&x.analysis.objects.length){
+  const curKws=list(x.kw||'');
+  const maxK=Math.max(1,Math.min($('kl')?+$('kl').value:45,rule.kwMax));
+  const hayStems=new Set(normTokens(String(x.title||'')+' '+String(x.desc||'')+' '+curKws.join(' ')));
+  const extraObjs=[];
+  x.analysis.objects.slice(0,6).forEach(ob=>{
+   const clean=String(ob||'').trim().toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,'');
+   if(!clean||clean.length<3)return;
+   const os=normTokens(clean);
+   if(os.length&&!os.some(st=>hayStems.has(st)))extraObjs.push(clean);
+  });
+  if(extraObjs.length){
+   const merged=prioritizeKeywords([...extraObjs,...curKws],x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts,{plat,ignoreLimit:true}).list;
+   x.kw=merged.slice(0,maxK).join(', ');
+  }
+ }
+ // 4. Apply deterministic auto-fix + pixel-grounded keyword purification + Top-10 lock
+ if(typeof advApplyAutoFix==='function')advApplyAutoFix(x);
+ if(typeof faAutoPurifyKeywords==='function')faAutoPurifyKeywords(x);
+ if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
+ applyAiPolicyToItem(x,plat);
+ x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
+ // 5. Guarantee valid marketplace category from CATS
+ if(!x.cat||!CATS.some(c=>c.toLowerCase()===String(x.cat).toLowerCase())){
+  const hint=[x.title,x.desc,(x.analysis&&x.analysis.subject)||'',$('media')?$('media').value:''].join(' ').toLowerCase();
+  x.cat=/vector|icon|pattern|graphic|abstract|illustration|background|border|frame|badge|logo|emblem|ramadan|eid|calligraphy/.test(hint)?'Graphic Resources':/animal|dog|cat|bird|horse|goat|wildlife|fish|insect/.test(hint)?'Animals':/flower|plant|leaf|tree|forest|botanical|flora/.test(hint)?'Plants and Flowers':/food|meal|fruit|bread|cake|dish|vegetable/.test(hint)?'Food':/drink|coffee|tea|wine|juice|beverage/.test(hint)?'Drinks':/person|people|woman|man|child|portrait|family/.test(hint)?'People':/business|office|finance|money|work|corporate/.test(hint)?'Business':/tech|digital|cyber|computer|ai|robot|circuit|data/.test(hint)?'Technology':/building|architecture|house|city|bridge|interior|mosque/.test(hint)?'Buildings and Architecture':/landscape|mountain|beach|sunset|nature|ocean|river/.test(hint)?'Landscape':/car|bike|train|plane|ship|transport|vehicle/.test(hint)?'Transport':/sport|fitness|run|ball|gym|football|yoga/.test(hint)?'Sports':'Graphic Resources';
+ }
+ x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
+ if(x.aiVerification){x.aiVerification.scores=null;x.aiVerification.reconciled=true}
+ x.verifiedReport=advRunLocalVerification(x);
+}
 function faCnt(){
  if(!$('facU'))return;
- const n=items.length;let b=0,ok=0,bad=0,retryable=0,regenCnt=0,unvTotal=0,unvFiles=0;
+ const n=items.length;let b=0,ok=0,bad=0,retryable=0,regenCnt=0,unvTotal=0,unvFiles=0,scSum=0,scCnt=0;
  for(let i=0;i<n;i++){
   const x=items[i];
   if(x.busy){b++;continue}
@@ -11284,10 +11624,12 @@ function faCnt(){
      const fc=(rep.kwAudit.flaggedCount||0)+(rep.kwAudit.unverifiedCount||0);
      if(fc>0){unvTotal+=fc;unvFiles++}
     }
+    if(rep&&rep.scores&&typeof rep.scores.overall==='number'){scSum+=rep.scores.overall;scCnt++}
    }
   }
  }
- const sig=n+'|'+b+'|'+ok+'|'+bad+'|'+retryable+'|'+regenCnt+'|'+unvTotal+'|'+unvFiles+'|'+mode+'|'+(genBusy?1:0);
+ const avgSc=scCnt?Math.round(scSum/scCnt):0;
+ const sig=n+'|'+b+'|'+ok+'|'+bad+'|'+retryable+'|'+regenCnt+'|'+unvTotal+'|'+unvFiles+'|'+avgSc+'|'+mode+'|'+(genBusy?1:0);
  if(sig===__faCntSig)return;
  __faCntSig=sig;
  $('facU').textContent=n;$('facP').textContent=b;$('facD').textContent='('+(ok+bad)+'/'+n+')';$('facS').textContent=ok;$('facR').textContent=bad;
@@ -11296,6 +11638,11 @@ function faCnt(){
  if($('facUnv'))$('facUnv').textContent=unvTotal;
  if($('facUnvF'))$('facUnvF').textContent=unvFiles?`(${unvFiles} file${unvFiles===1?'':'s'})`:'';
  if($('unvStatusPill'))$('unvStatusPill').className='fac '+(unvTotal?'fac-r':'fac-s');
+ if($('faAvgScorePill')){
+  $('faAvgScorePill').classList.toggle('sx',mode!=='meta'||!scCnt);
+  $('faAvgScorePill').className='fac '+(avgSc>=95?'fac-s':(avgSc>=85?'fac-p':'fac-r'))+((mode!=='meta'||!scCnt)?' sx':'');
+  if($('facAvg'))$('facAvg').textContent=avgSc;
+ }
 }
 setInterval(()=>{if(!document.hidden&&(items.length||genBusy))faCnt()},1500);
 let genBusy=false,genProg='';
@@ -11424,32 +11771,53 @@ function render(){
      ov.textContent='👁️ Detected in image: '+x.observed.slice(0,6).join(', ')+(x.analysis&&typeof x.analysis.totalCount==='number'?` · Count: ${x.analysis.totalCount}`:'');
      r.append(ov);
     }
+    /* Exact 100-Point QC Breakdown Card */
+    if(advRep&&advRep.qc100){
+     const q=advRep.qc100;
+     const qcCard=document.createElement('div');qcCard.className='fa-qc100 '+q.status;
+     const qcHd=document.createElement('div');qcHd.className='fa-qc100-hd';
+     const qcTitle=document.createElement('div');qcTitle.className='fa-qc100-title';
+     qcTitle.textContent=(q.status==='ok'?'✅ ':q.status==='warn'?'⚠️ ':'🛑 ')+'100-Point QC Score';
+     const qcTot=document.createElement('span');qcTot.className='fa-qc100-tot';
+     qcTot.textContent=`${q.total} / 100`;
+     qcHd.append(qcTitle,qcTot);qcCard.append(qcHd);
+     const qcGrid=document.createElement('div');qcGrid.className='fa-qc100-grid';
+     [
+      ['Visual Quality',q.visualQuality,25],
+      ['Title Quality',q.titleQuality,15],
+      ['Description Quality',q.descriptionQuality,15],
+      ['Keyword Relevance',q.keywordRelevance,20],
+      ['Visual Accuracy',q.visualAccuracy,15],
+      ['Metadata Consistency',q.metadataConsistency,10]
+     ].forEach(([lbl,val,maxV])=>{
+      const pct=Math.round((val/maxV)*100);
+      const cls=pct>=85?'ok':(pct>=65?'warn':'bad');
+      const it=document.createElement('div');it.className='fa-qc100-it '+cls;
+      const top=document.createElement('div');top.className='fa-qc100-it-top';
+      const sp=document.createElement('span');sp.textContent=lbl;
+      const b=document.createElement('b');b.textContent=`${val}/${maxV}`;
+      top.append(sp,b);
+      const bar=document.createElement('div');bar.className='fa-qc100-bar';
+      const fill=document.createElement('i');fill.style.width=pct+'%';
+      bar.append(fill);it.append(top,bar);qcGrid.append(it);
+     });
+     qcCard.append(qcGrid);
+     if(q.failedChecks&&q.failedChecks.length){
+      const flBox=document.createElement('div');flBox.className='fa-qc-fail';
+      const flH=document.createElement('b');flH.textContent=`Failed Checks (${q.failedChecks.length})`;
+      flBox.append(flH);
+      q.failedChecks.slice(0,5).forEach(fc=>{
+       const sm=document.createElement('small');sm.textContent=`• ${fc.area}: ${fc.reason}`;flBox.append(sm);
+      });
+      qcCard.append(flBox);
+     }
+     const qsNote=document.createElement('div');qsNote.className='adv-sc-note';qsNote.style.margin='0';
+     qsNote.textContent='ℹ️ AI quality estimate only — not an official marketplace approval or sales guarantee.';
+     qcCard.append(qsNote);
+     r.append(qcCard);
+    }
     /* Quality Score Section (6 AI-estimated metrics) */
     if(advRep){
-     const qsBox=document.createElement('div');qsBox.className='adv-scores';
-     const scItems=[
-      ['Title Accuracy',advRep.scores.titleAccuracy],
-      ['Desc Accuracy',advRep.scores.descriptionAccuracy],
-      ['Keyword Rel.',advRep.scores.keywordRelevance],
-      ['Visual Match',advRep.scores.visualMatch],
-      ['Consistency',advRep.scores.consistency],
-      ['Overall Quality',advRep.scores.overall]
-     ];
-     scItems.forEach(([lblTxt,val])=>{
-      const cls=val>=80?'ok':(val>=55?'warn':'bad');
-      const card=document.createElement('div');card.className='adv-sc '+cls;
-      const top=document.createElement('div');top.className='adv-sc-top';
-      const sp=document.createElement('span');sp.textContent=lblTxt;
-      const b=document.createElement('b');b.textContent=val+'/100';
-      top.append(sp,b);
-      const bar=document.createElement('div');bar.className='adv-sc-bar';
-      const fill=document.createElement('i');fill.style.width=val+'%';
-      bar.append(fill);card.append(top,bar);qsBox.append(card);
-     });
-     r.append(qsBox);
-     const qsNote=document.createElement('div');qsNote.className='adv-sc-note';
-     qsNote.textContent='ℹ️ Estimated internal AI quality score — not an official marketplace score or sales prediction.';
-     r.append(qsNote);
      const bdDet=document.createElement('details');bdDet.className='adv-sec';
      const bdSum=document.createElement('summary');
      bdSum.textContent=`📊 Detailed Score Breakdown (11 metrics)`+(advRep.suggestions&&advRep.suggestions.length?` · ${advRep.suggestions.length} tip${advRep.suggestions.length===1?'':'s'}`:'');
@@ -11465,6 +11833,7 @@ function render(){
       ['Keyword Order',advRep.scores.keywordOrdering],
       ['Keyword Accuracy',advRep.scores.keywordAccuracy],
       ['Duplicate Check',advRep.scores.duplicateScore],
+      ['Visual Match',advRep.scores.visualMatch],
       ['Consistency',advRep.scores.consistency],
       ['Category Acc.',advRep.scores.categoryAccuracy]
      ].forEach(([lblTxt,val])=>{
@@ -11487,12 +11856,12 @@ function render(){
      }
      bdDet.append(bdSum,bdIn);r.append(bdDet);
     }
-    /* Image Analysis Section */
+    /* Smart Image Analysis & AI Content Detection Section */
     if(x.analysis||(x.confirmedFacts&&x.confirmedFacts.length)||(x.uncertainAttrs&&x.uncertainAttrs.length)){
      const anaDet=document.createElement('details');anaDet.className='adv-sec';
      const anaSum=document.createElement('summary');
      const anaSumT=document.createElement('span');
-     anaSumT.textContent='🔬 Image Analysis'+(x.analysis&&x.analysis.visualStyle?' · '+x.analysis.visualStyle:'')+(x.analysis&&typeof x.analysis.totalCount==='number'?' · '+x.analysis.totalCount+' object(s)':'');
+     anaSumT.textContent='🔬 Smart Image Analysis'+(x.analysis&&x.analysis.artworkType?' · '+x.analysis.artworkType.replace(/_/g,' '):(x.analysis&&x.analysis.visualStyle?' · '+x.analysis.visualStyle:''))+(x.analysis&&typeof x.analysis.totalCount==='number'?' · '+x.analysis.totalCount+' object(s)':'');
      anaSum.append(anaSumT);
      const anaBd=document.createElement('div');anaBd.className='adv-sec-bd';
      const kv=document.createElement('div');kv.className='adv-kv-grid';
@@ -11506,11 +11875,27 @@ function render(){
      };
      if(x.analysis){
       addKv('Main Subject',x.analysis.subject);
+      if(x.analysis.artworkType)addKv('Artwork Type',x.analysis.artworkType.replace(/_/g,' ')+(x.analysis.isFictionalArchitecture?' (Fictional / Stylized)':''));
       addKv('Visual Style',x.analysis.visualStyle);
       if(typeof x.analysis.totalCount==='number'&&isFinite(x.analysis.totalCount))addKv('Exact Object Count',String(x.analysis.totalCount),x.analysis.countConfidence||'verified',x.analysis.countConfidence||'high');
       if(Array.isArray(x.analysis.objectCounts)&&x.analysis.objectCounts.length){
        addKv('Count Breakdown',x.analysis.objectCounts.map(o=>`${o.name}: ${o.count}${o.confidence&&o.confidence!=='high'?' ('+o.confidence+'?)':''}`).join(' · '));
       }
+      if(x.analysis.aiDetection){
+       const ad=x.analysis.aiDetection;
+       addKv('AI Content Detection',`${ad.likelihood||'Unknown'}${ad.indicators&&ad.indicators.length?' · '+ad.indicators.slice(0,3).join(', '):''}`,ad.artifactsDetected&&ad.artifactsDetected.length?'Artifacts':'Clean',ad.artifactsDetected&&ad.artifactsDetected.length?'low':'high');
+       if(ad.artifactsDetected&&ad.artifactsDetected.length)addKv('AI Visual Artifacts',ad.artifactsDetected.join(', '));
+      }
+      if(x.analysis.textAudit&&x.analysis.textAudit.hasText){
+       const ta=x.analysis.textAudit;
+       addKv('Typography & Text Audit',`${ta.detectedText?'“'+ta.detectedText+'” · ':''}${ta.readable===false?'Hard to read':'Readable'} · ${ta.spellingOk===false?'Check spelling':'Spelling OK'}${ta.issues&&ta.issues.length?' ('+ta.issues.join('; ')+')':''}`,ta.spellingOk===false||ta.readable===false?'Review':'OK',ta.spellingOk===false||ta.readable===false?'low':'high');
+      }
+      if(x.analysis.qualityMetrics){
+       const qm=x.analysis.qualityMetrics;
+       addKv('Symmetry & Contrast',[qm.symmetry?'Symmetry: '+qm.symmetry:'',qm.contrast?'Contrast: '+qm.contrast:'',qm.sharpnessNote,qm.lightingNote].filter(Boolean).join(' · '));
+       if(qm.visualDefects&&qm.visualDefects.length)addKv('Visual Defects',qm.visualDefects.join(', '));
+      }
+      if(x.qaTech)addKv('Technical Pixel Check',`${x.qaTech.w}×${x.qaTech.h} (${x.qaTech.mp} MP) · Sharpness ${x.qaTech.blurVar} · Noise ${x.qaTech.noise}`);
       addKv('Duplicates / Similar',x.analysis.duplicatesDetected||'None detected');
       addKv('Visible Objects',Array.isArray(x.analysis.objects)?x.analysis.objects.join(', '):x.analysis.objects);
       addKv('Composition & Layout',[x.analysis.composition,x.analysis.layout].filter(Boolean).join(' · '));
@@ -11627,9 +12012,44 @@ function render(){
      const detBox=document.createElement('details');detBox.className='qc-panel';
      const sum=document.createElement('summary');
      const sumT=document.createElement('span');
-     sumT.textContent=`QC Marketplace Checks (${metaCheck.passed}/6 passed · ${metaCheck.mpRule.label})`;
+     sumT.textContent=`Marketplace QC Report (${metaCheck.passed}/6 passed · ${metaCheck.mpRule.label})`;
      sum.append(sumT);
      const body=document.createElement('div');body.className='qc-body';
+     const mpSw=document.createElement('div');mpSw.className='fa-mp-sw';
+     const mpLbl=document.createElement('span');mpLbl.className='fa-mp-sw-lbl';mpLbl.textContent='Optimize for:';
+     mpSw.append(mpLbl);
+     const viewMp=x._qcMp||plat;
+     ['adobe','shutter','freepik'].forEach(mk=>{
+      const rInfo=MP_RULES[mk];if(!rInfo)return;
+      const mb=document.createElement('button');mb.type='button';mb.className='fa-mp-btn'+(viewMp===mk?' on':'');
+      mb.textContent=rInfo.label;
+      mb.onclick=()=>{x._qcMp=mk;render()};
+      mpSw.append(mb);
+     });
+     body.append(mpSw);
+     const vr=MP_RULES[viewMp]||metaCheck.mpRule;
+     const mpMeta=document.createElement('div');mpMeta.className='fa-mp-meta';
+     const kwCnt=list(x.kw||'').length;
+     const mpTxt=document.createElement('span');
+     mpTxt.textContent=`${vr.label}: Max ${vr.kwMax} kw (now ${kwCnt}) · Title ≤${vr.titleMax} · Desc ≤${vr.descMax} · ${vr.aiAllowed?'AI disclosure allowed':'Strict NO AI'} · ${vr.sep===';'?'Semicolon CSV':'Comma CSV'}`;
+     mpMeta.append(mpTxt);
+     if(viewMp!==plat){
+      const apBtn=document.createElement('button');apBtn.type='button';apBtn.className='alt-b on';
+      apBtn.textContent=`⚡ Apply ${vr.label} Rules`;
+      apBtn.onclick=()=>{
+       if(!x.masterMeta&&typeof faSaveMasterMeta==='function')faSaveMasterMeta(x);
+       plat=viewMp;
+       document.querySelectorAll('#plat button').forEach(b=>b.classList.toggle('on',b.dataset.k===viewMp));
+       if(typeof faAdaptItemToMarketplace==='function')faAdaptItemToMarketplace(x,viewMp);
+       if(typeof faAutoPerfectMetadata==='function')faAutoPerfectMetadata(x);
+       x.msg=`⚡ Optimized metadata for ${vr.label}.`;
+       if(typeof renderMpRuleBar==='function')renderMpRuleBar();
+       if(typeof lbl==='function')lbl();
+       render();dlShow();
+      };
+      mpMeta.append(apBtn);
+     }
+     body.append(mpMeta);
      const grid=document.createElement('div');grid.className='qc-grid';
      metaCheck.checks.forEach(ch=>{
       const it=document.createElement('div');it.className='qc-item';
@@ -11645,7 +12065,7 @@ function render(){
      const rkH=document.createElement('div');rkH.className='risk-head';
      const rkT=document.createElement('span');rkT.textContent=(hasHigh?'🛑 ':'⚠️ ')+`Commercial & Copyright Alerts (${metaCheck.risks.length})`;
      const rkRight=document.createElement('div');rkRight.className='fa-copy-clr-wrap';
-     const rkN=document.createElement('span');rkN.className='risk-note';rkN.textContent='Automated warning only — not legal clearance.';
+     const rkN=document.createElement('span');rkN.className='risk-note';rkN.textContent='Automated risk estimate only — not legal clearance or guaranteed approval.';
      const rkClr=document.createElement('button');rkClr.type='button';rkClr.className='fa-copy-clr-btn';
      rkClr.title='Directly remove this image from the batch';
      rkClr.textContent='🗑 Clear Image';
@@ -11860,7 +12280,8 @@ function render(){
     x.desc?'Description: '+x.desc:'',
     x.kw?'Keywords: '+x.kw:'',
     x.cat?'Category: '+x.cat:'',
-    advRep?`Quality Score (AI Estimate): ${advRep.scores.overall}/100 (Title ${advRep.scores.titleAccuracy} · Desc ${advRep.scores.descriptionAccuracy} · Keywords ${advRep.scores.keywordRelevance} · Visual ${advRep.scores.visualMatch} · Consistency ${advRep.scores.consistency})`:''
+    (advRep&&advRep.qc100)?`100-Point QC Score (AI Estimate): ${advRep.qc100.total}/100 (Visual Quality ${advRep.qc100.visualQuality}/25 · Title ${advRep.qc100.titleQuality}/15 · Description ${advRep.qc100.descriptionQuality}/15 · Keywords ${advRep.qc100.keywordRelevance}/20 · Visual Accuracy ${advRep.qc100.visualAccuracy}/15 · Consistency ${advRep.qc100.metadataConsistency}/10)`:'',
+    (metaCheck&&metaCheck.risks&&metaCheck.risks.length)?'Copyright & Risk Warnings (estimate only): '+metaCheck.risks.map(rk=>rk.title+' — '+(rk.reason||rk.detail)).join(' | '):'Copyright & Risk Warnings: None flagged (automated estimate only)'
    ].filter(Boolean).join('\n\n');
    const cb=document.createElement('button');cb.type='button';cb.className='btn g';cb.style.cssText='padding:6px 12px;font-size:13px';cb.textContent='📋 Copy All Metadata';
    cb.onclick=async()=>{const t=copyAllStr();if(!t){s.textContent='Nothing to copy yet.';return}cb.textContent=(await cpTxt(t))?'✅ Copied All':'Copy failed';setTimeout(()=>cb.textContent='📋 Copy All Metadata',1600)};
@@ -11957,7 +12378,18 @@ function render(){
     };
     bw.append(clnB);
    }
-   if(!x.follow&&!x.noPrev){const rb=document.createElement('button');rb.type='button';rb.className='btn'+(x.err?' y':'');rb.style.cssText='padding:6px 12px;font-size:13px';rb.textContent=x.err?'🔄 Retry':'🔄 Regenerate';
+   if(x.title||x.desc||x.kw){
+    const fxBtn=document.createElement('button');fxBtn.type='button';fxBtn.className='btn c';fxBtn.style.cssText='padding:6px 12px;font-size:13px';fxBtn.textContent='🔧 Fix Metadata Automatically';
+    fxBtn.onclick=()=>{
+     if(typeof faAutoPerfectMetadata==='function')faAutoPerfectMetadata(x);
+     else if(typeof advApplyAutoFix==='function')advApplyAutoFix(x);
+     x.msg='🔧 Automatically fixed title, spelling, grammar, keywords & policy checks.';
+     if(typeof window.faDraftTouch==='function')window.faDraftTouch();
+     render();dlShow();
+    };
+    bw.append(fxBtn);
+   }
+   if(!x.follow&&!x.noPrev){const rb=document.createElement('button');rb.type='button';rb.className='btn'+(x.err?' y':'');rb.style.cssText='padding:6px 12px;font-size:13px';rb.textContent=x.err?'🔄 Retry':'🔄 Regenerate Metadata';
     rb.onclick=async()=>{if(!hasReadyAi()){if(typeof window.FA_ASK_KEY==='function')window.FA_ASK_KEY(()=>rb.onclick());else setSt('Enter your API key in AI Settings first.',1);return}
      const src=avail();if(!src){paywall();return}rb.disabled=true;ctl=new AbortController();
      try{await one(x);charge(src)}catch(e){x.err=1;x.msg=(e&&(e.message||e.code))||'Failed'}
@@ -12091,14 +12523,72 @@ const PL_SEO={
  generic:'Optimize for cross-platform microstock buyer search with high-intent subject terms first, medium/style next, and conceptual use cases after.'
 };
 function parseAiJson(rawTxt){
- const clean=String(rawTxt||'').replace(/```json|```/gi,'');
- const m=clean.match(/\{[\s\S]*\}/);
- if(!m){const er=new Error('AI reply was incomplete, retrying');er.status=502;throw er}
- try{return JSON.parse(m[0])}
- catch(_){
-  try{return JSON.parse(m[0].replace(/,\s*([}\]])/g,'$1'))}
-  catch(_2){const er=new Error('AI JSON was incomplete, retrying');er.status=502;throw er}
+ let clean=String(rawTxt||'').replace(/^\uFEFF/,'').replace(/```json\s*|```\s*/gi,'').trim();
+ if(!clean){const er=new Error('Empty AI reply, retrying');er.status=502;throw er}
+ const tryParse=s=>{
+  try{return JSON.parse(s)}catch(_){}
+  // Repair trailing commas & unescaped control chars inside strings
+  let fixed=s.replace(/,\s*([}\]])/g,'$1');
+  try{return JSON.parse(fixed)}catch(_){}
+  fixed=fixed.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,' ');
+  // Escape literal newlines/tabs inside JSON string values
+  let out='',inStr=false,esc=false;
+  for(let i=0;i<fixed.length;i++){
+   const ch=fixed[i];
+   if(esc){out+=ch;esc=false;continue}
+   if(ch==='\\'){out+=ch;esc=true;continue}
+   if(ch==='"'){inStr=!inStr;out+=ch;continue}
+   if(inStr&&ch==='\n'){out+='\\n';continue}
+   if(inStr&&ch==='\r'){continue}
+   if(inStr&&ch==='\t'){out+='\\t';continue}
+   out+=ch;
+  }
+  try{return JSON.parse(out)}catch(_){}
+  // Attempt truncation recovery: balance open string, brackets, and braces
+  let stack=[],inS=false,es=false;
+  for(let i=0;i<out.length;i++){
+   const c=out[i];
+   if(es){es=false;continue}
+   if(c==='\\'&&inS){es=true;continue}
+   if(c==='"'){inS=!inS;continue}
+   if(!inS){
+    if(c==='{'||c==='[')stack.push(c);
+    else if((c==='}'&&stack[stack.length-1]==='{')||(c===']'&&stack[stack.length-1]==='['))stack.pop();
+   }
+  }
+  if(inS)out+='"';
+  out=out.replace(/,\s*$/,'').replace(/:\s*$/,' : null').replace(/,\s*$/,'');
+  while(stack.length){out+=stack.pop()==='{'?'}':']'}
+  out=out.replace(/,\s*([}\]])/g,'$1');
+  return JSON.parse(out);
+ };
+ const start=clean.indexOf('{');
+ if(start<0){const er=new Error('AI reply was incomplete, retrying');er.status=502;throw er}
+ // Extract balanced top-level object when complete, else take from first '{' to end for repair
+ let depth=0,inStr=false,esc=false,end=-1;
+ for(let i=start;i<clean.length;i++){
+  const ch=clean[i];
+  if(esc){esc=false;continue}
+  if(ch==='\\'&&inStr){esc=true;continue}
+  if(ch==='"'){inStr=!inStr;continue}
+  if(!inStr){
+   if(ch==='{')depth++;
+   else if(ch==='}'){depth--;if(depth===0){end=i;break}}
+  }
  }
+ const candidate=end>start?clean.slice(start,end+1):clean.slice(start);
+ try{
+  const obj=tryParse(candidate);
+  if(obj&&typeof obj==='object')return obj;
+ }catch(_){}
+ const m=clean.match(/\{[\s\S]*\}/);
+ if(m){
+  try{
+   const obj=tryParse(m[0]);
+   if(obj&&typeof obj==='object')return obj;
+  }catch(_){}
+ }
+ const er=new Error('AI JSON was incomplete, retrying');er.status=502;throw er;
 }
 function buildPrompt(x,opt){
  const rule=getMpRule(plat),kn=Math.min(+$('kl').value,rule.kwMax),tl=+$('tl').value,dl=+$('dl').value,mt=$('media').value;
@@ -12115,8 +12605,16 @@ function buildPrompt(x,opt){
   :($('aiOn').checked&&!isAiAllowedPlat(plat)
    ?`STRICT NO-AI RULE (${rule.label}): NEVER mention AI, AI-generated, generative AI, artificial intelligence, Midjourney, DALL-E, or any AI tool anywhere in title, description, or keywords.`
    :`NO AI MENTIONS: Do NOT mention AI, AI-generated, generative AI, artificial intelligence, or any AI tool anywhere in title, description, or keywords.`);
+ const avoidOpeners=[...new Set(items.filter(it=>it!==x&&it.follow!==x&&x.follow!==it&&it.desc&&!it.follow).map(it=>String(it.desc).trim().split(/\s+/).slice(0,5).join(' ')).filter(Boolean))].slice(-12);
+ const styleMap={
+  balanced:'FOCUS STYLE: BALANCED — Perfect harmony of buyer search SEO, pixel-accurate description, and ranked commercial keywords.',
+  buyer:'FOCUS STYLE: HIGH-CONVERTING BUYER SEO — Front-load high-demand commercial search terms, exact buyer intent phrasing, and natural value-driven context while staying 100% factual.',
+  literal:'FOCUS STYLE: ULTRA-LITERAL ACCURACY — Describe strictly observable visual pixels, exact colors, exact counts, composition, and style with zero speculation.',
+  unique:'FOCUS STYLE: UNIQUE BATCH ANTI-DUPLICATE — Craft a distinctly original angle, fresh opening sentence, and unique descriptive vocabulary different from every other file in this batch.'
+ };
+ const styleRule=styleMap[faMetaStyle]||styleMap.balanced;
  const fixNote=(opt&&opt.fixIssues&&x)?(()=>{const rp=typeof faGetItemReport==='function'?faGetItemReport(x):x.verifiedReport;const badKws=rp&&rp.kwMeta?Object.values(rp.kwMeta).filter(m=>m&&(m.tier==='flagged'||m.tier==='unverified')).map(m=>m.kw).slice(0,20):[];const iss=rp&&Array.isArray(rp.issues)?rp.issues.filter(it=>it&&it.severity!=='info').map(it=>it.message).slice(0,6):[];return `FULL REGENERATE & CORRECTION REQUIRED — Re-inspect the image pixels carefully and return fresh, accurate metadata fixing EVERY issue in title, description, tags, and keywords. Replace every unverified, flagged, or weak keyword with clearly visible, directly grounded stock keywords (maintain the full requested keyword count).${badKws.length?` Previously unverified/flagged keywords to replace or verify strictly against visible pixels: ${badKws.join(', ')}.`:''}${iss.length?` Issues to resolve: ${iss.join(' | ')}.`:''}`;})():'';
- const extra=[platHint,mtRuleTxt,eh&&!mt?eh:'',$('single').checked?'Every keyword must be a single word (no spaces).':'',$('ntOn').checked&&$('nt').value?`Never use these words in the title: ${$('nt').value}.`:'',$('nkOn').checked&&$('nk').value?`Never use these keywords: ${$('nk').value}.`:'',$('cu').value.trim()?`Extra instruction from the contributor: ${$('cu').value.trim()}`:'',aiRule,avoidTitles.length?`Batch uniqueness — DO NOT reuse or closely imitate these titles already used in this batch; differentiate THIS image using its own visible action, angle, colors, objects, or composition: ${avoidTitles.join(' | ')}`:'',opt&&opt.optimize&&(x.title||x.kw)?`Quality optimization mode — re-inspect the image pixels and upgrade this draft for accuracy, uniqueness, marketplace compliance, and zero assumptions: Title="${x.title||''}", Desc="${x.desc||''}", Keywords="${x.kw||''}".`:'',fixNote].filter(Boolean).join(' ');
+ const extra=[platHint,mtRuleTxt,eh&&!mt?eh:'',styleRule,$('single').checked?'Every keyword must be a single word (no spaces).':'',$('ntOn').checked&&$('nt').value?`Never use these words in the title: ${$('nt').value}.`:'',$('nkOn').checked&&$('nk').value?`Never use these keywords: ${$('nk').value}.`:'',$('cu').value.trim()?`Extra instruction from the contributor: ${$('cu').value.trim()}`:'',aiRule,avoidTitles.length?`Batch uniqueness — DO NOT reuse or closely imitate these titles already used in this batch; differentiate THIS image using its own visible action, angle, colors, objects, or composition: ${avoidTitles.join(' | ')}`:'',avoidOpeners.length?`Unique description opener — DO NOT start your description with any of these openings already used in this batch: ${avoidOpeners.join(' | ')}`:'',opt&&opt.optimize&&(x.title||x.kw)?`Quality optimization mode — re-inspect the image pixels and upgrade this draft for accuracy, uniqueness, marketplace compliance, and zero assumptions: Title="${x.title||''}", Desc="${x.desc||''}", Keywords="${x.kw||''}".`:'',fixNote].filter(Boolean).join(' ');
  if(mode==='prompt')return `Look closely at this image and write one text-to-image prompt (about 80 words, in English) that could recreate it. Describe only what is really visible: main subject, other objects, people (age group and clothing, never names), action, setting, composition, style, camera angle, lighting, colors and mood. Reply with ONLY one JSON object, no markdown: {"prompt":"the prompt"}`;
  const detDesc=$('faDetDescOn')?$('faDetDescOn').checked:true;
  const descRule=detDesc
@@ -12128,12 +12626,13 @@ ${gmTxt}
 Inspect the ACTUAL image pixels carefully across all dimensions: main subject, visible objects, secondary objects, object types/characteristics, actions, themes/concepts, colors/color combinations, visual style, composition/layout, background/environment, mood/atmosphere, artistic technique, materials/textures, intended visual applications, and relevant seasonal/cultural context.
 NEVER invent objects, colors, brands, trademarks, names, locations, materials, emotions, seasons, or technical file-format claims absent from the image. Flag uncertain details in "uncertain_attributes" instead of presenting guesses as facts.
 Return ONLY valid JSON (no markdown):
-{"subject":"3-5 word exact main subject","title":"recommended best English SEO title","titles":{"seo":"SEO-focused title","detailed":"detailed descriptive title","short":"short concise professional title","recommended":"seo|detailed|short"},"alt_titles":["detailed descriptive title","short professional title"],"description":"recommended strictly pixel-accurate English description","descriptions":{"standard":"standard natural description","detailed":"detailed professional description","seo":"SEO-optimized natural description","recommended":"standard|detailed|seo"},"alt_descriptions":["detailed professional description","SEO-optimized description"],"description_claims":[{"claim":"short factual statement from description","type":"subject|object|count|color|background|style|layout|action|use","status":"verified|uncertain","evidence":"what is visibly seen"}],"keywords":["${kn} ranked unique lowercase keywords"],"keyword_groups":{"main":[],"secondary":[],"objects":[],"style":[],"colors":[],"industry":[],"commercial":[]},"keyword_scores":[{"kw":"","score":95}],"category":"one from list","confirmed_facts":[],"uncertain_attributes":[],"observed_subjects":[],"analysis":{"subject":"","action":"","objects":[],"secondary_objects":[],"object_types":[],"object_counts":[{"name":"","count":0,"confidence":"high"}],"total_count":null,"count_confidence":"high","duplicates_detected":"None detected","themes":[],"mood":"","artistic_technique":"","materials_textures":[],"seasonal_cultural_context":"","visual_style":"","composition":"","layout":"","spacing":"","arrangement":"","background":"","dominant_colors":[],"colors":[],"scene":"","design_characteristics":"","orientation":"${x&&x.dims?x.dims.orientation:''}","species_confidence":"none","commercial_context":""}}
+{"subject":"3-5 word exact main subject","title":"recommended complete English SEO title (never cut-off)","titles":{"seo":"SEO-focused title","detailed":"detailed descriptive title","short":"short concise professional title","recommended":"seo|detailed|short"},"alt_titles":["detailed descriptive title","short professional title"],"description":"recommended strictly pixel-accurate English description","descriptions":{"standard":"standard natural description","detailed":"detailed professional description","seo":"SEO-optimized natural description","recommended":"standard|detailed|seo"},"alt_descriptions":["detailed professional description","SEO-optimized description"],"description_claims":[{"claim":"short factual statement from description","type":"subject|object|count|color|background|style|layout|action|use","status":"verified|uncertain","evidence":"what is visibly seen"}],"keywords":["up to ${kn} strictly relevant unique lowercase keywords — NEVER pad with irrelevant terms"],"keyword_groups":{"main":[],"secondary":[],"objects":[],"style":[],"colors":[],"industry":[],"commercial":[]},"keyword_scores":[{"kw":"","score":95}],"category":"one from list","confirmed_facts":[],"uncertain_attributes":[],"observed_subjects":[],"analysis":{"subject":"","artwork_type":"photograph|illustration|vector|3d_render|typography_emblem|mixed_media","is_fictional_architecture":false,"ai_detection":{"likelihood":"likely_ai|possible_ai|likely_human","indicators":[],"artifacts_detected":[]},"text_audit":{"has_text":false,"detected_text":"","readable":true,"spelling_ok":true,"issues":[]},"quality_metrics":{"symmetry":"","contrast":"","sharpness_note":"","lighting_note":"","visual_defects":[]},"action":"","objects":[],"secondary_objects":[],"object_types":[],"object_counts":[{"name":"","count":0,"confidence":"high"}],"total_count":null,"count_confidence":"high","duplicates_detected":"None detected","themes":[],"mood":"","artistic_technique":"","materials_textures":[],"seasonal_cultural_context":"","visual_style":"","composition":"","layout":"","spacing":"","arrangement":"","background":"","dominant_colors":[],"colors":[],"scene":"","design_characteristics":"","orientation":"${x&&x.dims?x.dims.orientation:''}","species_confidence":"none","commercial_context":""}}
 Rules:
-- TITLES: ${idealT}.${plat==='adobe'&&tlUnit==='chars'?' STRICT ADOBE RULE: keep ALL title options strictly 68 characters or fewer (hard max 70) so they never get truncated or flagged.':''} Provide 3 distinct natural English variations (SEO, Detailed, Short) with zero repeated words, no fluff (beautiful, amazing, masterpiece, 4k, 8k, hd, photo of, image of), no brands, no ending period. Recommend the strongest one.
-- DESCRIPTIONS: ${descRule} Provide 3 distinct natural English variations (Standard, Detailed, SEO) expanding on the title without copying it verbatim. Recommend the most accurate one.
+- TITLES: ${idealT}.${plat==='adobe'&&tlUnit==='chars'?' STRICT ADOBE RULE: keep ALL title options strictly 68 characters or fewer (hard max 70) so they never get truncated or flagged.':''} MUST be a complete, grammatical phrase — NEVER cut off mid-word or end with a dangling preposition/article/conjunction/single letter. Provide 3 distinct natural English variations (SEO, Detailed, Short) with zero repeated words, no fluff (beautiful, amazing, masterpiece, 4k, 8k, hd, photo of, image of), no brands, no ending period. Recommend the strongest one.
+- DESCRIPTIONS: ${descRule} Include composition, colors, style, background, and visual purpose. Provide 3 distinct natural English variations (Standard, Detailed, SEO) expanding on the title without copying it verbatim. Recommend the most accurate one.
 - DESCRIPTION_CLAIMS: list ONLY concrete visual facts written in your description that are 100% clearly visible in the image pixels, with exact evidence.
-- KEYWORDS: up to ${kn} unique lowercase keywords ordered by 5 priority levels: P1 Main Subject & Core Concept -> P2 Important Visible & Secondary Objects -> P3 Specific Themes & Concepts -> P4 Visual Style, Colors, Materials & Textures -> P5 Relevant Applications & Contextual Terms. Keep meaningful multi-word phrases intact (e.g. "perfume bottle", "glass bottle", "heart shaped", "snow globe", "pocket watch", "digital marketing"). STRICT GROUNDING: every single keyword MUST clearly match the visible image pixels, analysis fields, title, or description — ZERO ungrounded/guessed words, ZERO duplicates, ZERO singular/plural pairs, ZERO spam, ZERO brands, ZERO unsupported seasonal words, ZERO conflicting media-type terms. First 10 keywords MUST clearly describe the image.
+- KEYWORDS: up to ${kn} unique lowercase keywords ordered by 5 priority levels: P1 Main Subject & Core Concept -> P2 Important Visible & Secondary Objects -> P3 Specific Themes & Concepts -> P4 Visual Style, Colors, Materials & Textures -> P5 Relevant Applications & Contextual Terms. NEVER pad with irrelevant, guessed, or unrelated keywords just to hit ${kn}. Keep meaningful multi-word phrases intact (e.g. "perfume bottle", "glass bottle", "heart shaped", "crescent moon", "digital marketing"). STRICT GROUNDING: every single keyword MUST clearly match the visible image pixels, analysis fields, title, or description — ZERO duplicates, ZERO singular/plural pairs, ZERO spam, ZERO brands, ZERO unsupported seasonal words, ZERO conflicting media-type terms. First 10 keywords MUST clearly describe the core subject.
+- SMART IMAGE ANALYSIS: Correctly set artwork_type (never classify fictional illustrations/emblems as photographs). Set is_fictional_architecture=true for stylized/fictional/decorative mosques, castles, skylines, or holiday emblems. Fill text_audit accurately if any text/lettering is visible (verify spelling & readability). Flag any AI visual artifacts in ai_detection.artifacts_detected.
 - KEYWORD_GROUPS: classify your keywords accurately across main, secondary, objects, style, colors, industry, commercial.
 - OBJECT_COUNTS & TOTAL_COUNT: for grid/set/pack images, FIRST count rows AND columns carefully (rows × cols = total). Set total_count to that exact integer ONLY when clearly countable; otherwise null. Make sure title, description, arrangement, and object_counts ALL state the exact SAME number.
 - CATEGORY: exactly one of ${CATS.join(', ')}.
@@ -12158,36 +12657,57 @@ async function oneCore(x,opt){
     const rawCols=Array.isArray(j.analysis.dominant_colors)&&j.analysis.dominant_colors.length?j.analysis.dominant_colors:(Array.isArray(j.analysis.colors)?j.analysis.colors:[]);
     const rawCounts=Array.isArray(j.analysis.object_counts)?j.analysis.object_counts.map(oc=>({name:String((oc&&oc.name)||'').trim(),count:Number(oc&&oc.count)||0,confidence:/^(high|medium|low)$/i.test(String((oc&&oc.confidence)||''))?String(oc.confidence).toLowerCase():'medium'})).filter(oc=>oc.name&&oc.count>0).slice(0,20):[];
     const totNum=(typeof j.analysis.total_count==='number'&&isFinite(j.analysis.total_count)&&j.analysis.total_count>=0)?Math.round(j.analysis.total_count):null;
-    x.analysis={
-     subject:String(j.analysis.subject||j.subject||'').trim(),
-     action:String(j.analysis.action||'').trim(),
-     objects:Array.isArray(j.analysis.objects)?j.analysis.objects.map(v=>String(v||'').trim()).filter(Boolean).slice(0,25):[],
-     secondaryObjects:Array.isArray(j.analysis.secondary_objects)?j.analysis.secondary_objects.map(v=>String(v||'').trim()).filter(Boolean).slice(0,15):[],
-     objectTypes:Array.isArray(j.analysis.object_types)?j.analysis.object_types.map(v=>String(v||'').trim()).filter(Boolean).slice(0,12):[],
-     objectCounts:rawCounts,
-     totalCount:totNum,
-     countConfidence:/^(high|medium|low)$/i.test(String(j.analysis.count_confidence||''))?String(j.analysis.count_confidence).toLowerCase():(totNum!==null?'medium':'none'),
-     duplicatesDetected:String(j.analysis.duplicates_detected||'').trim(),
-     themes:Array.isArray(j.analysis.themes)?j.analysis.themes.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10):[],
-     mood:String(j.analysis.mood||'').trim(),
-     artisticTechnique:String(j.analysis.artistic_technique||'').trim(),
-     materialsTextures:Array.isArray(j.analysis.materials_textures)?j.analysis.materials_textures.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10):[],
-     seasonalContext:String(j.analysis.seasonal_cultural_context||j.analysis.seasonal_context||'').trim(),
-     visualStyle:String(j.analysis.visual_style||'').trim(),
-     scene:String(j.analysis.scene||'').trim(),
-     background:String(j.analysis.background||'').trim(),
-     colors:rawCols.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10),
-     dominantColors:rawCols.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10),
-     environment:String(j.analysis.environment||j.analysis.scene||'').trim(),
-     composition:String(j.analysis.composition||'').trim(),
-     layout:String(j.analysis.layout||'').trim(),
-     spacing:String(j.analysis.spacing||'').trim(),
-     arrangement:String(j.analysis.arrangement||'').trim(),
-     designCharacteristics:String(j.analysis.design_characteristics||'').trim(),
-     orientation:(x.dims&&x.dims.orientation)||String(j.analysis.orientation||'').trim(),
-     speciesConfidence:/^(high|low|none)$/i.test(String(j.analysis.species_confidence||''))?String(j.analysis.species_confidence).toLowerCase():'none',
-     commercialContext:String(j.analysis.commercial_context||'').trim()
-    };
+     x.analysis={
+      subject:String(j.analysis.subject||j.subject||'').trim(),
+      artworkType:/^(photograph|illustration|vector|3d_render|typography_emblem|mixed_media)$/i.test(String(j.analysis.artwork_type||''))?String(j.analysis.artwork_type).toLowerCase():'',
+      isFictionalArchitecture:j.analysis.is_fictional_architecture===true,
+      aiDetection:(j.analysis.ai_detection&&typeof j.analysis.ai_detection==='object')?{
+       likelihood:String(j.analysis.ai_detection.likelihood||'').trim(),
+       indicators:Array.isArray(j.analysis.ai_detection.indicators)?j.analysis.ai_detection.indicators.map(v=>String(v||'').trim()).filter(Boolean).slice(0,8):[],
+       artifactsDetected:Array.isArray(j.analysis.ai_detection.artifacts_detected)?j.analysis.ai_detection.artifacts_detected.map(v=>String(v||'').trim()).filter(Boolean).slice(0,8):[]
+      }:null,
+      textAudit:(j.analysis.text_audit&&typeof j.analysis.text_audit==='object')?{
+       hasText:j.analysis.text_audit.has_text===true,
+       detectedText:String(j.analysis.text_audit.detected_text||'').trim(),
+       readable:j.analysis.text_audit.readable!==false,
+       spellingOk:j.analysis.text_audit.spelling_ok!==false,
+       issues:Array.isArray(j.analysis.text_audit.issues)?j.analysis.text_audit.issues.map(v=>String(v||'').trim()).filter(Boolean).slice(0,6):[]
+      }:null,
+      qualityMetrics:(j.analysis.quality_metrics&&typeof j.analysis.quality_metrics==='object')?{
+       symmetry:String(j.analysis.quality_metrics.symmetry||'').trim(),
+       contrast:String(j.analysis.quality_metrics.contrast||'').trim(),
+       sharpnessNote:String(j.analysis.quality_metrics.sharpness_note||'').trim(),
+       lightingNote:String(j.analysis.quality_metrics.lighting_note||'').trim(),
+       visualDefects:Array.isArray(j.analysis.quality_metrics.visual_defects)?j.analysis.quality_metrics.visual_defects.map(v=>String(v||'').trim()).filter(Boolean).slice(0,6):[]
+      }:null,
+      action:String(j.analysis.action||'').trim(),
+      objects:Array.isArray(j.analysis.objects)?j.analysis.objects.map(v=>String(v||'').trim()).filter(Boolean).slice(0,25):[],
+      secondaryObjects:Array.isArray(j.analysis.secondary_objects)?j.analysis.secondary_objects.map(v=>String(v||'').trim()).filter(Boolean).slice(0,15):[],
+      objectTypes:Array.isArray(j.analysis.object_types)?j.analysis.object_types.map(v=>String(v||'').trim()).filter(Boolean).slice(0,12):[],
+      objectCounts:rawCounts,
+      totalCount:totNum,
+      countConfidence:/^(high|medium|low)$/i.test(String(j.analysis.count_confidence||''))?String(j.analysis.count_confidence).toLowerCase():(totNum!==null?'medium':'none'),
+      duplicatesDetected:String(j.analysis.duplicates_detected||'').trim(),
+      themes:Array.isArray(j.analysis.themes)?j.analysis.themes.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10):[],
+      mood:String(j.analysis.mood||'').trim(),
+      artisticTechnique:String(j.analysis.artistic_technique||'').trim(),
+      materialsTextures:Array.isArray(j.analysis.materials_textures)?j.analysis.materials_textures.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10):[],
+      seasonalContext:String(j.analysis.seasonal_cultural_context||j.analysis.seasonal_context||'').trim(),
+      visualStyle:String(j.analysis.visual_style||'').trim(),
+      scene:String(j.analysis.scene||'').trim(),
+      background:String(j.analysis.background||'').trim(),
+      colors:rawCols.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10),
+      dominantColors:rawCols.map(v=>String(v||'').trim()).filter(Boolean).slice(0,10),
+      environment:String(j.analysis.environment||j.analysis.scene||'').trim(),
+      composition:String(j.analysis.composition||'').trim(),
+      layout:String(j.analysis.layout||'').trim(),
+      spacing:String(j.analysis.spacing||'').trim(),
+      arrangement:String(j.analysis.arrangement||'').trim(),
+      designCharacteristics:String(j.analysis.design_characteristics||'').trim(),
+      orientation:(x.dims&&x.dims.orientation)||String(j.analysis.orientation||'').trim(),
+      speciesConfidence:/^(high|low|none)$/i.test(String(j.analysis.species_confidence||''))?String(j.analysis.species_confidence).toLowerCase():'none',
+      commercialContext:String(j.analysis.commercial_context||'').trim()
+     };
    }
    x.confirmedFacts=Array.isArray(j.confirmed_facts)?j.confirmed_facts.map(v=>String(v||'').trim()).filter(Boolean).slice(0,12):[];
    x.uncertainAttrs=Array.isArray(j.uncertain_attributes)?j.uncertain_attributes.map(v=>String(v||'').trim()).filter(Boolean).slice(0,12):[];
@@ -12282,55 +12802,47 @@ async function oneCore(x,opt){
   x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
   if(window.__faInFlightTitles&&x.title)window.__faInFlightTitles.add(x.title);
  }
- // First-pass pixel-grounded cleanup & auto-fix so metadata is accurate on the very first run
+ // First-pass pixel-grounded cleanup & perfection so metadata hits 100/100 cleanly on the first run
+ const autoPerfOn=!$('faAutoPerfect')||$('faAutoPerfect').checked;
  if(mode==='meta'&&(x.title||x.desc||x.kw)){
-  if(typeof advApplyAutoFix==='function')advApplyAutoFix(x);
-  if(typeof faAutoPurifyKeywords==='function')faAutoPurifyKeywords(x);
-  if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
-  applyAiPolicyToItem(x,plat);
-  x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
-  if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
-   x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
-  }
-  x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
-  x.verifiedReport=advRunLocalVerification(x);
- }
- // Stage 2: Run AI Self-Verification & Auto-Correction when enabled OR automatically once if any real issue remains
- const wantVerify=faGenMode==='professional'||($('faVerifyOn')&&$('faVerifyOn').checked);
- const stillNeedsFix=mode==='meta'&&!x.noPrev&&!x.follow&&typeof faNeedsRegen==='function'&&faNeedsRegen(x);
- if(mode==='meta'&&!x.noPrev&&!x.follow&&(wantVerify||stillNeedsFix)&&(x.title||x.desc||x.kw)&&!(ctl&&ctl.signal&&ctl.signal.aborted)){
-  try{
-   await verifyItemWithAI(x,{autoApply:true});
+  if(autoPerfOn&&typeof faAutoPerfectMetadata==='function')faAutoPerfectMetadata(x);
+  else{
    if(typeof advApplyAutoFix==='function')advApplyAutoFix(x);
    if(typeof faAutoPurifyKeywords==='function')faAutoPurifyKeywords(x);
    if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
    applyAiPolicyToItem(x,plat);
    x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
-   if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
-    x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
-   }
    x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
+   x.verifiedReport=advRunLocalVerification(x);
+  }
+ }
+ // Stage 2: Run AI Self-Verification & Auto-Correction when enabled OR automatically once if any real issue / sub-95 quality remains
+ const wantVerify=faGenMode==='professional'||($('faVerifyOn')&&$('faVerifyOn').checked);
+ const lowQual=autoPerfOn&&x.verifiedReport&&x.verifiedReport.scores&&x.verifiedReport.scores.overall<95;
+ const stillNeedsFix=mode==='meta'&&!x.noPrev&&!x.follow&&((typeof faNeedsRegen==='function'&&faNeedsRegen(x))||lowQual);
+ if(mode==='meta'&&!x.noPrev&&!x.follow&&(wantVerify||stillNeedsFix)&&(x.title||x.desc||x.kw)&&!(ctl&&ctl.signal&&ctl.signal.aborted)){
+  try{
+   await verifyItemWithAI(x,{autoApply:true});
+   if(autoPerfOn&&typeof faAutoPerfectMetadata==='function')faAutoPerfectMetadata(x);
+   else{
+    if(typeof advApplyAutoFix==='function')advApplyAutoFix(x);
+    if(typeof faAutoPurifyKeywords==='function')faAutoPurifyKeywords(x);
+    if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
+    applyAiPolicyToItem(x,plat);
+    x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
+    x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
+   }
   }catch(e){
    if(ctl&&ctl.signal&&ctl.signal.aborted)throw e;
   }
  }
  if(mode==='meta'&&(x.title||x.desc||x.kw)){
-  if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
-  applyAiPolicyToItem(x,plat);
-  x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
-  if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
-   x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
-  }
-  x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
+  if(autoPerfOn&&typeof faAutoPerfectMetadata==='function')faAutoPerfectMetadata(x);
   if(typeof faSaveMasterMeta==='function')faSaveMasterMeta(x);
   x.verifiedReport=advRunLocalVerification(x);
-  if(x.aiVerification){
-   x.aiVerification.scores=null;
-   x.aiVerification.reconciled=true;
-   x.verifiedReport=advRunLocalVerification(x);
-  }
  }
- x.msg=x.aiVerification&&x.aiVerification.verified?(x.aiVerification.autoApplied?'Done · AI Verified & Auto-Corrected':'Done · AI Verified'):'Done · Verified'}
+ const finalOv=x.verifiedReport&&x.verifiedReport.scores?x.verifiedReport.scores.overall:0;
+ x.msg=(x.aiVerification&&x.aiVerification.verified?'Done · AI Verified':'Done · Verified')+(finalOv?` (${finalOv}/100)`:'')}
 $('gen').onclick=async(mode_)=>{
  const onlyFailed=mode_==='retryFailed';
  const onlyIssues=mode_==='regenIssues';
@@ -12351,12 +12863,14 @@ $('gen').onclick=async(mode_)=>{
  todo.forEach(x=>{x.queued=true;x.busy=false;x.err=0;x.errReason='';x.msg='Waiting in queue…'});
  stopped=false;ctl=new AbortController();genBusy=true;$('gen').disabled=true;$('stop').disabled=false;if($('retryFailedBtn'))$('retryFailedBtn').disabled=true;if($('regenIssuesBtn'))$('regenIssuesBtn').disabled=true;
  const keyCnt=typeof keysList==='function'?keysList().length:0;
- const paceGap=keyCnt>1?220:450;
- const maxWorkers=Math.min(todo.length,keyCnt>1?3:2);
+ const paceGap=keyCnt>=3?350:(keyCnt===2?600:(todo.length>=8?950:550));
+ const maxWorkers=Math.min(todo.length,keyCnt>=3?3:(keyCnt===2?2:1));
  const total=todo.length;
  window.__faInFlightTitles=new Set(items.filter(it=>!it.queued&&it.title&&!it.follow).map(it=>it.title));
  let n=0,fatal=null,finished=0,rt=0,failed=0,nextIdx=0;
  const reasons=[];
+ const transientFailed=[];
+ const isHardUnretryable=(e,rawMsg)=>Boolean(e&&(e.skip||/blocked|SAFETY|PROHIBITED_CONTENT|No preview|Unsupported image/i.test(rawMsg)));
  const soon=()=>{clearTimeout(rt);rt=setTimeout(render,350)};
  const updateProg=label=>{
   genProg=` ${finished}/${total}`;
@@ -12366,54 +12880,85 @@ $('gen').onclick=async(mode_)=>{
   setSt(label);
  };
  faCnt();render();
+ const runItem=async(x,isRecovery)=>{
+  const src=avail();
+  if(!src){fatal='__NOPTS__';return}
+  x.queued=false;x.busy=true;x.err=0;
+  const maxTry=isRecovery?2:4;
+  let lastClean='';
+  for(let attempt=0;!stopped&&!fatal&&attempt<maxTry;attempt++){
+   try{
+    await one(x,onlyIssues?{optimize:true,fixIssues:true}:(seoRun&&x.title?{optimize:true}:undefined));
+    charge(src);n++;x.err=0;x.errReason='';if(!x.msg||!/AI Verified/i.test(x.msg))x.msg='Done';
+    return true;
+   }catch(e){
+    if(stopped){x.busy=false;x.queued=false;return false}
+    const rawMsg=(e&&(e.message||e.code))||'Temporary connection error',st=e&&e.status;
+    const cleanReason=typeof friendlyAiErr==='function'?friendlyAiErr(rawMsg,st):rawMsg;
+    lastClean=cleanReason;
+    if(e&&e.fatal&&/api key rejected|invalid api key|invalid x-api-key|401|403/i.test(rawMsg)){
+     x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;fatal=cleanReason;failed++;reasons.push(cleanReason);return false;
+    }
+    if(isHardUnretryable(e,rawMsg)){
+     x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);return false;
+    }
+    const canRetry=attempt<maxTry-1;
+    if(!canRetry){
+     x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;
+     if(!isRecovery)transientFailed.push(x);
+     else{failed++;reasons.push(cleanReason)}
+     return false;
+    }
+    const rd=String(rawMsg).match(/retry in ([\d.]+)s/i);
+    const quotaHit=st===429||/quota|rate limit|exhaust/i.test(rawMsg);
+    const retryWait=rd?Math.min(25000,Math.ceil(+rd[1]*1000)+800):(quotaHit?(4500+attempt*3500):(1800+attempt*1800))+Math.round(Math.random()*600);
+    x.msg=`${isRecovery?'Recovering':'Retrying'} (${attempt+1}/${maxTry-1}) — ${cleanReason}`;
+    if(x.el){x.el.className='st';x.el.textContent=x.msg}
+    try{await sleep(retryWait,ctl.signal)}catch(_){x.busy=false;x.queued=false;return false}
+   }
+  }
+  if(!stopped&&!fatal&&!x.err){x.err=1;x.errReason=lastClean||'Temporary API error';x.msg='Rejected: '+x.errReason;if(!isRecovery)transientFailed.push(x);else{failed++;reasons.push(x.errReason)}}
+  return false;
+ };
  const worker=async(wid)=>{
   while(!stopped&&!fatal){
    if(wid>0&&typeof apiBusyCount==='number'&&apiBusyCount>=2){
-    try{await sleep(700,ctl.signal)}catch(_){break}
+    try{await sleep(900,ctl.signal)}catch(_){break}
     continue;
    }
    const i=nextIdx++;
    if(i>=todo.length)break;
    const x=todo[i];
-   const src=avail();
-   if(!src){fatal='__NOPTS__';break}
-   x.queued=false;x.busy=true;x.err=0;
    updateProg((onlyFailed?'Retrying ':onlyIssues?'Regenerating ':'Generating ')+`${Math.min(finished+1,total)} of ${total}… (${x.file.name.slice(0,26)})`);
-   for(let attempt=0;!stopped&&!fatal;attempt++){
-    try{
-     await one(x,onlyIssues?{optimize:true,fixIssues:true}:(seoRun&&x.title?{optimize:true}:undefined));
-     charge(src);n++;x.err=0;x.errReason='';if(!x.msg||!/AI Verified/i.test(x.msg))x.msg='Done';
-     break;
-    }catch(e){
-     if(stopped){x.busy=false;x.queued=false;break}
-     const rawMsg=(e&&(e.message||e.code))||'Temporary connection error',st=e&&e.status;
-     const cleanReason=typeof friendlyAiErr==='function'?friendlyAiErr(rawMsg,st):rawMsg;
-     if(e&&e.fatal&&/api key rejected|invalid api key|invalid x-api-key|401|403/i.test(rawMsg)){
-      x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;fatal=cleanReason;failed++;reasons.push(cleanReason);break;
-     }
-     if(e&&(e.skip||/blocked|SAFETY|No preview/i.test(rawMsg))){
-      x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);break;
-     }
-     const quickRetry=attempt<3&&(/json|unexpected token|incomplete|network|failed to fetch|timeout|high demand|spike|temporarily|overload|unavailable|rate limit|quota/i.test(rawMsg)||[408,429,500,502,503,504,529].includes(st));
-     if(!quickRetry){
-      x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);break;
-     }
-     const retryWait=(attempt===0?1600:(attempt===1?3200:5200))+Math.round(Math.random()*600);
-     x.msg=`Retrying (${attempt+1}/3) — ${cleanReason}`;
-     if(x.el){x.el.className='st';x.el.textContent=x.msg}
-     try{await sleep(retryWait,ctl.signal)}catch(_){x.busy=false;x.queued=false;break}
-    }
-   }
+   await runItem(x,false);
    x.busy=false;x.queued=false;
    finished++;
    faCnt();soon();
    if(!stopped&&!fatal&&nextIdx<todo.length){
-    const dynGap=paceGap+(typeof apiBusyCount==='number'&&apiBusyCount>0?apiBusyCount*500:0);
+    const dynGap=paceGap+(typeof apiBusyCount==='number'&&apiBusyCount>0?apiBusyCount*650:0);
     try{await sleep(dynGap,ctl.signal)}catch(_){break}
    }
   }
  };
  await Promise.all(Array.from({length:Math.max(1,maxWorkers)},(_,w)=>worker(w)));
+ // Automatic single-worker recovery pass for any transient failures (429 / 503 / timeout / incomplete JSON)
+ if(!stopped&&!fatal&&transientFailed.length){
+  const recList=transientFailed.slice();
+  if(typeof clearTransientCool==='function')clearTransientCool(false);
+  setSt(`Auto-recovering ${recList.length} item(s) calmly to prevent rejections…`);
+  try{await sleep(3200,ctl.signal)}catch(_){}
+  for(let r=0;r<recList.length&&!stopped&&!fatal;r++){
+   const x=recList[r];
+   x.err=0;x.errReason='';
+   updateProg(`Auto-recovering ${r+1} of ${recList.length}… (${x.file.name.slice(0,26)})`);
+   await runItem(x,true);
+   x.busy=false;x.queued=false;
+   faCnt();soon();
+   if(!stopped&&!fatal&&r<recList.length-1){
+    try{await sleep(1800,ctl.signal)}catch(_){break}
+   }
+  }
+ }
  // Clear any leftover queued flags if stopped early
  todo.forEach(x=>{x.queued=false;x.busy=false});
  window.__faInFlightTitles=null;
@@ -13001,36 +13546,55 @@ async function askOnce(prompt,blob,signal,key,model,provOverride,epOverride){
    const gUrl='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
    const wantsJson=/return only (?:valid )?json|json object|reply with only/i.test(prompt);
    const isNewSampling=/^gemini-(?:helium|4-)/i.test(model);
-   const fastGenCfg={maxOutputTokens:4096};
+   const fastGenCfg={maxOutputTokens:6144};
    if(!isNewSampling)fastGenCfg.temperature=0.25;
    if(wantsJson)fastGenCfg.responseMimeType='application/json';
    if(/2\.5-(?:flash)/i.test(model))fastGenCfg.thinkingConfig={thinkingBudget:0};
-   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,60000);
+   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,65000);
    j=await res.json().catch(()=>({}));
-   // Fallback if a specific Gemini model rejects thinkingConfig, responseMimeType, or temperature
-   if(!res.ok&&res.status===400&&/thinking|response_mime|temperature|unknown name|invalid json payload/i.test(String((j.error&&j.error.message)||''))){
+   // Fallback if a specific Gemini model rejects thinkingConfig, responseMimeType, maxOutputTokens, or temperature
+   if(!res.ok&&res.status===400&&/thinking|response_mime|temperature|max_output|maxoutput|unknown name|invalid json payload/i.test(String((j.error&&j.error.message)||''))){
     const safeCfg={maxOutputTokens:4096};
     if(!isNewSampling)safeCfg.temperature=0.25;
-    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:safeCfg})},signal,60000);
+    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:safeCfg})},signal,65000);
     j=await res.json().catch(()=>({}));
    }
    if(!res.ok){const er=new Error((j.error&&j.error.message)||('Gemini error '+res.status));er.status=res.status;throw er}
    const um=j.usageMetadata||{};recordAiCall(prov,model,true,Date.now()-t0,um.promptTokenCount||0,um.candidatesTokenCount||0);
-   const txt=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');
+   const cand0=(j.candidates||[])[0]||{};
+   const txt=((cand0.content||{}).parts||[]).map(p=>p.text||'').join('');
+   if(!String(txt).trim()){
+    const fr=String(cand0.finishReason||(j.promptFeedback&&j.promptFeedback.blockReason)||'');
+    if(/SAFETY|PROHIBITED|BLOCKLIST|RECITATION/i.test(fr)){const er=new Error('Blocked by AI safety filter ('+fr+')');er.skip=true;throw er}
+    const er=new Error('Empty AI reply, retrying');er.status=502;throw er;
+   }
    return {text:String(txt)}}
   if(prov==='openai'||prov==='custom'){
    const ep=prov==='openai'?'https://api.openai.com/v1/chat/completions':safeCustomEp(epOverride);
    const content=d?[{type:'text',text:prompt},{type:'image_url',image_url:{url:'data:'+mime+';base64,'+d}}]:prompt;
-   res=await fetchWithTimeout(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'user',content}],temperature:0.3})},signal,45000);
-   j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error((j.error&&j.error.message)||(prov==='openai'?'OpenAI':'Custom API')+' error '+res.status);er.status=res.status;throw er}
+   const wantsJsonO=/return only (?:valid )?json|json object|reply with only/i.test(prompt);
+   const oBody={model,messages:[{role:'user',content}],temperature:0.25,max_tokens:4096};
+   if(wantsJsonO&&prov==='openai')oBody.response_format={type:'json_object'};
+   res=await fetchWithTimeout(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(oBody)},signal,60000);
+   j=await res.json().catch(()=>({}));
+   if(!res.ok&&res.status===400&&oBody.response_format){
+    delete oBody.response_format;
+    res=await fetchWithTimeout(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(oBody)},signal,60000);
+    j=await res.json().catch(()=>({}));
+   }
+   if(!res.ok){const er=new Error((j.error&&j.error.message)||(prov==='openai'?'OpenAI':'Custom API')+' error '+res.status);er.status=res.status;throw er}
    const u=j.usage||{};recordAiCall(prov,model,true,Date.now()-t0,u.prompt_tokens,u.completion_tokens);
    const txt=((((j.choices||[])[0]||{}).message||{}).content)||'';
-   return {text:Array.isArray(txt)?txt.map(c=>c.text||'').join(''):String(txt)}}
+   const outTxt=Array.isArray(txt)?txt.map(c=>c.text||'').join(''):String(txt);
+   if(!outTxt.trim()){const er=new Error('Empty AI reply, retrying');er.status=502;throw er}
+   return {text:outTxt}}
   const aContent=d?[{type:'image',source:{type:'base64',media_type:mime,data:d}},{type:'text',text:prompt}]:[{type:'text',text:prompt}];
-  res=await fetchWithTimeout('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:4096,messages:[{role:'user',content:aContent}]})},signal,60000);
+  res=await fetchWithTimeout('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:4096,messages:[{role:'user',content:aContent}]})},signal,65000);
   j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error((j.error&&j.error.message)||'Claude error '+res.status);er.status=res.status;throw er}
   const cu=j.usage||{};recordAiCall(prov,model,true,Date.now()-t0,cu.input_tokens,cu.output_tokens);
-  return {text:(j.content||[]).map(p=>p.text||'').join('')}}
+  const aTxt=(j.content||[]).map(p=>p.text||'').join('');
+  if(!String(aTxt).trim()){const er=new Error('Empty AI reply, retrying');er.status=502;throw er}
+  return {text:aTxt}}
  catch(e){recordAiCall(prov,model,false,Date.now()-t0,0,0);throw e}}
 async function askServer(prompt,blob,signal,jsonMode){
  const t0=Date.now();
@@ -13219,27 +13783,33 @@ async function ask(prompt,blob,signal,onStatus){
     else if(quota){
      const daily=/limit:\s*0\b|per ?day|daily/i.test(msg);
      if(daily){cool[id]=Date.now()+36e5}
-     else{const rd=msg.match(/retry in ([\d.]+)s/i);cool[id]=Date.now()+Math.min(25,((rd?Math.ceil(+rd[1]):10)+1))*1000;apiBusyCount=Math.min(4,apiBusyCount+1)}
+     else{const rd=msg.match(/retry in ([\d.]+)s/i);cool[id]=Date.now()+Math.min(20,((rd?Math.ceil(+rd[1]):7)+1))*1000;apiBusyCount=Math.min(4,apiBusyCount+1)}
     }
     else if(busy){
-     const bWait=round===0?8000:(round===1?14000:20000);
+     const bWait=round===0?4500:(round===1?8500:13000);
      cool[id]=Date.now()+bWait;
      apiBusyCount=Math.min(4,apiBusyCount+1);
     }
-    else{if(n<combos.length-1)continue;e.skip=true;throw e}}}
+    else{
+     const hardBlock=/blocked|SAFETY|PROHIBITED_CONTENT|No preview|Unsupported image/i.test(msg);
+     if(hardBlock){e.skip=true;throw e}
+     if(n<combos.length-1)continue;
+     cool[id]=Date.now()+3000;
+    }}}
   const minCool=Math.min(...combos.map(([cp,k,m])=>cool[cp+'|'+k.slice(-6)+'|'+m]||0));
   const soon=minCool-Date.now();
   const bestMsg=pickBestMsg();
-  if(!triedAny||soon>45000){
+  // Only give up immediately if ALL combos are permanently invalid/daily-exhausted (>90s cooldown)
+  if(soon>90000){
    const isAuth=/api key not valid|invalid x-api-key|permission|401|403/i.test(bestMsg);
    const isQuota=/quota|rate|exhaust|limit|429/i.test(bestMsg);
    const er=new Error(isAuth?'API key rejected or invalid. Check your API keys in AI Settings.':(isQuota?'All active keys/models reached rate limit. Wait a few seconds or activate another key.':bestMsg));
    er.fatal=isAuth;
    throw er;
   }
-  if(round<2&&soon>0){
-   const baseWait=round===0?3000:6500;
-   const waitMs=Math.min(Math.max(soon+300,baseWait),15000);
+  if(round<2){
+   const baseWait=round===0?2500:5500;
+   const waitMs=soon>0?Math.min(Math.max(soon+400,baseWait),22000):baseWait;
    for(let rem=waitMs;rem>0;rem-=1000){
     const s2=Math.ceil(rem/1000);
     const wm=`High demand / rate limit — retrying in ${s2}s…`;

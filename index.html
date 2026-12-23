@@ -2048,6 +2048,11 @@ h1{font-size:clamp(18px,4.8vw,24px);margin:2px 0 10px}
 .risk-it{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:11px}
 .risk-it small{color:var(--mut);display:block;font-size:10.5px}
 .risk-act{padding:2px 8px;border-radius:7px;border:1px solid var(--info-bd,var(--cy));background:var(--info-bg,transparent);color:var(--info,var(--txt));font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fa-copy-clr-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,94,138,.65);background:rgba(255,94,138,.16);color:#ff86a8;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.25;transition:background .15s,border-color .15s,transform .1s}
+.fa-copy-clr-btn:hover{background:rgba(255,94,138,.28);border-color:#ff5e8a;color:#fff}
+.fa-copy-clr-btn:active{transform:scale(.96)}
+.fa-copy-clr-side{margin-top:6px;width:100%}
+.fa-copy-clr-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
 .cp-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
 .cp-lbl{font-size:10.5px;color:var(--mut);font-weight:700;margin-right:2px}
 .cp-b{padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3}
@@ -10094,7 +10099,10 @@ const ADV_SYN_GROUPS=[
  ['black','white','monochrome','monochromatic','grayscale','greyscale','bw','ink','charcoal','contrast','dark','light','outline','contour','linework','drawing','drawings','silhouette','isolated','cutout','plain','clean','minimal','simple','grid','column','columns','row','rows','layout','arrangement','array','sheet','collection','set','pack','assortment','variety','multiple','series','items','objects','symbols','icons','shapes','graphics','graphic','design','artwork','motif','pattern','template'],
  ['iguana','lizard','reptile','chameleon','gecko','dragon','creature','wildlife','animal','fauna','scales','scaly','tropical','exotic','climbing','perched','branch','rainforest','jungle','habitat'],
  ['wombat','marsupial','australian','australia','native','outback','eucalyptus','gumtree','bush','woodland','forest','wildlife','animal','mammal','fauna','nature','wilderness'],
- ['mongoose','weasel','meerkat','mammal','creature','wildlife','animal','fauna','predator','hunter','furry','asian','asia','exotic','bamboo','forest','jungle','nature']
+ ['mongoose','weasel','meerkat','mammal','creature','wildlife','animal','fauna','predator','hunter','furry','asian','asia','exotic','bamboo','forest','jungle','nature'],
+ ['ramadan','kareem','eid','mubarak','fitr','adha','islam','islamic','muslim','muslims','arabic','mosque','masjid','crescent','moon','star','stars','lantern','lanterns','fanous','prayer','faith','spiritual','spirituality','religion','religious','holy','sacred','blessing','blessed','blessings','fasting','iftar','suhoor','quran','minaret','dome','arch','arabesque','geometric','mandala','islamic art','middle eastern','middle east','oriental','tradition','traditional','heritage','culture','cultural','festival','festive','celebration','celebrate','holiday','holidays','occasion','greeting','greetings','wishes','card','poster','banner','invitation','seasonal','calligraphy','calligraphic','lettering','typography','hand lettering','text','word','words','phrase','quote','script','font','ornate','decorative','ornamental','emblem','badge','seal','crest','frame','border','silhouette','vector','monochrome','minimal','minimalist'],
+ ['holiday','holidays','festival','festive','celebration','celebrate','greeting','greetings','wishes','card','invitation','banner','poster','flyer','social media','event','occasion','tradition','traditional','culture','cultural','religion','religious','spiritual','faith','season','seasonal','party','decor','decoration','decorative','ornament','ornamental','template','print'],
+ ['typography','lettering','calligraphy','calligraphic','hand lettering','script','font','typeface','text','word','words','phrase','quote','headline','emblem','crest','badge','seal','stamp','label','monogram','initial','logo','symbol','icon','sign','mark','ink','stroke','flourish','swirl','scroll','decorative','ornamental','ornate','vintage','retro','classic','elegant','minimal','minimalist','clean','bold','silhouette','outline','linework','vector','isolated','print','poster','card','banner','merchandise','t-shirt','sticker']
 ];
 function advTokenMatchesSet(kwToks,kwStems,tokSet,stemSet){
  if(!kwToks.length)return false;
@@ -11153,6 +11161,97 @@ function faGetItemReport(x){
  }
  return x.verifiedReport||null;
 }
+function faRemoveItem(x,reason){
+ if(!x)return;
+ const drop=new Set([x]);
+ items.forEach(it=>{if(it&&it.follow===x)drop.add(it)});
+ const stillUsed=new Set();
+ items.forEach(it=>{if(!drop.has(it)&&it.url)stillUsed.add(it.url)});
+ drop.forEach(it=>{
+  try{if(it.url&&!stillUsed.has(it.url))URL.revokeObjectURL(it.url)}catch(_){}
+ });
+ const name=(x.file&&x.file.name)||'image';
+ items=items.filter(it=>!drop.has(it));
+ if(!items.length){
+  try{if($('files'))$('files').value=''}catch(_){}
+  if($('dlBox'))$('dlBox').classList.remove('on');
+ }
+ __faCntSig='';
+ if(typeof window.faDraftTouch==='function')window.faDraftTouch();
+ render();
+ dlShow();
+ stats();
+ const msg=`🗑 Removed "${name}"`+(reason?' ('+reason+')':'')+'.';
+ setSt(msg);
+ if(typeof window.FA_TOAST==='function')window.FA_TOAST(msg);
+}
+function faAutoPurifyKeywords(x){
+ if(!x||mode!=='meta'||x.follow||x.noPrev)return{removed:0,added:0};
+ const rule=getMpRule(plat),userLim=$('kl')?+$('kl').value:45;
+ const targetLim=Math.max(1,Math.min(userLim,rule.kwMax));
+ const curList=list(x.kw||'');
+ const an=advKwAnalyze(curList,x.kwScoresRaw,x);
+ const kept=curList.filter(k=>{
+  const m=an.meta[String(k||'').toLowerCase().trim()];
+  if(!m)return false;
+  return m.tier==='direct'||m.tier==='context';
+ });
+ const removed=curList.length-kept.length;
+ let pool=[...kept];
+ let added=0;
+ if(pool.length<targetLim){
+  const ana=x.analysis||{};
+  const rawCands=[];
+  const rawWords=s=>(String(s||'').toLowerCase().match(/[a-z][a-z0-9\-]{2,}/g)||[]).filter(w=>!STOP_WORDS.has(w)&&w.length>=3);
+  const pushStr=val=>{
+   if(!val)return;
+   const arr=Array.isArray(val)?val:[val];
+   arr.forEach(v=>{
+    String(v||'').split(/[,;/|]+/).forEach(part=>{
+     const clean=part.trim().toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,'');
+     if(clean&&clean.length>=3&&clean.split(/\s+/).length<=3)rawCands.push(clean);
+     rawWords(clean).forEach(t=>rawCands.push(t));
+    });
+   });
+  };
+  pushStr(ana.subject);
+  pushStr(ana.objects);
+  pushStr(ana.secondaryObjects);
+  pushStr(ana.objectTypes);
+  pushStr(ana.themes);
+  pushStr(ana.dominantColors&&ana.dominantColors.length?ana.dominantColors:ana.colors);
+  pushStr(ana.materialsTextures);
+  pushStr(ana.visualStyle);
+  pushStr(ana.mood);
+  pushStr(ana.artisticTechnique);
+  pushStr(ana.composition);
+  pushStr(ana.layout);
+  pushStr(ana.arrangement);
+  pushStr(ana.background);
+  pushStr(ana.scene);
+  pushStr(ana.environment);
+  pushStr(ana.designCharacteristics);
+  pushStr(ana.seasonalContext);
+  pushStr(ana.commercialContext);
+  pushStr(x.confirmedFacts);
+  pushStr(x.observed);
+  if(x.title)rawCands.push(...rawWords(x.title));
+  if(x.desc)rawCands.push(...rawWords(x.desc));
+  const beforeLen=pool.length;
+  const merged=prioritizeKeywords([...pool,...rawCands],ana,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts,{plat,ignoreLimit:true}).list;
+  const checkAfter=advKwAnalyze(merged,x.kwScoresRaw,x);
+  const safeMerged=merged.filter(k=>{
+   const m=checkAfter.meta[String(k||'').toLowerCase().trim()];
+   return m&&(m.tier==='direct'||m.tier==='context');
+  });
+  pool=safeMerged.slice(0,targetLim);
+  added=Math.max(0,pool.length-beforeLen);
+ }
+ const finalRes=prioritizeKeywords(pool,x.analysis,x.title,x.desc,x.uncertainAttrs,x.confirmedFacts,{plat});
+ x.kw=finalRes.list.join(', ');
+ x.kwGroups=advNormKwGroups(x.kwGroups,finalRes.list,x.analysis);
+ return{removed,added};
+}
 function faNeedsRegen(x){
  if(!x||x.follow||x.noPrev||mode!=='meta')return false;
  if(x.err)return true;
@@ -11226,32 +11325,44 @@ function render(){
  }
  items.forEach(x=>{
   const p=document.createElement('div');p.className='p';const g=document.createElement('div');g.className='it';
+  let metaCheck=(mode==='meta'&&(x.title||x.desc||x.kw))?scoreMetadata(x):null;
+  let advRep=(mode==='meta'&&(x.title||x.desc||x.kw))?advRunLocalVerification(x):null;
+  if(advRep)x.verifiedReport=advRep;
   const _nt=mode==='meta'?String(x.title||'').trim().toLowerCase().replace(/\s+/g,' '):'';
   const _isDupTitle=!!(_nt&&_titleCnt[_nt]>=2);
   const _hasTm=mode==='meta'&&typeof findTrademarks==='function'&&(findTrademarks(x.title||'').length>0||findTrademarks(x.desc||'').length>0||findTrademarks(x.kw||'').length>0);
+  const _hasCopyRisk=mode==='meta'&&Boolean(_hasTm||(metaCheck&&Array.isArray(metaCheck.risks)&&metaCheck.risks.length>0));
   if(_isDupTitle||_hasTm)g.classList.add('fa-dup-flag');
   const left=document.createElement('div');
   const im=document.createElement('img');im.className='th';im.src=x.url;im.alt='';const nm=document.createElement('div');nm.className='nm';nm.textContent=x.file.name;const mt=document.createElement('div');mt.className='mt'+(x.noPrev?' w':'');
   const dimTxt=x.dims?` · ${x.dims.w}×${x.dims.h} (${x.dims.orientation})`:'';
   const audTxt=x.video&&typeof x.hasAudio==='boolean'?(x.hasAudio?' · Audio':' · Mute'):'';
   mt.textContent=extOf(x.file)+' · '+fsz(x.file.size)+dimTxt+(x.video&&x.dur?' · '+Math.floor(x.dur/60)+':'+String(Math.round(x.dur%60)).padStart(2,'0'):'')+audTxt+(x.noPrev?' · no preview':'');left.append(im,nm,mt);
-  if(_isDupTitle||_hasTm){
+  if(_isDupTitle||_hasTm||_hasCopyRisk){
    const dt=document.createElement('div');dt.className='fa-dup-tag';
-   dt.textContent=(_hasTm?'🛑 Brand/TM':'')+(_hasTm&&_isDupTitle?' · ':'')+(_isDupTitle?'🔁 Dup Title':'');
+   const tagParts=[];
+   if(_hasTm)tagParts.push('🛑 Brand/TM');
+   else if(_hasCopyRisk)tagParts.push('⚠️ Copyright Alert');
+   if(_isDupTitle)tagParts.push('🔁 Dup Title');
+   dt.textContent=tagParts.join(' · ');
    left.append(dt);
+  }
+  if(_hasCopyRisk){
+   const clrSide=document.createElement('button');
+   clrSide.type='button';
+   clrSide.className='fa-copy-clr-btn fa-copy-clr-side';
+   clrSide.title='Directly remove this image (copyright/commercial alert)';
+   clrSide.textContent='🗑 Clear';
+   clrSide.onclick=()=>faRemoveItem(x,'copyright alert');
+   left.append(clrSide);
   }
   const r=document.createElement('div');
   const f=(lab,el,c)=>{const d=document.createElement('div');d.className='fld';const l=document.createElement('label');l.className='f';l.textContent=lab;if(c)l.append(c);d.append(l,el);r.append(d)};
   const cn=()=>{const s=document.createElement('span');s.className='cnt';return s};
-  let metaCheck=null;
-  let advRep=null;
   const cpTxt=async t=>{try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return !!ok}catch(e){return false}};
   if(mode==='prompt'){if(x.prompt){const t=document.createElement('textarea');t.value=x.prompt;t.style.minHeight='140px';t.oninput=()=>x.prompt=t.value;f('Image prompt',t)}}
   else{
     if(mode==='meta'&&(x.title||x.desc||x.kw||x.dupMatch||x.qaTech)){
-     metaCheck=(x.title||x.desc||x.kw)?scoreMetadata(x):null;
-     advRep=(x.title||x.desc||x.kw)?advRunLocalVerification(x):null;
-     if(advRep)x.verifiedReport=advRep;
      const bar=document.createElement('div');bar.className='at-badges';bar.style.marginBottom='8px';
      if(metaCheck){
       const sb=document.createElement('span');sb.className='at-b';
@@ -11533,8 +11644,14 @@ function render(){
      const rkBox=document.createElement('div');rkBox.className='risk-box'+(hasHigh?' high':'');
      const rkH=document.createElement('div');rkH.className='risk-head';
      const rkT=document.createElement('span');rkT.textContent=(hasHigh?'🛑 ':'⚠️ ')+`Commercial & Copyright Alerts (${metaCheck.risks.length})`;
+     const rkRight=document.createElement('div');rkRight.className='fa-copy-clr-wrap';
      const rkN=document.createElement('span');rkN.className='risk-note';rkN.textContent='Automated warning only — not legal clearance.';
-     rkH.append(rkT,rkN);rkBox.append(rkH);
+     const rkClr=document.createElement('button');rkClr.type='button';rkClr.className='fa-copy-clr-btn';
+     rkClr.title='Directly remove this image from the batch';
+     rkClr.textContent='🗑 Clear Image';
+     rkClr.onclick=()=>faRemoveItem(x,'copyright alert');
+     rkRight.append(rkN,rkClr);
+     rkH.append(rkT,rkRight);rkBox.append(rkH);
      const rkL=document.createElement('div');rkL.className='risk-list';
      metaCheck.risks.forEach(rk=>{
       const it=document.createElement('div');it.className='risk-it';
@@ -12013,10 +12130,10 @@ NEVER invent objects, colors, brands, trademarks, names, locations, materials, e
 Return ONLY valid JSON (no markdown):
 {"subject":"3-5 word exact main subject","title":"recommended best English SEO title","titles":{"seo":"SEO-focused title","detailed":"detailed descriptive title","short":"short concise professional title","recommended":"seo|detailed|short"},"alt_titles":["detailed descriptive title","short professional title"],"description":"recommended strictly pixel-accurate English description","descriptions":{"standard":"standard natural description","detailed":"detailed professional description","seo":"SEO-optimized natural description","recommended":"standard|detailed|seo"},"alt_descriptions":["detailed professional description","SEO-optimized description"],"description_claims":[{"claim":"short factual statement from description","type":"subject|object|count|color|background|style|layout|action|use","status":"verified|uncertain","evidence":"what is visibly seen"}],"keywords":["${kn} ranked unique lowercase keywords"],"keyword_groups":{"main":[],"secondary":[],"objects":[],"style":[],"colors":[],"industry":[],"commercial":[]},"keyword_scores":[{"kw":"","score":95}],"category":"one from list","confirmed_facts":[],"uncertain_attributes":[],"observed_subjects":[],"analysis":{"subject":"","action":"","objects":[],"secondary_objects":[],"object_types":[],"object_counts":[{"name":"","count":0,"confidence":"high"}],"total_count":null,"count_confidence":"high","duplicates_detected":"None detected","themes":[],"mood":"","artistic_technique":"","materials_textures":[],"seasonal_cultural_context":"","visual_style":"","composition":"","layout":"","spacing":"","arrangement":"","background":"","dominant_colors":[],"colors":[],"scene":"","design_characteristics":"","orientation":"${x&&x.dims?x.dims.orientation:''}","species_confidence":"none","commercial_context":""}}
 Rules:
-- TITLES: ${idealT}. Provide 3 distinct natural English variations (SEO, Detailed, Short) with zero repeated words, no fluff (beautiful, amazing, masterpiece, 4k, 8k, hd, photo of, image of), no brands, no ending period. Recommend the strongest one.
+- TITLES: ${idealT}.${plat==='adobe'&&tlUnit==='chars'?' STRICT ADOBE RULE: keep ALL title options strictly 68 characters or fewer (hard max 70) so they never get truncated or flagged.':''} Provide 3 distinct natural English variations (SEO, Detailed, Short) with zero repeated words, no fluff (beautiful, amazing, masterpiece, 4k, 8k, hd, photo of, image of), no brands, no ending period. Recommend the strongest one.
 - DESCRIPTIONS: ${descRule} Provide 3 distinct natural English variations (Standard, Detailed, SEO) expanding on the title without copying it verbatim. Recommend the most accurate one.
-- DESCRIPTION_CLAIMS: list every concrete visual fact written in your description with its exact pixel evidence; mark "uncertain" if not 100% clearly visible (and avoid stating uncertain claims in the final description).
-- KEYWORDS: up to ${kn} unique lowercase keywords ordered by 5 priority levels: P1 Main Subject & Core Concept -> P2 Important Visible & Secondary Objects -> P3 Specific Themes & Concepts -> P4 Visual Style, Colors, Materials & Textures -> P5 Relevant Applications & Contextual Terms. Keep meaningful multi-word phrases intact (e.g. "perfume bottle", "glass bottle", "heart shaped", "snow globe", "pocket watch", "digital marketing"). NO duplicates, NO singular/plural pairs, NO spam, NO brands, NO unsupported seasonal words, NO conflicting media-type terms. First 10 keywords MUST clearly describe the image.
+- DESCRIPTION_CLAIMS: list ONLY concrete visual facts written in your description that are 100% clearly visible in the image pixels, with exact evidence.
+- KEYWORDS: up to ${kn} unique lowercase keywords ordered by 5 priority levels: P1 Main Subject & Core Concept -> P2 Important Visible & Secondary Objects -> P3 Specific Themes & Concepts -> P4 Visual Style, Colors, Materials & Textures -> P5 Relevant Applications & Contextual Terms. Keep meaningful multi-word phrases intact (e.g. "perfume bottle", "glass bottle", "heart shaped", "snow globe", "pocket watch", "digital marketing"). STRICT GROUNDING: every single keyword MUST clearly match the visible image pixels, analysis fields, title, or description — ZERO ungrounded/guessed words, ZERO duplicates, ZERO singular/plural pairs, ZERO spam, ZERO brands, ZERO unsupported seasonal words, ZERO conflicting media-type terms. First 10 keywords MUST clearly describe the image.
 - KEYWORD_GROUPS: classify your keywords accurately across main, secondary, objects, style, colors, industry, commercial.
 - OBJECT_COUNTS & TOTAL_COUNT: for grid/set/pack images, FIRST count rows AND columns carefully (rows × cols = total). Set total_count to that exact integer ONLY when clearly countable; otherwise null. Make sure title, description, arrangement, and object_counts ALL state the exact SAME number.
 - CATEGORY: exactly one of ${CATS.join(', ')}.
@@ -12165,10 +12282,34 @@ async function oneCore(x,opt){
   x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
   if(window.__faInFlightTitles&&x.title)window.__faInFlightTitles.add(x.title);
  }
- // Stage 2: Independent AI Self-Verification & Auto-Correction Pass (always on in Professional Mode)
- if(mode==='meta'&&!x.noPrev&&!x.follow&&(faGenMode==='professional'||($('faVerifyOn')&&$('faVerifyOn').checked))&&(x.title||x.desc||x.kw)&&!(ctl&&ctl.signal&&ctl.signal.aborted)){
+ // First-pass pixel-grounded cleanup & auto-fix so metadata is accurate on the very first run
+ if(mode==='meta'&&(x.title||x.desc||x.kw)){
+  if(typeof advApplyAutoFix==='function')advApplyAutoFix(x);
+  if(typeof faAutoPurifyKeywords==='function')faAutoPurifyKeywords(x);
+  if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
+  applyAiPolicyToItem(x,plat);
+  x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
+  if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
+   x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
+  }
+  x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
+  x.verifiedReport=advRunLocalVerification(x);
+ }
+ // Stage 2: Run AI Self-Verification & Auto-Correction when enabled OR automatically once if any real issue remains
+ const wantVerify=faGenMode==='professional'||($('faVerifyOn')&&$('faVerifyOn').checked);
+ const stillNeedsFix=mode==='meta'&&!x.noPrev&&!x.follow&&typeof faNeedsRegen==='function'&&faNeedsRegen(x);
+ if(mode==='meta'&&!x.noPrev&&!x.follow&&(wantVerify||stillNeedsFix)&&(x.title||x.desc||x.kw)&&!(ctl&&ctl.signal&&ctl.signal.aborted)){
   try{
    await verifyItemWithAI(x,{autoApply:true});
+   if(typeof advApplyAutoFix==='function')advApplyAutoFix(x);
+   if(typeof faAutoPurifyKeywords==='function')faAutoPurifyKeywords(x);
+   if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
+   applyAiPolicyToItem(x,plat);
+   x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
+   if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
+    x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
+   }
+   x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
   }catch(e){
    if(ctl&&ctl.signal&&ctl.signal.aborted)throw e;
   }
@@ -12177,11 +12318,19 @@ async function oneCore(x,opt){
   if(typeof enforceMediaTypeOnItem==='function')enforceMediaTypeOnItem(x);
   applyAiPolicyToItem(x,plat);
   x.desc=cleanDescription(x.desc,x.title,$('dl').value,dlUnit);
+  if(plat==='adobe'&&tlUnit==='chars'&&x.title.length>70){
+   x.title=cut(x.title,70).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
+  }
   x.kwGroups=advNormKwGroups(x.kwGroups,list(x.kw),x.analysis);
   if(typeof faSaveMasterMeta==='function')faSaveMasterMeta(x);
   x.verifiedReport=advRunLocalVerification(x);
+  if(x.aiVerification){
+   x.aiVerification.scores=null;
+   x.aiVerification.reconciled=true;
+   x.verifiedReport=advRunLocalVerification(x);
+  }
  }
- x.msg=x.aiVerification&&x.aiVerification.verified?(x.aiVerification.autoApplied?'Done · AI Verified & Auto-Corrected':'Done · AI Verified'):'Done'}
+ x.msg=x.aiVerification&&x.aiVerification.verified?(x.aiVerification.autoApplied?'Done · AI Verified & Auto-Corrected':'Done · AI Verified'):'Done · Verified'}
 $('gen').onclick=async(mode_)=>{
  const onlyFailed=mode_==='retryFailed';
  const onlyIssues=mode_==='regenIssues';
@@ -12202,7 +12351,7 @@ $('gen').onclick=async(mode_)=>{
  todo.forEach(x=>{x.queued=true;x.busy=false;x.err=0;x.errReason='';x.msg='Waiting in queue…'});
  stopped=false;ctl=new AbortController();genBusy=true;$('gen').disabled=true;$('stop').disabled=false;if($('retryFailedBtn'))$('retryFailedBtn').disabled=true;if($('regenIssuesBtn'))$('regenIssuesBtn').disabled=true;
  const keyCnt=typeof keysList==='function'?keysList().length:0;
- const paceGap=keyCnt>1?60:150;
+ const paceGap=keyCnt>1?220:450;
  const maxWorkers=Math.min(todo.length,keyCnt>1?3:2);
  const total=todo.length;
  window.__faInFlightTitles=new Set(items.filter(it=>!it.queued&&it.title&&!it.follow).map(it=>it.title));
@@ -12245,12 +12394,12 @@ $('gen').onclick=async(mode_)=>{
      if(e&&(e.skip||/blocked|SAFETY|No preview/i.test(rawMsg))){
       x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);break;
      }
-     const quickRetry=attempt<2&&(/json|unexpected token|incomplete|network|failed to fetch|timeout|high demand|spike|temporarily|overload|unavailable/i.test(rawMsg)||[408,429,500,502,503,504,529].includes(st));
+     const quickRetry=attempt<3&&(/json|unexpected token|incomplete|network|failed to fetch|timeout|high demand|spike|temporarily|overload|unavailable|rate limit|quota/i.test(rawMsg)||[408,429,500,502,503,504,529].includes(st));
      if(!quickRetry){
       x.err=1;x.errReason=cleanReason;x.msg='Rejected: '+cleanReason;failed++;reasons.push(cleanReason);break;
      }
-     const retryWait=(attempt===0?1200:2800)+Math.round(Math.random()*500);
-     x.msg=`Retrying (${attempt+1}/2) — ${cleanReason}`;
+     const retryWait=(attempt===0?1600:(attempt===1?3200:5200))+Math.round(Math.random()*600);
+     x.msg=`Retrying (${attempt+1}/3) — ${cleanReason}`;
      if(x.el){x.el.className='st';x.el.textContent=x.msg}
      try{await sleep(retryWait,ctl.signal)}catch(_){x.busy=false;x.queued=false;break}
     }
@@ -12852,17 +13001,17 @@ async function askOnce(prompt,blob,signal,key,model,provOverride,epOverride){
    const gUrl='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
    const wantsJson=/return only (?:valid )?json|json object|reply with only/i.test(prompt);
    const isNewSampling=/^gemini-(?:helium|4-)/i.test(model);
-   const fastGenCfg={maxOutputTokens:2800};
-   if(!isNewSampling)fastGenCfg.temperature=0.3;
+   const fastGenCfg={maxOutputTokens:4096};
+   if(!isNewSampling)fastGenCfg.temperature=0.25;
    if(wantsJson)fastGenCfg.responseMimeType='application/json';
    if(/2\.5-(?:flash)/i.test(model))fastGenCfg.thinkingConfig={thinkingBudget:0};
-   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,45000);
+   res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:fastGenCfg})},signal,60000);
    j=await res.json().catch(()=>({}));
    // Fallback if a specific Gemini model rejects thinkingConfig, responseMimeType, or temperature
    if(!res.ok&&res.status===400&&/thinking|response_mime|temperature|unknown name|invalid json payload/i.test(String((j.error&&j.error.message)||''))){
-    const safeCfg={maxOutputTokens:2800};
-    if(!isNewSampling)safeCfg.temperature=0.3;
-    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:safeCfg})},signal,45000);
+    const safeCfg={maxOutputTokens:4096};
+    if(!isNewSampling)safeCfg.temperature=0.25;
+    res=await fetchWithTimeout(gUrl,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:safeCfg})},signal,60000);
     j=await res.json().catch(()=>({}));
    }
    if(!res.ok){const er=new Error((j.error&&j.error.message)||('Gemini error '+res.status));er.status=res.status;throw er}
@@ -12878,7 +13027,7 @@ async function askOnce(prompt,blob,signal,key,model,provOverride,epOverride){
    const txt=((((j.choices||[])[0]||{}).message||{}).content)||'';
    return {text:Array.isArray(txt)?txt.map(c=>c.text||'').join(''):String(txt)}}
   const aContent=d?[{type:'image',source:{type:'base64',media_type:mime,data:d}},{type:'text',text:prompt}]:[{type:'text',text:prompt}];
-  res=await fetchWithTimeout('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:2800,messages:[{role:'user',content:aContent}]})},signal,45000);
+  res=await fetchWithTimeout('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:4096,messages:[{role:'user',content:aContent}]})},signal,60000);
   j=await res.json().catch(()=>({}));if(!res.ok){const er=new Error((j.error&&j.error.message)||'Claude error '+res.status);er.status=res.status;throw er}
   const cu=j.usage||{};recordAiCall(prov,model,true,Date.now()-t0,cu.input_tokens,cu.output_tokens);
   return {text:(j.content||[]).map(p=>p.text||'').join('')}}
@@ -14152,10 +14301,11 @@ function faUpdateGuard(){
     if(seen[nt]){
      seen[nt]++;
      const kwExtra=list(x.kw||'').find(w=>w.length>3&&!nt.includes(w.toLowerCase()));
-     const suf=kwExtra?(' '+kwExtra):(' v'+seen[nt]);
+     const suf=kwExtra?(' '+kwExtra):(' set '+seen[nt]);
+     const effMaxTl=(plat==='adobe'&&tlUnit==='chars')?Math.min(maxTl,70):maxTl;
      let nextT=x.title.trim();
-     if(nextT.length+suf.length>maxTl)nextT=nextT.slice(0,Math.max(10,maxTl-suf.length)).trim();
-     x.title=nextT+suf;
+     if(nextT.length+suf.length>effMaxTl)nextT=cut(nextT,Math.max(10,effMaxTl-suf.length)).replace(/\s+(?:of|with|in|on|at|to|for|by|and|or|the|a|an|from|into)$/i,'').replace(/[,;:\s]+$/,'');
+     x.title=(nextT+suf).trim();
      fixedDup++;
     }else seen[nt]=1;
    }

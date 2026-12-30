@@ -7401,7 +7401,7 @@ async function upscaleCore(srcBuf,sw,sh,dw,dh,o,prog){
    <div class="seo-mctrl">
     <div class="seo-mrow" id="itR1"><label class="seo-fmtpill" for="itCsv">CSV EXPORT AS: <select id="itCsv"><option value=",">Original</option><option value=",">Comma</option><option value=";">Semicolon</option></select></label><button type="button" class="btn y" id="itClean">🧹 Clean All</button></div>
     <div class="seo-mrow" id="itR2"><button type="button" class="btn y" id="itStop" disabled>Stop</button><button type="button" class="btn g" id="itGen">Generate</button><button type="button" class="seo-tgbtn on" id="itTg" aria-pressed="true">SEO <i></i></button></div>
-    <div class="seo-mrow" id="itR3"><span class="seo-fac u">📁 Uploaded <b id="itU">0</b></span><span class="seo-fac p">⏳ Processing <b id="itP">0</b> <i id="itD">(0/0)</i></span><span class="seo-fac s">✅ Success <b id="itS">0</b></span><span class="seo-fac r">❌ Rejected <b id="itR">0</b></span></div>
+    <div id="itProg" hidden style="margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:8px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span id="itPt" style="min-width:0;word-break:break-all"></span><b id="itPp"></b></div><div style="height:12px;border-radius:9px;background:#2a1020;border:1px solid #bbb;margin-top:6px;overflow:hidden"><div id="itPb" style="height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#8b5cf6,#ec4899);animation:itPulse 1s ease-in-out infinite alternate"></div></div></div><style>@keyframes itPulse{from{opacity:.45}to{opacity:1}}html:root #iconTool{padding-bottom:110px!important}</style><div class="seo-mrow" id="itR3"><span class="seo-fac u">📁 Uploaded <b id="itU">0</b></span><span class="seo-fac p">⏳ Processing <b id="itP">0</b> <i id="itD">(0/0)</i></span><span class="seo-fac s">✅ Success <b id="itS">0</b></span><span class="seo-fac r">❌ Rejected <b id="itR">0</b></span></div>
     <div class="seo-mrow" id="itR4"><button type="button" class="btn c" id="itZip" hidden style="display:none!important">⬇ Download all (ZIP)</button><button type="button" class="btn c" id="itEmb" style="grid-column:1/-1">⬇ Embedded File</button></div>
     <div class="st" id="itQst"></div>
     <style>html:root #iconTool #itR3 .seo-fac{font-size:8px!important;padding:2px 1px!important;line-height:1.15!important;border-radius:7px!important;min-height:0!important;height:30px!important;overflow:hidden!important}html:root #iconTool #itR3 .seo-fac b{font-size:10px!important;line-height:1.1!important}html:root #iconTool #itR3 #itD{display:inline!important;font-size:7px!important}html:root #iconTool #itR3 .seo-fac.p b{display:inline!important;margin-right:2px!important}</style><input type="text" id="itAll" maxlength="24" placeholder="Set name for all photos, e.g. Business" aria-label="Set name for all photos" style="width:100%;margin-top:6px">
@@ -16742,7 +16742,6 @@ async function upBuildBlob(u,f){
      d.onclick=function(){
       if(busy)return;select(i);
       if(!files.length)$('itSt').textContent='Choose up to 50 photos.';else show();
-      $('itFiles').value='';$('itFiles').click();
      };
      $('itGrid').appendChild(d);
     });
@@ -16820,6 +16819,7 @@ async function upBuildBlob(u,f){
     };
     ['itN','itFont','itTcOn','itTc'].forEach(function(id){$(id).onchange=function(){if(running)return;if(id==='itTc')$('itTcOn').value='own';if(id==='itN')sel=0;show()}});
     $('itAll').onchange=function(){if(running)return;var v=this.value.trim().slice(0,24);files.forEach(function(f){of(f).set=v});panel();show()};
+    var prog=function(text,n,all){$('itProg').hidden=!text;if(!text)return;var pc=Math.round(n/all*100);$('itPt').textContent=text;$('itPp').textContent=pc+'%';$('itPb').style.width=Math.max(8,pc)+'%'};
     $('itTg').onclick=function(){useSeo=!useSeo;this.classList.toggle('on',useSeo);this.setAttribute('aria-pressed',useSeo)};
     $('itStop').onclick=function(){stop=true;this.disabled=true};
     $('itGen').onclick=async function(){
@@ -16829,7 +16829,7 @@ async function upBuildBlob(u,f){
      for(var n=0;n<todo.length&&!stop;n++){
       var f=todo[n],m=of(f),src=typeof avail==='function'?avail():'free';
       if(!src){if(typeof paywall==='function')paywall();break}
-      m.status='run';panel();
+      m.status='run';panel();prog('Generating '+(n+1)+' of '+todo.length+'… ('+f.name+')',n,todo.length);
       try{
        var jb=typeof makeThumb==='function'?await makeThumb(f,768):f;
        var res=await ask('You are an image SEO specialist for stock photo marketplaces. Look at the image and identify what is actually visible. Reply with ONLY one JSON object: {"filename":"5-8 lowercase English words joined by hyphens, main subject first, no brand names, no people names, no file extension","set":"one English word naming the topic of the icons, such as Business, Eco or Medical"}',jb,null);
@@ -16841,7 +16841,7 @@ async function upBuildBlob(u,f){
       }catch(e){m.status='err';$('itQst').textContent=(e&&e.message)||'Failed to generate a name.'}
       done++;
      }
-     running=false;panel();show();
+     running=false;prog();panel();show();
     };
     $('itEmb').onclick=async function(){
      if(busy||running||!files.length)return;
@@ -16851,15 +16851,15 @@ async function upBuildBlob(u,f){
       var t=T[cur],sep=$('itCsv').value,used={},rows=[['Filename','Title'].join(sep)],z=many?new JSZip():null;
       for(var n=0;n<files.length;n+=N){
        $('itQst').textContent='Embedding '+(n/N+1)+' / '+Math.ceil(files.length/N)+'…';
-       var f=files[n],nm=seoName(f),k=nm,i=1;while(used[k.toLowerCase()])k=nm+'-'+(++i);used[k.toLowerCase()]=1;
+       var f=files[n],nm=seoName(f),k=nm,i=1;prog('Preparing '+(n/N+1)+' of '+Math.ceil(files.length/N)+'… ('+f.name+')',n/N,Math.ceil(files.length/N));while(used[k.toLowerCase()])k=nm+'-'+(++i);used[k.toLowerCase()]=1;
        var title=of(f).seo.replace(/-/g,' '),blob=await render(f,t),bmp=await createImageBitmap(blob),cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;cv.getContext('2d').drawImage(bmp,0,0);bmp.close();blob=await new Promise(function(ok,no){cv.toBlob(function(o){o?ok(o):no(new Error('render failed'))},'image/jpeg',0.95)});
        if(title&&typeof embedJpg==='function'){try{blob=embedJpg(new Uint8Array(await blob.arrayBuffer()),{file:f,title:title,desc:title,kw:'',cat:''})}catch(_){}}
        rows.push(['"'+(k+'.jpg').replace(/"/g,'""')+'"','"'+title+'"'].join(sep));
        if(z)z.file(k+'.jpg',blob);else save(blob,k+'.jpg');
       }
       if(z){z.file('metadata.csv','\ufeff'+rows.join('\r\n'));save(await z.generateAsync({type:'blob',compression:'STORE'}),'seo-icon-set.zip')}
-      $('itQst').textContent='✅ Downloaded.';
-     }catch(e){$('itQst').textContent='Download failed. Try fewer photos.'}
+      $('itQst').textContent='✅ Downloaded.';prog();
+     }catch(e){prog();$('itQst').textContent='Download failed. Try fewer photos.'}
      busy=false;this.disabled=false;
      if(again){again=false;show()}
     };

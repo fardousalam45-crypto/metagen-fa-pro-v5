@@ -16687,16 +16687,20 @@ async function upBuildBlob(u,f){
      h.deco.forEach(function(d){var p=new Path2D(d[0]);if(d[2]){x.strokeStyle=d[1];x.lineWidth=d[2];x.stroke(p)}else{x.fillStyle=d[1];x.fill(p)}});
      var at=files.indexOf(f),group=at>=0?files.slice(at,at+h.slots.length):[f],turn=opt.rot%180!==0;
      for(var k=0;k<h.slots.length;k++){
-      var q=h.slots[k];x.fillStyle=h.fill||'#fff';x.fillRect(q[0],q[1],q[2],q[3]);
-      if(group[k]){
+      var q=h.slots[k],bx=q;
+      if(!group[k]){x.fillStyle=h.fill||'#fff';x.fillRect(q[0],q[1],q[2],q[3])}
+      else{
        var pic=await load(group[k]),iw=pic.naturalWidth||1000,ih=pic.naturalHeight||1000,qw=turn?ih:iw,qh=turn?iw:ih;
        var r=(opt.mode==='Crop'?Math.max:Math.min)(q[2]/qw,q[3]/qh),dw=qw*r,dh=qh*r;
        if(opt.mode==='Stretch'){dw=q[2];dh=q[3]}
        dw*=opt.zoom;dh*=opt.zoom;
-       x.save();x.beginPath();x.rect(q[0],q[1],q[2],q[3]);x.clip();x.translate(q[0]+q[2]/2,q[1]+q[3]/2);x.rotate(opt.rot*Math.PI/180);
+       // the photo box shrinks to the photo, so no empty bars at the sides
+       var vw=Math.min(dw,q[2]),vh=Math.min(dh,q[3]);bx=[q[0]+(q[2]-vw)/2,q[1]+(q[3]-vh)/2,vw,vh];
+       x.fillStyle=h.fill||'#fff';x.fillRect(bx[0],bx[1],bx[2],bx[3]);
+       x.save();x.beginPath();x.rect(bx[0],bx[1],bx[2],bx[3]);x.clip();x.translate(q[0]+q[2]/2,q[1]+q[3]/2);x.rotate(opt.rot*Math.PI/180);
        var w=turn?dh:dw,hh=turn?dw:dh;x.drawImage(pic,-w/2,-hh/2,w,hh);x.restore();
       }
-      x.strokeStyle=h.line;x.lineWidth=h.lw;x.strokeRect(q[0],q[1],q[2],q[3]);
+      x.strokeStyle=h.line;x.lineWidth=h.lw;x.strokeRect(bx[0],bx[1],bx[2],bx[3]);
      }
      return new Promise(function(ok,no){c.toBlob(function(o){o?ok(o):no(new Error('render failed'))},'image/png')});
     };

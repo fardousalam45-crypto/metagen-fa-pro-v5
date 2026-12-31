@@ -16821,7 +16821,7 @@ var renderTheme=async function(f,t,width){
      d.innerHTML=(t.th?themeSvg(t,i):'<svg viewBox="0 0 320 180" width="100%" style="display:block;border-radius:6px;background:#fff"><defs><linearGradient id="itg'+i+'" x1="0" y1="0" x2="0" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="'+t[1]+'"/><stop offset="1" stop-color="'+t[2]+'"/></linearGradient></defs><path d="'+t[3]+'" fill="url(#itg'+i+')"/>'+(i?'':'<rect x="70" width="5" height="180" fill="#ffc928"/>')+'</svg>')+'<span style="font-size:12px">'+(i+1)+'. '+t[0]+'</span>';
      d.onclick=function(){
       if(busy||running)return;select(i);
-      if(t.th){$('itSt').textContent='Choose up to '+t.th.slots.length+' photo(s).';if(files.length)show();$('itFiles').value='';$('itFiles').click();return}
+      if(t.th){$('itSt').textContent='Choose up to '+t.th.slots.length*50+' photos ('+t.th.slots.length+' per set, 50 sets).';if(files.length)show();$('itFiles').value='';$('itFiles').click();return}
       if(!files.length)$('itSt').textContent='Choose up to 50 photos.';else show();
      };
      $('itGrid').appendChild(d);
@@ -16872,7 +16872,7 @@ var renderTheme=async function(f,t,width){
      var all=[].slice.call(list||[]).filter(function(f){return /^image\//.test(f.type)});if(!all.length||running)return;
      if($('itOpt').style.display==='none')select(cur);
      done=total=0;sel=0;
-     var max=T[cur].th?T[cur].th.slots.length:50;files=all.slice(0,max);note=all.length>max?' Only the first '+max+' were used.':'';
+     var max=T[cur].th?T[cur].th.slots.length*50:50;files=all.slice(0,max);note=all.length>max?' Only the first '+max+' were used.':'';
      var an=$('itAll').value.trim();if(an)files.forEach(function(f){of(f).set=an});
      show();
     };
@@ -16947,8 +16947,13 @@ var renderTheme=async function(f,t,width){
        if(title&&typeof embedJpg==='function'){try{blob=embedJpg(new Uint8Array(await blob.arrayBuffer()),{file:f,title:title,desc:title,kw:'',cat:''})}catch(_){}}
        rows.push(['"'+(k+'.jpg').replace(/"/g,'""')+'"','"'+title+'"'].join(sep));
        if(z)z.file(k+'.jpg',blob);else save(blob,k+'.jpg');
+        cv.width=cv.height=0;
+        if(z&&t.th&&files.length>N*10&&((n/N+1)%10===0||n+N>=files.length)){
+         z.file('metadata.csv','\ufeff'+rows.join('\r\n'));save(await z.generateAsync({type:'blob',compression:'STORE'}),'seo-icon-set-part-'+Math.ceil((n/N+1)/10)+'.zip');
+         z=new JSZip();rows=rows.slice(0,1);
+        }
       }
-      if(z){z.file('metadata.csv','\ufeff'+rows.join('\r\n'));save(await z.generateAsync({type:'blob',compression:'STORE'}),'seo-icon-set.zip')}
+      if(z&&!(t.th&&files.length>N*10)){z.file('metadata.csv','\ufeff'+rows.join('\r\n'));save(await z.generateAsync({type:'blob',compression:'STORE'}),'seo-icon-set.zip')}
       $('itQst').textContent='✅ Downloaded.';prog();
      }catch(e){prog();$('itQst').textContent='Download failed. Try fewer photos.'}
      busy=false;this.disabled=false;
